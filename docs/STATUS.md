@@ -85,7 +85,7 @@
 ## 3. 未完了の作業
 
 ### 開いたままの PR
-- **（この PR・自動）** E020：報告欄を静的 HTML にも書き出す（`site/build.py` の `live_static`・`live_box`、`site/nation.py` の `live_jp`）。本番の生成で受付サーバーに届くかは、作業環境から `api.kajisoku.jp` に接続できず**不明**（届かなければ「読み込んでいます…」のまま。Actions のログに「いまの報告を読めませんでした」が出る）。
+- **#75（自動・2026-11-29 マージ）** E020：**公開の結果は不明**（マージ後 60分の時点で、同じコミット 2204c68 の `daily`（run 46211551631・schedule）がまだ build の途中。push の回は順番待ちで取り消し）。翌日の回の最初に、その回の `deploy` の成否と `kajisoku.jp/p-青森県.html` の HTML を確かめる。検証役の軽い指摘：町名「〇〇二十丁目北」の型だけ `live_base_town` と site.js の `baseTown` が食い違う（約6000件中4件・影響は極小）。報告欄を静的 HTML にも書き出す（`site/build.py` の `live_static`・`live_box`、`site/nation.py` の `live_jp`）。本番の生成で受付サーバーに届くかは、作業環境から `api.kajisoku.jp` に接続できず**不明**（届かなければ「読み込んでいます…」のまま。Actions のログに「いまの報告を読めませんでした」が出る）。
 - **（この PR）** AdSense 不承認の対応方針（`docs/adsense-remediation.md`）と、忍者AdMax のつなぎ（`site/ads.json`・`site/build.py`）。タグが空のあいだはページの中身は変わらない（手元の生成で確かめた。試しのタグでは、トップに2つ・火事のページに1つ出て、policy には出ず、プライバシーポリシーに忍者AdMax の一文が入った。`*.shinobi.jp` 以外の script では生成が止まった）。
 - **#33【承認待ち】** 自動改善の手順に2点足す（作業環境の履歴の食い違いの直し方・表示回数0回の見張り）。文書だけ。運営者の承認待ち（2026-11-16）。 マージするときは、先に `check` を1回動かす（PR #33 には `check` の結果がなく、そのままマージすると `gate` が失敗する。PR に空のコミットを足すか、Actions の `check` を手で動かす）。
 - 2026-11-23 の週次（`ops/reports/weekly-2026-11-23.md`・文書だけ）：外を見て backlog に6案（自動5・承認1）。`seo/knowledge.md` に13章。kaji.news は今回は読み込めず、変化は**不明**。
