@@ -17,10 +17,10 @@
    │
    ├─ 投稿キュー（ops/social/queue.json）……「目立つ火事」と週のまとめ・読み物・クイズ
    │     │
-   │     ├─ 自動で投稿：受付サーバーの cron が API で投稿（Bluesky・Misskey・Mastodon・Threads・Facebook ページ・Instagram）
+   │     ├─ 自動で投稿：受付サーバーの cron が API で投稿（Bluesky・Threads・Instagram）
    │     │     結果は D1 の social_posts に残し、同じ火事を同じ先に二度投稿しない
    │     │
-   │     └─ Muse が投稿：ops/social/drafts.md を見てブラウザで投稿（X・TikTok・YouTube ショート・note・はてなブログ）
+   │     └─ Muse が投稿：ops/social/drafts.md を見てブラウザで投稿（X・note・はてなブログ）
    │
    └─ 計測：utm_source ごとの来訪（share_clicks）＋ Cloudflare Web Analytics の参照元 → ops/metrics/latest.md
 ```
@@ -31,25 +31,28 @@
 
 ## 2. 配信先の一覧と、自動・Muse の分け方
 
-| 配信先 | 担当 | 形 | 1日の上限（初期値） | 必要な Secret（値は書かない） | 段階 |
+2026-11-29 に Muse・運営者のアカウント作成の結果を反映した（`ops/tasks/muse-sns-accounts-2026-11-25.csv`）。
+
+| 配信先 | 担当 | 形 | 1日の上限（初期値） | 必要な Secret（値は書かない） | 段階・状態 |
 |---|---|---|---|---|---|
 | X（@kaji_sokuohu） | Muse（今のまま） | `ops/x_drafts/latest.md`（E016 の A/B を続ける） | 今のまま | なし | 実施中 |
-| Bluesky | 自動 | 本文＋リンクカード（OG 画像つき）。ハンドルは `kajisoku.jp`（DNS の TXT `_atproto`） | 8件 | `BSKY_HANDLE`・`BSKY_APP_PASSWORD` | 1a |
-| Misskey（misskey.io） | 自動 | 本文＋URL。bot フラグを立てる。公開範囲は規約に合わせる（初期は「ホーム」） | 8件 | `MISSKEY_HOST`・`MISSKEY_TOKEN` | 1a |
-| Mastodon（bot を認めるサーバー） | 自動 | 本文＋URL。bot フラグを立てる。公開範囲は「未収載」 | 8件 | `MASTODON_HOST`・`MASTODON_TOKEN` | 1a |
-| Threads | 自動 | 本文＋リンクの添付。ハッシュタグは1つだけ（`#火事`）。500字まで | 5件 | `META_APP_ID`・`META_APP_SECRET`・`THREADS_USER_ID`・`THREADS_TOKEN`（最初の1回だけ。以後は D1 で自動更新） | 1b |
-| Instagram（プロアカウント） | 自動 | 火事ごとの OG 画像（JPEG）＋本文。リンクは貼れないので「プロフィールのリンクから町名で検索」 | 2件 | `IG_USER_ID`（トークンは Threads と同じ Meta アプリから） | 2 |
-| Facebook ページ | 自動 | 本文＋リンク | 3件 | `FB_PAGE_ID`・`FB_PAGE_TOKEN` | 2 |
-| TikTok | Muse | 週1本：週のまとめ画像（5〜8枚）の写真投稿。文面は `ops/social/weekly/` | 週1本 | なし（API は監査が通るまで非公開になるので使わない） | 2 |
-| YouTube ショート | Muse | 週1本：同じ画像から自動で作る縦の動画（mp4） | 週1本 | なし | 2 |
-| note・はてなブログ | Muse | 週1本：週のまとめ記事の要約＋火事速へのリンク（全文の転載はしない） | 週1本 | なし | 2 |
+| Bluesky（@kajisoku.jp） | 自動 | 本文＋リンクカード（OG 画像つき）。ハンドルは `kajisoku.jp`（DNS の TXT `_atproto`） | 8件 | `BSKY_HANDLE`・`BSKY_APP_PASSWORD`（2026-11-29 登録済み） | 1a・アカウントとトークンあり |
+| Threads（@kajisoku_jp） | 自動 | 本文＋リンクの添付。ハッシュタグは1つだけ（`#火事`）。500字まで | 5件 | `META_APP_ID`・`META_APP_SECRET`・`THREADS_USER_ID`・`THREADS_TOKEN`（2026-11-29 登録済み。Meta のアプリ `kajisoku-worker`・非公開・テスターに kajisoku_jp。最初の1回だけ Secret を使い、以後は D1 で自動更新・G5） | 1b・アカウントとトークンあり |
+| Instagram（kajisoku_jp・プロアカウント） | 自動 | 火事ごとの OG 画像（JPEG）＋本文。リンクは貼れないので「プロフィールのリンクから町名で検索」 | 2件 | `IG_USER_ID`（トークンは Threads と同じ Meta アプリから。まだ登録していない） | 2・アカウントあり（G9） |
+| note（note.com/kajisoku） | Muse | 週1本：週のまとめ記事の要約＋火事速へのリンク（全文の転載はしない）。素材は `ops/social/weekly/` | 週1本 | なし | 2・アカウントあり（G8） |
+| はてなブログ（kajisoku.hatenadiary.jp） | Muse | 同上 | 週1本 | なし | 2・アカウントあり（G8） |
+| YouTube ショート | Muse | 週1本：週のまとめの画像から作る縦の動画（mp4） | 週1本 | なし | 未着手（急がない） |
+| Misskey | 見送り | ― | ― | ― | 見送り：misskey.io が新規登録を停止している |
+| Mastodon | 見送り | ― | ― | ― | 見送り：候補の mstdn.jp は bot の公開投稿を禁止している |
+| Facebook ページ | 見送り | ― | ― | ― | 見送り：実名の個人アカウントが要り、運営者の本名を出さない方針と合わない（運営者の決定） |
+| TikTok | 見送り | ― | ― | ― | 見送り：登録の回数制限にかかり、作成を中止した（運営者の決定・当面このまま） |
 | Google ニュース | 自動（何もしない） | 構造化データ・サイトマップで自動で拾われる | ― | なし | 済 |
 | Yahoo!ニュース・SmartNews・グノシー・LINE NEWS | 運営者の申請（承認） | 媒体としての申し込み。審査がある | ― | ― | 3（段階1を越えてから） |
 | LINE 公式アカウント | 後回し | 無料の通数を超えると有料。地域別の通知は Web プッシュで代わりにする | ― | ― | 見送り（今は） |
 | Discord | 後回し | 地域別チャンネルに Webhook。人がいない間は効果が薄い | ― | ― | 見送り（今は） |
 | Yahoo!知恵袋・5ch・Wikipedia・掲示板 | **やらない** | 宣伝の書き込みはスパム扱いになり、サイトの信用を落とす | ― | ― | やらない |
 
-段階：1a＝今週（トークンだけで動く3つ）、1b＝Instagram のアカウントができたら（Threads は Instagram が必要）、2＝今月、3＝検索の段階1（インデックス）を越えてから。
+段階：1a＝トークンだけで動く Bluesky、1b＝Threads、2＝今月、3＝検索の段階1（インデックス）を越えてから。見送りの4つ（Misskey・Mastodon・Facebook ページ・TikTok）は運営者の決定で当面このまま。受付サーバーの Misskey・Mastodon の送り方（`worker/src/social.js`）は残すが、Secret がないので投稿しない。
 
 ### 投稿してよい火事・文面のきまり（全配信先で共通）
 - 投稿するのは `featured_fires`（`site/nation.py`）が選ぶ「目立つ火事」と、受付サーバーが受け取った消防の発表のうち町名まで分かったもの。**情報が市までしかない火事は投稿しない**（同じ文の連投に見え、スパム判定の原因になる）。
@@ -75,11 +78,11 @@
 | C3 | `daily.yml` の `deploy` のあとに、キューを受付サーバーへ送るジョブ | `.github/workflows/daily.yml` | 自動 |
 | C4 | 配信先ごとの送り方：Bluesky（`com.atproto.server.createSession` → `com.atproto.repo.createRecord`、リンクカードは OG 画像を `uploadBlob`）、Misskey（`/api/notes/create`）、Mastodon（`/api/v1/statuses`）、Threads（`/threads` → `/threads_publish`、`refresh_access_token` で週1回トークンを更新して D1 に保存）、Instagram（`/media` → `/media_publish`）、Facebook（`/{page-id}/feed`） | `worker/src/social.js` | 自動 |
 | C5 | 計測：`share_clicks` を `f-n-`・`f-o-`・`g-`・`quiz.html` にも広げる。`ops/metrics/latest.md` に「配信先ごとの来訪（直近7日）」の表と、Cloudflare Web Analytics の参照元（`bsky.app`・`threads.com`・`l.instagram.com`・`chatgpt.com`・`perplexity.ai`・`gemini.google.com`・`copilot.microsoft.com` など）を出す | `worker/`・`ops/metrics.py` | 自動 |
-| C6 | 週のまとめ（backlog の「今週の火事まとめ」8.0）を作るときに、SNS 用の画像5〜8枚（1080×1350）と縦の動画（1080×1920・ffmpeg）と文面を `ops/social/weekly/` に書き出す（Muse が TikTok・YouTube・note・はてなに使う） | `site/` | 自動 |
+| C6 | 週のまとめ（backlog の「今週の火事まとめ」8.0）を作るときに、SNS 用の画像5〜8枚（1080×1350）と縦の動画（1080×1920・ffmpeg）と文面を `ops/social/weekly/` に書き出す（Muse が note・はてな、あとで YouTube ショートに使う。TikTok は見送り） | `site/` | 自動 |
 | C7 | サイトの「運営者情報」と全ページの構造化データ（Organization）に、作った SNS アカウントを `sameAs` で並べる。フッターに各 SNS へのリンク | `site/build.py` | 自動（SEO 担当に確認） |
 | C8 | Atom フィード（まず全国1本 `/feed.xml`。都道府県ごとは段階2から）と WebSub（backlog 4.5 を前倒し）。新しい火事のページだけの短いサイトマップとして Google に早く知らせる（2026-11-25 に SEO 担当が確認：Discover の「フォロー」の根拠は 2025-11 に消えたので、ねらいから外した。`seo/decisions.md`） | `site/build.py`・`site/nation.py` | 自動（SEO 担当に確認済み） |
 
-作る順番：C1 → C2・C4（Bluesky・Misskey・Mastodon）→ C3 → C5 → C4（Threads）→ C8 → C7 → C6 → C4（Instagram・Facebook）。
+作る順番：C1 → C2・C4（Bluesky）→ C3 → C5 → C4（Threads）→ C8 → C7 → C6 → C4（Instagram）。Misskey・Mastodon・Facebook は見送り（2章）。
 1日1件の自動マージの上限は守る。C2・C4 は受付サーバーの変更なので、`worker/` のテストを全部通したものだけをマージする。
 
 ## 4. SEO・AIO で足すこと
@@ -99,8 +102,8 @@
 ## 5. 回し方
 
 - **毎日の回**（`docs/autopilot.md` 2章）：今までどおり。backlog から選ぶとき、この設計の C1〜C8・S1〜S6 も候補に入る（backlog に点数つきで載せた）。
-- **毎週の回**（`docs/autopilot.md` 3章・月曜）：「外を見る」に、**新しい配信先・SNS の新機能を1つ以上調べる**ことを足した。配信先ごとの来訪（C5）を見て、2週続けて来訪が0の配信先は、投稿の上限を半分にする（やめはしない。運営者の方針「ユーザーの有無に関係なく増やす」に合わせる）。運営者にお願いすることに、Muse 向けの週の作業（TikTok・YouTube・note・はてな）を入れる。
-- **Muse の作業**：①X の投稿（今のまま）②アカウント作成とトークンの発行（`ops/tasks/muse-sns-accounts-2026-11-25.csv`）③週1回、`ops/social/weekly/` の画像・動画・文面を TikTok・YouTube ショート・note・はてなブログに投稿。
+- **毎週の回**（`docs/autopilot.md` 3章・月曜）：「外を見る」に、**新しい配信先・SNS の新機能を1つ以上調べる**ことを足した。配信先ごとの来訪（C5）を見て、2週続けて来訪が0の配信先は、投稿の上限を半分にする（やめはしない。運営者の方針「ユーザーの有無に関係なく増やす」に合わせる）。運営者にお願いすることに、Muse 向けの週の作業（note・はてなブログ。YouTube ショートはチャンネルができてから）を入れる。
+- **Muse の作業**：①X の投稿（今のまま）②アカウント作成とトークンの発行（`ops/tasks/muse-sns-accounts-2026-11-25.csv`）③週1回、`ops/social/weekly/` の画像・文面を note・はてなブログに投稿（YouTube ショートはチャンネルができてから）。
 
 ## 6. 判定
 
