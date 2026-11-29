@@ -72,7 +72,7 @@ def _trend_hours(t):
     cnt = [sum(1 for h in hs if a <= h < b) for a, b, _ in TREND_HOURS]
     mx = max(cnt) or 1
     rows = ''.join(f'<li{" class=tr-max" if n == mx else ""}><span class="tr-hl">{lab}</span><span class="tr-bar"><i style="width:{round(n / mx * 100)}%"></i></span>'
-                   f'<span class="tr-hn">{n}件（{round(n / len(hs) * 100)}%）{"<b class=tr-top>いちばん多い</b>" if n == mx else ""}</span></li>'
+                   f'<span class="tr-hn">{n}件（{round(n / len(hs) * 100)}%）</span></li>'
                    for (_, _, lab), n in zip(TREND_HOURS, cnt))
     return (f'<h3 class="tr-h3">時間帯（消防の発表の出動時刻 {len(hs)}件）</h3><ul class="tr-hours">{rows}</ul>'
             '<p class="small muted">報道だけの火事は、発生の時刻ではなく配信の時刻しかわからないので数えていません。</p>')
@@ -86,18 +86,45 @@ def _trend_points(t, prefix=''):
         pts.append([pt[0], pt[1], prefix + _town_label(t['c'], city, town), trend_bin(n)[2], town_href(t['p'], city, town)])
     return pts
 
+TREND_COLORS = {1: '#ee9f8c', 2: '#d9573c', 3: '#a32a14'}   # assets/trend.js と同じ色（site.css の --heat-2〜4）
+
+def _trend_svg(pts):
+    """地図の読み込みを待たずに見せる、丸の配置だけの絵（HTML に直接書く。JS なしでも見える）。
+    経度は緯度の cos で縮め、Leaflet の地図とおおよそ同じ並びにする。地図が読み込めたら置き換わる"""
+    import math
+    W, H, PAD = 800, 380, 28
+    lats = [p[0] for p in pts]; lngs = [p[1] for p in pts]
+    k = math.cos(math.radians(sum(lats) / len(lats)))
+    x0, x1 = min(lngs) * k, max(lngs) * k
+    y0, y1 = min(lats), max(lats)
+    sx = (W - 2 * PAD) / (x1 - x0) if x1 > x0 else 0
+    sy = (H - 2 * PAD) / (y1 - y0) if y1 > y0 else 0
+    sc = min(v for v in (sx, sy) if v) if (sx or sy) else 0
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    dots = []
+    for lat, lng, name, lv, _ in sorted(pts, key=lambda p: p[3]):
+        x = W / 2 + (lng * k - cx) * sc
+        y = H / 2 - (lat - cy) * sc
+        dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{(5 + lv * 3) * 1.3:.0f}" fill="{TREND_COLORS[lv]}" fill-opacity=".85" stroke="#fff"><title>{esc(name)}</title></circle>')
+    return (f'<svg class="tr-svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true" focusable="false">'
+            + ''.join(dots) + '</svg>')
+
 def _trend_map(pts, caption):
-    """欄の地図（ページを開いたら表示する。Leaflet は地図が画面に近づいたときに読み込む・assets/trend.js）。
-    地図のすぐ下に凡例を置き、何の地図かを見出しで示す"""
+    """欄の地図。ページを開いた瞬間は丸の配置の絵（_trend_svg）を出し、Leaflet と地図タイルが届いたら本物の地図に置き換える。
+    Leaflet はページの読み込みと並行して取りに行き（preload＋defer）、地図タイルのサーバーには先に接続しておく（preconnect）。
+    地図のすぐ下に凡例を置き、何の地図かを見出しで示す（2026-11-29 運営者の依頼）"""
     if not pts: return ''
     data = json.dumps(pts, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     legend = ''.join(f'<li><i class="tr-sw tr-b{lv}"></i>{name}</li>' for _, name, lv in TREND_BINS)
-    return (f'<figure class="tr-fig"><figcaption class="tr-cap">{caption}</figcaption>'
-            f'<div class="tr-map" data-trend-box role="region" aria-label="{esc(caption)}"><p class="muted small tr-loading">地図を読み込んでいます…</p></div>'
+    return ('<link rel="preconnect" href="https://cyberjapandata.gsi.go.jp" crossorigin>'
+            '<link rel="preload" href="assets/vendor/leaflet.js" as="script">'
+            '<link rel="preload" href="assets/vendor/leaflet.css" as="style">'
+            f'<figure class="tr-fig"><figcaption class="tr-cap">{caption}</figcaption>'
+            f'<div class="tr-map" data-trend-box role="region" aria-label="{esc(caption)}">{_trend_svg(pts)}</div>'
             f'<ul class="tr-legend-row">{legend}<li class="muted">色なし＝データ不足（地図に出さない）</li></ul>'
             f'<p class="small muted tr-map-note">丸は町の代表点（町のおよその中心）で、火事が起きた建物の場所ではありません。1つの町に丸は1つです。丸を押すと町のページへ進めます。</p>'
-            f'<noscript><p class="small muted">地図を表示するには JavaScript を有効にしてください。下の一覧は JavaScript なしでも読めます。</p></noscript>'
-            f'<script type="application/json" data-trend-pts>{data}</script></figure><script src="assets/trend.js" defer></script>')
+            f'<script type="application/json" data-trend-pts>{data}</script></figure>'
+            '<script src="assets/vendor/leaflet.js" defer></script><script src="assets/trend.js" defer></script>')
 
 def trend_section(p, c):
     """市区町村ページ（と23区の区ページ）の「この町の火事の傾向」欄"""

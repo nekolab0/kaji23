@@ -1,5 +1,5 @@
-// 町ごとの火事の傾向（site/trend.py）の地図。ページを開いたら表示する。
-// Leaflet と地図タイルは、地図が画面に近づいたときに読み込む（ページの最初の表示を重くしない）
+// 町ごとの火事の傾向（site/trend.py）の地図。ページを開いた瞬間は HTML に書いた丸の配置の絵（SVG）を見せ、
+// Leaflet（ページと並行して defer で読み込み済み）が使えるようになったら、すぐ本物の地図に置き換える
 // 点は1町に1つ（町の代表点）。件数の区分（1〜3）だけを持ち、1件ずつの火事の位置は持たない
 (function () {
   var box = document.querySelector('[data-trend-box]');
@@ -17,7 +17,7 @@
     try { pts = JSON.parse(fig.querySelector('[data-trend-pts]').textContent); } catch (e) {}
     css('assets/vendor/leaflet.css');
     (window.L ? Promise.resolve() : script('assets/vendor/leaflet.js')).then(function () {
-      box.innerHTML = '';
+      box.innerHTML = '';   // 丸の配置の絵を地図に置き換える
       var map = L.map(box, { scrollWheelZoom: false, zoomSnap: 0.5 });
       L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
         maxZoom: 16, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'
@@ -34,10 +34,7 @@
         b.push([p[0], p[1]]);
       });
       if (b.length === 1) map.setView(b[0], 14); else map.fitBounds(b, { padding: [24, 24], maxZoom: 14 });
-    }, function () { box.innerHTML = '<p class="muted small">地図を読み込めませんでした。下の一覧をご覧ください。</p>'; });
+    }, function () { /* 読み込めなければ、丸の配置の絵をそのまま残す */ });
   }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
-    io.observe(box);
-  } else start();
+  start();
 })();
