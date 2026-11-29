@@ -6,7 +6,7 @@ exec((SITE / 'guide_art.py').read_text(encoding='utf-8'))   # 図・イラスト
 
 GUIDE_UPDATED = '2026-11-05'   # 一覧ページ用
 # 記事ごとの公開日・更新日（記事を足しても、ほかの記事の更新日は変わらないように）
-GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-11-29'), 'shokaki': ('2026-11-29', '2026-11-29')}
+GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-11-29'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-11-29')}
 GUIDE_OG = []   # og.js で記事ごとの OG 画像を作るための情報
 
 # 外部のフリー素材（写真AC・イラストAC）。1200×675 に整えて site/assets/img/ に置き、dist/assets/img/ へコピーする
@@ -62,31 +62,42 @@ import json as _json
 from urllib.parse import urlparse as _urlparse
 AFF = _json.loads((SITE / 'affiliate.json').read_text(encoding='utf-8'))
 _AFF_HOSTS = set(AFF.get('allowed_hosts', []))
-_AFF_SHOPS = (('amazon', 'Amazon'), ('rakuten', '楽天市場'), ('yahoo', 'Yahoo!ショッピング'))
+_AFF_SHOPS = (('amazon', 'Amazonで見る'), ('rakuten', '楽天市場で見る'), ('yahoo', 'Yahoo!ショッピングで見る'), ('service', 'サービスの詳細を見る'))
+def _aff_ok(u):
+    pu = _urlparse(u)
+    return pu.scheme == 'https' and pu.hostname in _AFF_HOSTS
 AFF_ITEMS = {}
 for _it in AFF.get('items', []):
     _ln = {k: (v or '').strip() for k, v in (_it.get('links') or {}).items() if (v or '').strip()}
-    for _u in _ln.values():
-        _pu = _urlparse(_u)
-        if _pu.scheme != 'https' or _pu.hostname not in _AFF_HOSTS:
+    for _u in list(_ln.values()) + ([_it['img']] if _it.get('img') else []):
+        if not _aff_ok(_u):
             raise SystemExit(f'affiliate.json の {_it.get("id")} に使えない URL があります: {_u}')
     if _ln:
         AFF_ITEMS[_it['id']] = dict(_it, links=_ln)
+for _k, _u in (AFF.get('impression') or {}).items():
+    if not _aff_ok(_u):
+        raise SystemExit(f'affiliate.json の impression.{_k} に使えない URL があります: {_u}')
 AFF_ACTIVE = bool(AFF_ITEMS)
 
 def aff_box(slug):
-    """読み物の『家でできる備え』の後に出す PR の枠。リンクが1つもなければ空"""
+    """読み物の本文の後に出す PR の枠。リンクが1つもなければ空"""
     ids = [i for i in (AFF.get('pages') or {}).get(slug, []) if i in AFF_ITEMS]
     if not ids:
         return ''
-    lis = []
+    lis, shops = [], set()
     for i in ids:
         it = AFF_ITEMS[i]
-        btns = ''.join(f'<a class="btn aff-btn" href="{esc(it["links"][k])}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank" data-aff="{esc(i)}:{k}">{n}で見る</a>' for k, n in _AFF_SHOPS if k in it['links'])
-        lis.append(f'<li class="aff-item"><p class="aff-name">{esc(it["name"])}</p><p class="small">{esc(it.get("why", ""))}</p><p class="aff-btns">{btns}</p></li>')
-    return (f'<aside class="aff" aria-label="広告（PR）"><p class="aff-h"><span class="aff-pr">PR</span>備えに使えるもの</p>'
-            f'<ul class="plain aff-list">{"".join(lis)}</ul>'
-            f'<p class="small muted">このリンクから商品が購入されると、{SITE_NAME}に紹介料が入ることがあります。価格・在庫はリンク先でご確認ください。</p></aside>')
+        shops |= set(it['links'])
+        btns = ''.join(f'<a class="btn aff-btn" href="{esc(it["links"][k])}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank" data-aff="{esc(i)}:{k}">{n}</a>' for k, n in _AFF_SHOPS if k in it['links'])
+        img = f'<img class="aff-img" src="{esc(it["img"])}" width="96" height="96" alt="" loading="lazy" decoding="async">' if it.get('img') else ''
+        lis.append(f'<li class="aff-item{" aff-has-img" if img else ""}">{img}<div><p class="aff-name">{esc(it["name"])}</p><p class="small">{esc(it.get("why", ""))}</p><p class="aff-btns">{btns}</p></div></li>')
+    imp = ''.join(f'<img src="{esc(u)}" width="1" height="1" alt="" loading="lazy" style="border:0;position:absolute">' for k, u in (AFF.get('impression') or {}).items() if k in shops)
+    service = all(AFF_ITEMS[i].get('kind') == 'service' for i in ids)
+    head = '紹介しているサービス' if service else '備えに使えるもの'
+    note = (f'このリンクから申し込まれると、{SITE_NAME}に紹介料が入ることがあります。' if service else
+            f'このリンクから商品が購入されると、{SITE_NAME}に紹介料が入ることがあります。価格・在庫はリンク先でご確認ください。')
+    return (f'<aside class="aff" aria-label="広告（PR）"><p class="aff-h"><span class="aff-pr">PR</span>{head}</p>'
+            f'<ul class="plain aff-list">{"".join(lis)}</ul><p class="small muted">{note}</p>{imp}</aside>')
 
 def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None):
     """読み物のページ。art: {'hero': SVG, 'points': [要点], 'figs': {見出しの一部: 図のHTML}, 'warn': [見出しの一部], 'tip': [見出しの一部]}"""
@@ -402,8 +413,105 @@ def guide_pages():
       ('鹿児島県「老朽化消火器・住宅用消火器の更新」', 'https://www.pref.kagoshima.jp/aj03/kurashi-kankyo/anzen/shoubou/kasai_yobou/yobou/roukyukasyoukaki.html'),
       ('船橋市「エアゾール式簡易消火具」', 'https://www.city.funabashi.lg.jp/kurashi/shoubou/005/p129342.html')],
      [('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安'), ('cause', '火事の原因ランキング'), ('119', '119番通報の伝え方')]),
+    ('kanshin', '感震ブレーカーとは｜通電火災を防ぐしくみ・種類・選び方と補助金', '感震ブレーカーで、地震の後の火事を防ぐ',
+     '大きな地震の火事は、電気が原因のものが半数以上。揺れを感じると電気を止める「感震ブレーカー」の設置率は5.2％にとどまります。停電が戻ったときに起きる「通電火災」のしくみ、分電盤タイプと簡易タイプの違い、選び方、自治体の購入支援をまとめます。',
+     '大きな地震のあと、停電から電気が戻った瞬間に火事が起きることがあります。「通電火災」と呼ばれる火事で、家にいなくても起こります。防ぐ道具が「感震ブレーカー」です。',
+     '''<section class="section"><h2>地震の火事は、電気が原因のものが多い</h2>
+<p>消防庁によると、過去の大きな地震では、<strong>電気が原因の火事が半数以上</strong>を占めています。ところが、揺れを感じると電気を止める<strong>感震ブレーカー</strong>の設置率は、2022年9月時点で<strong>5.2％</strong>にとどまっています（内閣府の調査）。</p>
+<p>2024年の能登半島地震では、輪島市の朝市通りのまわりで火事が燃え広がり、<strong>約4万9千㎡・約240棟</strong>が焼けました。これを受けて、国の防災基本計画（2024年6月修正）にも、感震ブレーカーを広めることが書き込まれています。</p></section>
+<section class="section"><h2>「通電火災」はこうして起きる</h2>
+<p>地震で停電したあと、電気が戻ったときに、倒れた家具や壊れた電気製品から火が出るのが通電火災です。愛知県は、次のような例を紹介しています。</p>
+<ul>
+<li>地震で本棚が倒れ、雑誌が電気ストーブのまわりに散らばった状態で停電。<strong>電気が戻るとストーブが動き出し</strong>、紙に火がついた</li>
+<li>家具が倒れて電気コードが下敷きになり、傷ついた状態で停電。電気が戻ったときに、傷んだコードから火が出た</li>
+</ul>
+<p>避難したあとで家に誰もいないときや、慌てていてブレーカーを切る余裕がないときにも、感震ブレーカーなら自動で電気を止められます。特に、火事が燃え広がりやすい<strong>木造の家が集まる地域</strong>では、設置がすすめられています。</p></section>
+<section class="section"><h2>感震ブレーカーの種類</h2>
+<ul>
+<li><strong>分電盤タイプ（内蔵型・後付型）</strong>：分電盤のセンサーが揺れを感じると、ブレーカーを自動で切ります。内蔵型は、揺れを感じてから<strong>3分たつと</strong>電気を止めるものがあります。<strong>電気工事が必要</strong>で、資格のある人に頼みます</li>
+<li><strong>簡易タイプ</strong>：ばねやおもりの力で、揺れたときにブレーカーのスイッチを落とします。<strong>工事は要らず</strong>、自分で取り付けられます。費用も安く、まず1つ付けるならこちらが手軽です</li>
+<li><strong>コンセントタイプ</strong>：揺れを感じると、そのコンセントの電気だけを止めます。ストーブなど、特に心配な機器のそばに</li>
+</ul></section>
+<section class="section"><h2>選ぶときは「認定マーク」を見る</h2>
+<p>感震ブレーカーには、性能を確かめる評価があります。<strong>分電盤タイプは日本配線システム工業会</strong>、<strong>それ以外のタイプは日本消防設備安全センター</strong>が評価していて、認められたものには<strong>認定マーク</strong>が付いています。買うときはこのマークを目安にしてください。</p>
+<p>インターネットのほか、ホームセンターなどでも買えます。</p></section>
+<section class="section"><h2>自治体の補助がないか確かめる</h2>
+<p>消防庁のまとめでは、感震ブレーカーの設置や購入を支援している市区町村が<strong>約200</strong>あります（2025年時点）。対象のタイプや金額は自治体ごとに違うので、買う前に、住んでいる市区町村のページで「感震ブレーカー」と調べてみてください。</p></section>
+<section class="section"><h2>付けたあとに気をつけること</h2>
+<ul>
+<li>夜中の地震で電気が止まると、家の中が真っ暗になります。<strong>懐中電灯</strong>を枕元など、すぐ手が届くところに</li>
+<li>電気が止まったあと、ブレーカーを戻す前に、倒れた家具やストーブ、傷んだコードがないかを確かめる</li>
+<li>避難するときに時間があれば、感震ブレーカーがあっても<strong>自分でブレーカーを切って</strong>から出る</li>
+</ul></section>
+<section class="section"><h2>あわせて読みたい備え</h2>
+<p>家の火事に早く気づくための<a href="g-jukeiki.html">住宅用火災警報器（火災報知器）の交換は10年が目安</a>、小さな火を消すための<a href="g-shokaki.html">住宅用消火器の選び方</a>もどうぞ。強い風の日に燃え広がった火事の例は<a href="g-taika-itoigawa.html">糸魚川大火</a>にまとめています。</p></section>''',
+     [('総務省消防庁「消防の動き」2024年12月号 感震ブレーカーの普及推進', 'https://www.fdma.go.jp/publication/ugoki/items/rei_0612_07.pdf'),
+      ('総務省消防庁「消防の動き」2025年4月号 感震ブレーカーの普及推進について（令和6年度報告等）', 'https://www.fdma.go.jp/publication/ugoki/items/rei_0704_13.pdf'),
+      ('愛知県「感震ブレーカーを設置しましょう」', 'https://www.pref.aichi.jp/soshiki/shobohoan/kanshin-breaker01.html'),
+      ('栃木市「感震ブレーカー設置の留意点」（経済産業省・内閣府・消防庁）', 'https://www.city.tochigi.lg.jp/uploaded/attachment/14139.pdf'),
+      ('内閣府「大規模地震時の電気火災の発生抑制対策の検討と推進について（報告）」', 'https://www.bousai.go.jp/jishin/syuto/denkikasaitaisaku/pdf/kasaitaisaku.pdf')],
+     [('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安'), ('shokaki', '住宅用消火器の選び方'), ('taika-itoigawa', '糸魚川大火（2016年）とは')]),
+    ('kasai-hoken', '火事にあったら｜火災保険の請求のしかた・り災証明書・もらい火・期限3年', '火事にあったら。火災保険の請求のしかた',
+     '火事のあとの火災保険の請求は、加入している保険会社に自分で連絡すればできます。消防署の「り災証明書」、隣の家からのもらい火でも相手に賠償を求めにくい理由（失火責任法）、請求の期限（3年）、悪質な勧誘への注意をまとめます。',
+     '火事のあとは、何から手をつければいいか分からなくなります。生活を立て直すうえで大きいのが火災保険です。請求は、加入している保険会社に自分で連絡すればできます。流れと、気をつけたいことをまとめました。',
+     '''<section class="section"><h2>まず：焼け跡は、消防の調査が終わるまでそのままに</h2>
+<p>消防署は、火事の原因や損害を調べます。<strong>調査が終わるまでは現場に入らず、焼けたものの後片付けは調査のあと</strong>にしてください。保険会社も、被害の様子を確かめに来ることがあります。</p>
+<p>片付けを始める前に、<strong>焼けた場所や物の写真</strong>をスマホで撮っておくと、あとで保険会社に被害を伝えるときに役立ちます。</p></section>
+<section class="section"><h2>請求の流れ</h2>
+<ol>
+<li><strong>保険会社（または代理店）に連絡する</strong>：保険証券が焼けて見つからなくても、まず連絡して相談してください。どの会社に入っているか分からなければ、通帳やクレジットカードの保険料の引き落とし、保険会社からの郵便を探します</li>
+<li><strong>消防署で「り災証明書」をもらう</strong>：火事があったことを消防署長が証明する書類で、保険金の請求や税金の減免に必要になることがあります（風水害や地震の「罹災証明書」とは別のものです）。発行の手数料や申請のしかたは市町村ごとに違うので、火事のあった地域の消防署に問い合わせてください</li>
+<li><strong>保険会社から届く書類をそろえる</strong>：保険金の請求書、被害の写真、修理や建て直しの見積もりなど</li>
+<li><strong>保険会社の確認・支払い</strong>：火災保険の約款では、手続きがそろってから<strong>30日以内</strong>に支払うと決めているのが一般的です（調べるのに時間がかかる場合は、それより延びます）</li>
+</ol>
+<p>保険の請求は<strong>自分で</strong>できます。分からないことは、保険会社や代理店に聞けば教えてもらえます。</p></section>
+<section class="section"><h2>もらい火でも、相手には賠償を求めにくい</h2>
+<p>隣の家からの火が燃え移って自分の家が焼けても、火元の人に<strong>重大な過失がない限り、損害賠償は請求できません</strong>。「失火責任法（失火ノ責任ニ関スル法律）」という法律で決まっています。木造の家が多い日本では燃え広がりやすく、火元の人も自分の家を失っていることが多いため、という考え方です。</p>
+<p>つまり、もらい火で焼けた家は、<strong>自分の火災保険で直す</strong>のが基本です。建物と家財が別々の契約になっていることも多いので、両方入っているかを確かめておきましょう。</p></section>
+<section class="section"><h2>請求の期限は3年</h2>
+<p>保険金を請求する権利は、<strong>3年</strong>で時効により消えます（保険法）。火事のあとは手続きが多くて後回しになりがちですが、早めに保険会社へ連絡してください。</p></section>
+<section class="section"><h2>保険のほかに、生活の立て直しで使える手続き</h2>
+<ul>
+<li><strong>税金の減免</strong>：被害の大きさによって、固定資産税・住民税・所得税などが減る場合があります（市区町村の税の窓口・税務署）</li>
+<li><strong>保険料の減免</strong>：国民健康保険・介護保険などの保険料が減る場合があります</li>
+<li><strong>焼けたものの処分</strong>：市区町村のごみの窓口へ。り災証明書で処分の手数料が減る自治体もあります</li>
+<li><strong>見舞金</strong>：自治体によっては、火事にあった世帯への見舞金があります</li>
+</ul>
+<p>どれも、り災証明書があると手続きが進めやすくなります。</p></section>
+<section class="section"><h2>「保険金で直せます」の勧誘に注意</h2>
+<p>国民生活センターには、「火災保険を使って自己負担なく住宅の修理ができる」「保険金が出るようサポートする」と勧誘する事業者とのトラブルの相談が多く寄せられています。申し込みのときに手数料の説明がなかった、解約しようとしたら高い違約金を求められた、うその理由で請求しようと言われた、といった例です。</p>
+<ul>
+<li>「請求の期限が迫っている」などと急かされても、<strong>その場で契約しない</strong></li>
+<li>まず<strong>加入している保険会社や代理店</strong>に、請求できるかを相談する</li>
+<li><strong>うその理由で保険金を請求するのは詐欺</strong>になることがあります。勧められても応じない</li>
+<li>家に来た業者と契約してしまっても、書面を受け取ってから<strong>8日以内ならクーリング・オフ</strong>できる場合があります</li>
+<li>困ったら<strong>消費者ホットライン「188」</strong>へ</li>
+</ul></section>
+<section class="section"><h2>それでも申請サポートを使うなら</h2>
+<p>自分で書類をそろえるのが難しい、被害が保険の対象になるか判断できない、というときに、請求の手続きを手伝う「申請サポート」のサービスもあります。使うなら、申し込む前に次の点を確かめてください。</p>
+<ul>
+<li><strong>手数料</strong>はいくらで、いつ払うのか（保険金が出なかったときはどうなるか）</li>
+<li><strong>修理の工事の契約がセットになっていないか</strong>。工事を頼まないと解約できない、といった条件がないか</li>
+<li><strong>解約したときの費用</strong>はいくらか</li>
+<li>事実と違う申請を勧めてこないか</li>
+</ul>
+<p>このページの下で、サービスを1つ紹介しています。<strong>まずは保険会社への相談から</strong>始めてください。</p></section>''',
+     [('総務省消防庁 防災・危機管理eカレッジ「火災保険加入の際の注意点」（失火責任法）', 'https://www.fdma.go.jp/relocation/e-college/cat65/cat63/cat41/3-12.html'),
+      ('名古屋市消防局「り災証明書の交付」', 'https://www.city.nagoya.jp/bousai/shoubou/1013208/1011202/1011421/1011425.html'),
+      ('東京消防庁 石神井消防署「火災に遭われた方へ」', 'https://www.tfd.metro.tokyo.lg.jp/fs/syakujii/risai.html'),
+      ('尼崎市消防局「火災にあわれた皆様へ」', 'https://www.city.amagasaki.hyogo.jp/_res/projects/default_project/_page_/001/012/009/higai.pdf'),
+      ('国民生活センター「保険金で住宅修理ができると勧誘する事業者に注意！」（2021年9月2日）', 'https://www.kokusen.go.jp/news/data/n-20210902_2.html'),
+      ('国民生活センター「『保険金を使って住宅を修理しませんか』がきっかけでトラブルに！」（2018年9月6日）', 'https://www.kokusen.go.jp/news/data/n-20180906_1.html'),
+      ('山形県「保険金を使って住宅修理ができる」という勧誘に注意', 'https://www.pref.yamagata.jp/documents/21257/20220114news.pdf')],
+     [('119', '119番通報の伝え方'), ('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安'), ('kanshin', '感震ブレーカーとは')]),
     ]
     ART = {
+      'kanshin': {'hero': photo('kanshin'),
+        'points': ['大きな地震の火事は、<strong>電気が原因のものが半数以上</strong>', '感震ブレーカーの設置率は<strong>5.2％</strong>（2022年）', '工事の要らない<strong>簡易タイプ</strong>なら自分で付けられる。<strong>認定マーク</strong>を目安に'],
+        'tip': ['自治体の補助'], 'warn': ['付けたあとに']},
+      'kasai-hoken': {'hero': photo('kasai-hoken'),
+        'points': ['火災保険の請求は、保険会社に<strong>自分で連絡</strong>すればできる（自分でするなら手数料はかからない）', '消防署の<strong>り災証明書</strong>が必要になることがある', 'もらい火でも相手に賠償は求めにくい。<strong>請求の期限は3年</strong>'],
+        'warn': ['勧誘に注意'], 'tip': ['請求の流れ']},
       'jukeiki': {'hero': photo('jukeiki'),
         'points': ['付いている家は、付いていない家に比べて<strong>死者数がおおむね半分</strong>', '全国で「決められた場所すべてに付いている」のは<strong>66.8％</strong>', '<strong>設置から10年</strong>を目安に本体ごと交換。点検はボタンを押すだけ'],
         'figs': {'付いている家と': fig(art_bars([('付いていない家', 9.6), ('付いている家', 3.0)], '火事100件あたりの死者数（東京消防庁・2024年）', unit='人'), '出典：東京消防庁「STOP！住宅火災」')},

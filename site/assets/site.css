@@ -421,3 +421,6 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .aff-item{padding:10px 0;border-top:1px solid var(--line,#efeae2)}
 .aff-name{font-weight:700;margin:0}
 .aff-btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.aff{position:relative}
+.aff-has-img{display:flex;gap:12px;align-items:flex-start}
+.aff-img{flex:0 0 auto;width:96px;height:96px;object-fit:contain;border:1px solid var(--line,#efeae2);border-radius:8px;background:#fff}
