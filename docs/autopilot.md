@@ -142,6 +142,6 @@ Claude Fable は追加のクレジットがないと使えなくなり、11/18 �
    - 今週やったことと、効いた・効かなかったこと
    - 承認待ちの PR（番号・1行の説明・おすすめ）
    - 運営者にお願いしたいこと（3つまで。SNS の投稿なら文面まで用意する）
-   - Muse にお願いする週の作業（`ops/social/weekly/` の TikTok・YouTube ショート・note・はてなブログ。できてからでよい）と、`ops/tasks/muse-sns-accounts-2026-11-25.csv` の残り
+   - Muse にお願いする週の作業（`ops/social/weekly/` の note・はてなブログ。YouTube ショートはチャンネルができてから。TikTok は見送り）と、`ops/tasks/muse-sns-accounts-2026-11-25.csv` の残り
    - 来週の重点
 6. 文書だけの PR にしてマージする。セッションの最後にレポートの要点を書く。
