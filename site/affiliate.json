@@ -1,0 +1,121 @@
+{
+  "_note": "防災グッズ・サービスの物販アフィリエイト（もしもアフィリエイト）。items は商品ごと（運営者が楽天市場の商品ページで作ったリンク・2026-11-29）。pages に書いた読み物の本文の後に、PR の枠で出す。URL・画像は allowed_hosts のものだけ（ほかが入ると生成を止める）。火事のページ（f-・fire.html）には出さない。リンクには rel=\"sponsored nofollow noopener\" と「PR」表記（景品表示法のステルスマーケティングの規制）。impression はもしもの表示回数を数える1×1画像で、枠を出したページに1回だけ置く。why は商品の宣伝文句ではなく、記事の内容に沿った『何のためのものか』を書く。",
+  "allowed_hosts": [
+    "af.moshimo.com",
+    "amzn.to",
+    "c.af.moshimo.com",
+    "ck.jp.ap.valuecommerce.com",
+    "hb.afl.rakuten.co.jp",
+    "i.moshimo.com",
+    "px.a8.net",
+    "thumbnail.image.rakuten.co.jp",
+    "www.amazon.co.jp"
+  ],
+  "items": [
+    {
+      "id": "hochiki-renado",
+      "name": "ホーチキ 無線連動型 住宅用火災警報器［煙式］SS-2LRA-10HCP",
+      "why": "1か所で鳴ると、ほかの部屋の警報器も鳴る連動型。家族が別の階で寝ている家に。",
+      "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/biccamera/cabinet/product/3124/00000004413690_a01.jpg?_ex=128x128",
+      "links": {
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fitem.rakuten.co.jp%2Fbiccamera%2F4560184701019%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fbiccamera%2Fi%2F11853162%2F"
+      }
+    },
+    {
+      "id": "pana-kemuri",
+      "name": "パナソニック けむり当番 薄型 SHK48455K（煙式・電池式）",
+      "why": "寝室・階段に付ける基本の1台。電池式で工事は要りません。10年たった警報器の交換にも。",
+      "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/aipitshop/cabinet/shohin/s/shk48455k.jpg?_ex=128x128",
+      "links": {
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fitem.rakuten.co.jp%2Faipitshop%2Fshk48455k%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Faipitshop%2Fi%2F10059805%2F"
+      }
+    },
+    {
+      "id": "pana-netsu",
+      "name": "パナソニック ねつ当番 薄型 SHK48155K（熱式・電池式）",
+      "why": "湯気や調理の煙で鳴りやすい台所向け。",
+      "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/auc-pcfreak/cabinet/imgrc0078068495.jpg?_ex=128x128",
+      "links": {
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-pcfreak%2F10004562%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-pcfreak%2Fi%2F10004562%2F"
+      }
+    },
+    {
+      "id": "yamato-yfx1",
+      "name": "ヤマトプロテック 住宅用消火器 YFX-1（強化液・中性）",
+      "why": "天ぷら油・布団の火事に向く強化液タイプ。台所の近くに。",
+      "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/repros-store/cabinet/fire_extinguisher/2026/house/yfx1.jpg?_ex=128x128",
+      "links": {
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fitem.rakuten.co.jp%2Frepros-store%2F4931554007510%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Frepros-store%2Fi%2F10009217%2F"
+      }
+    },
+    {
+      "id": "hatsuta-als1r",
+      "name": "初田製作所 住宅用消火器 ALS-1R（強化液・リサイクルシール付き）",
+      "why": "強化液タイプ。リサイクルシール付きで、使用期限が来たときの処分の費用が含まれています。",
+      "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/repros-store/cabinet/fire_extinguisher/2026/house/als1r.jpg?_ex=128x128",
+      "links": {
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fitem.rakuten.co.jp%2Frepros-store%2Fals1r%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Frepros-store%2Fi%2F10062803%2F"
+      }
+    },
+    {
+      "id": "maruyama-spray",
+      "name": "丸山製作所 キッチン消火スプレー（エアゾール式簡易消火具・2本）",
+      "why": "片手で使えるスプレー缶。ごく初期の火事向けで、消火器の補助として。",
+      "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/manosyoten/cabinet/lib/compass1791962309.jpg?_ex=128x128",
+      "links": {
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fitem.rakuten.co.jp%2Fmanosyoten%2Fsyoka-2%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fmanosyoten%2Fi%2F10000006%2F"
+      }
+    },
+    {
+      "id": "switch-dan-ball",
+      "name": "スイッチ断ボール3（感震ブレーカー・簡易タイプ）",
+      "why": "大きな揺れでおもりが落ち、ブレーカーを切る後付けの簡易タイプ。電気工事は要りません。消防庁の資料で、日本消防設備安全センターの推奨品として紹介されています。",
+      "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/nihontuuhan/cabinet/_new01/tsu5437.jpg?_ex=128x128",
+      "links": {
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fitem.rakuten.co.jp%2Fnihontuuhan%2Ftsu3815%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnihontuuhan%2Fi%2F10006032%2F"
+      }
+    },
+    {
+      "id": "kasai-hoken-shinsei",
+      "name": "火災保険申請ドットコム（火災保険の申請サポート）",
+      "why": "保険会社への請求の手続きを手伝うサービス。手数料がかかります。申し込む前に、加入先の保険会社に請求できるかを確かめ、手数料と契約内容をよく読んでください。",
+      "kind": "service",
+      "links": {
+        "service": "https://af.moshimo.com/af/c/click?a_id=5932818&p_id=2932&pc_id=6746&pl_id=37488"
+      }
+    }
+  ],
+  "pages": {
+    "jukeiki": [
+      "pana-kemuri",
+      "hochiki-renado",
+      "pana-netsu"
+    ],
+    "shokaki": [
+      "yamato-yfx1",
+      "hatsuta-als1r",
+      "maruyama-spray"
+    ],
+    "kanshin": [
+      "switch-dan-ball"
+    ],
+    "kasai-hoken": [
+      "kasai-hoken-shinsei"
+    ],
+    "cause": [
+      "pana-kemuri",
+      "yamato-yfx1"
+    ],
+    "taika-itoigawa": [
+      "hochiki-renado",
+      "yamato-yfx1"
+    ],
+    "stats": [
+      "pana-kemuri"
+    ]
+  },
+  "impression": {
+    "rakuten": "https://i.moshimo.com/af/i/impression?a_id=5932656&p_id=54&pc_id=54&pl_id=616",
+    "service": "https://i.moshimo.com/af/i/impression?a_id=5932818&p_id=2932&pc_id=6746&pl_id=37488"
+  }
+}
