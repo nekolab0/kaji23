@@ -34,8 +34,8 @@ def _article_ld(slug, title, desc):
     pub, mod = GUIDE_DATES.get(slug, (GUIDE_UPDATED, GUIDE_UPDATED))
     return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
             "datePublished": pub, "dateModified": mod, "inLanguage": "ja", "image": [f'{SITE_URL}/og/g-{slug}.png'],
-            "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + '/'},
-            "publisher": {"@type": "Organization", "name": SITE_NAME}, "mainEntityOfPage": f'{SITE_URL}/g-{slug}.html'}
+            "author": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME, "url": SITE_URL + '/'},
+            "publisher": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME}, "mainEntityOfPage": f'{SITE_URL}/g-{slug}.html'}
 
 def _kind_stats(days=30):
     """火事速の記録（直近30日）の種別ごとの件数"""

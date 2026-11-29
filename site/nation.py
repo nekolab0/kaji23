@@ -238,7 +238,7 @@ def index_page(full=True):
 </div>'''
     title = f'{SITE_NAME}｜今どこで火事？全国の火事の目撃情報・速報を町名でリアルタイムに'
     desc = '今どこで火事？サイレンや煙に気づいたら地名で検索。全国の火事の目撃報告・口コミ・報道を、都道府県・市区町村・町ごとにリアルタイムでまとめています。'
-    return page('index', title, desc, body, full=full)
+    return page('index', title, desc, body, full=full, ld_extra=[org_ld()])
 
 # ---------- 直近24時間の主な火事と、X 用の投稿文（自動改善 E014） ----------
 # PV の多くは X で共有された火事のページから来る（2026-11-18 の top_paths）。目立つ火事をトップの上に出し、
@@ -264,6 +264,14 @@ def featured_block():
     return ('<section class="section" aria-labelledby="feat"><h2 id="feat">直近24時間の主な火事</h2>'
             + news_list_jp(xs)
             + '<p class="small muted">けが人・亡くなった方がいると報じられた火事と、複数の報道があった火事から、新しい順ではなく目立つ順に3件まで出しています。</p></section>')
+# 投稿のハッシュタグにする市区町村名。「市・区・町・村」を外すが、外すと別の意味の語になりやすいもの
+# （ひらがな・カタカナだけ＝さくら・つくば・いわき、1文字＝津・府中の「府」は含まない）は外さない（2026-11-29：#さくら が桜の話題と混ざる）
+_KANA_ONLY = re.compile(r'^[\u3041-\u309f\u30a0-\u30ffー]+$')
+def city_tag(xp, xc):
+    name = WARD_PARENT.get((xp, xc)) or xc
+    short = re.sub(r'[市区町村]$', '', name)
+    if len(short) <= 1 or _KANA_ONLY.match(short): return name
+    return short
 def x_post_text(x, form='one'):
     """X 用の投稿文（煽らない・けが人の有無や見出しは書かない。場所・時刻・ページの URL だけ）
     form: 'one'＝リンクつきの1投稿（A）／'body'＝リンクなしの本文（B の1つ目）／'reply'＝B の返信（URL だけ）"""
@@ -271,7 +279,7 @@ def x_post_text(x, form='one'):
     place = ('' if is23(xp, xc) else xp) + xc + ((x['town'] + (f'{x["chome"]}丁目' if x.get('chome') else '')) if x.get('town') else '')
     b = '' if x.get('building') in (None, '', '建物不明') else f'（{x["building"]}）'
     url = f'{SITE_URL}/{quote(fire_href(news_fire_id(x)))}'
-    tag = re.sub(r'[市区町村]$', '', WARD_PARENT.get((xp, xc)) or xc)   # 名古屋市中村区 → 名古屋、四日市市 → 四日市
+    tag = city_tag(xp, xc)   # 名古屋市中村区 → 名古屋、四日市市 → 四日市、さくら市 → さくら市
     head = f'【火事】{jtime(x["first"])}ごろ、{place}で火事{b}が報道されました。近くの方は煙や通行止めにご注意ください。'
     if form == 'reply': return f'町名ごとの情報・目撃の共有はこちら\n{url}'
     if form == 'body': return f'{head}町名ごとの情報は返信のリンクから\n#火事 #{tag}'
@@ -316,7 +324,7 @@ def social_fire_item(x, now=None):
     b = '' if x.get('building') in (None, '', '建物不明') else f'（{x["building"]}）'
     href = fire_href(news_fire_id(x))
     url = f'{SITE_URL}/{quote(href)}'
-    tag = re.sub(r'[市区町村]$', '', WARD_PARENT.get((xp, xc)) or xc)
+    tag = city_tag(xp, xc)
     head = f'【火事】{jtime(x["first"])}ごろ、{place}で火事{b}が報道されました。近くの方は煙や通行止めにご注意ください。'
     try: first = datetime.datetime.fromisoformat(x['first'].replace('Z', '+00:00'))
     except (KeyError, TypeError, ValueError): return None
@@ -400,7 +408,7 @@ def pref_page(p):
   {news_list_jp(news_in(pref=p), empty=f'直近30日に、{p}の火事の報道は見つかっていません。', show_pref=False)}
 </section>
 {pref_official_recent(p)}
-{extra}
+{extra}{trend_pref_section(p)}
 <section class="section" aria-labelledby="cities">
   <h2 id="cities">{esc(p)}の市区町村</h2>
   {groups}
@@ -457,7 +465,7 @@ def city_page(p, c):
   {news_list_jp(news_in(pref=p, city=c), empty=f'直近30日に、{c}の火事の報道は見つかっていません。', show_pref=False)}
 </section>
 {dial_block(p, c)}
-{city_records(p, c)}
+{trend_section(p, c)}{city_records(p, c)}
 {taika_block(p, c)}
 {main}
 <section class="section" aria-labelledby="sns">
@@ -668,6 +676,7 @@ def static_town_page(p, c, t):
         sib = ''.join(f'<a href="{esc(static_town_file(p, c, tt))}">{esc(tt)}<span class="cnt">{n}</span></a>' for tt, n in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[:30])
         records += (f'<section class="section" aria-labelledby="sib"><h2 id="sib">{esc(c)}のほかの町の火事</h2><div class="town-grid">{sib}</div>'
                     f'<p class="small"><a href="{esc(city_file(p, c))}">{esc(c)}の火事情報をすべて見る</a></p></section>')
+    records += trend_town_line(p, c, t)   # 町ごとの火事の傾向（ロードマップ①・site/trend.py）
     records += dial_block(p, c)
     title = f'【速報】{t}（{c}）の火事どこ？今日のサイレン・火事情報｜{SITE_NAME}'
     desc = (f'{p}{c}{t}で火事？' + (f'最新は{jday(last)}の火事。' if last else '') + f'記録{len(rs)}件。サイレン・煙の目撃報告、近所の口コミ、報道された火事を町ごとにまとめています。')
