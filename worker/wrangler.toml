@@ -15,6 +15,7 @@ binding = "AI"
 
 [vars]
 ALLOW_ORIGIN = "*"   # 独自ドメインを決めたら "https://（ドメイン）" に
+THREADS_TOKEN_ISSUED = "2026-11-29"   # Secret の THREADS_TOKEN を出した日（日本時間）。60日で切れる・24時間たつまで更新できない（worker/src/social.js）。入れ直したら日付も直す
 
 [triggers]
 crons = ["* * * * *", "17 4 * * *"]   # 毎分、消防本部の出動情報を8ページずつ読む（各ページはおよそ数十分に1回）／毎日、古い報告の明細を削除

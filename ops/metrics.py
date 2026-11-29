@@ -109,6 +109,20 @@ def social_clicks():
     except Exception:
         return None
 sc = social_clicks()
+# Threads のトークンの残り日数（受付サーバーの /api/social/status。値は返さない。backlog G5）
+def social_status():
+    try:
+        url = (os.environ.get('WORKER_URL') or 'https://api.kajisoku.jp').rstrip('/') + '/api/social/status?days=1'
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'kaji23-metrics'}), timeout=20) as r:
+            return json.load(r)
+    except Exception:
+        return None
+_ss_social = social_status()
+_tt = (_ss_social or {}).get('threadsToken') if _ss_social else None
+m['threads_token_days_left'] = _tt.get('daysLeft') if _tt else None
+m['threads_token_expires'] = _tt.get('expires') if _tt else None
+m['threads_token_source'] = _tt.get('source') if _tt else None
+m['social_status_ok'] = _ss_social is not None
 refs = {x['host']: x['pageviews'] for x in ((an or {}).get('top_referers') or [])}
 m['social_visits_7d'] = None if sc is None else {k: 0 for k in SOCIAL_SRC}
 if sc is not None:
@@ -216,6 +230,9 @@ if m['misread_suspects']:
     g.append(f"読み誤りの疑い {len(m['misread_suspects'])}件（同じ町・同じ時刻の発表が毎日続く）：" + '・'.join(m['misread_suspects'][:3]))
 if m['news_reused_articles']:
     g.append(f"同じ記事が別の日の火事になっている {len(m['news_reused_articles'])}件（更新された古い記事を新しい火事として取り込んだ疑い）：" + '・'.join(m['news_reused_articles'][:3]))
+THREADS_WARN_DAYS = 14
+if m['threads_token_days_left'] is not None and m['threads_token_days_left'] < THREADS_WARN_DAYS:
+    g.append(f"Threads のトークンが残り{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} に切れる。自動の更新が止まっている。切れたら Muse・運営者が Meta のアプリで出し直して THREADS_TOKEN を入れ直す）")
 m['guard_alerts'] = g
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -237,6 +254,7 @@ md = f"""# 今日の数字（{m['date']}）
 | 報道のページの掲載まで6時間超（7日） | {f(m['news_over_6h_7d'])}（{m['news_samples_7d']}件） |
 | 掲載件数（7日平均） | {m['fires_per_day_7d']}件/日（前の7日 {m['fires_per_day_prev7d']}） |
 | 報道の検索の取りこぼし | {'不明（data/raw/news_queries.json がまだない）' if m['news_saturated_last'] is None else f"直近の回で100件の頭打ち {len(m['news_saturated_last'])}本{'（' + '・'.join(m['news_saturated_last'][:6]) + '）' if m['news_saturated_last'] else ''}・7日で取得失敗のあった回 {f(m['news_failed_runs_7d'])}/{f(m['news_query_runs_7d'])}"} |
+| Threads のトークンの残り | {'不明（受付サーバーの状況を読めない）' if not m['social_status_ok'] else 'Threads は未設定' if m['threads_token_days_left'] is None else f"{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} まで・{'D1 で更新済み' if m['threads_token_source'] == 'd1' else 'Secret のまま'}。14日を切ると警告）"} |
 | 検査 | {'合格' if m['verify_ok'] else '不合格' if m['verify_ok'] is False else '不明'} |
 | 出動情報ページの読み取り | {f'{m["sources_total"] - len(m["sources_failing"])}/{m["sources_total"]} ページが読めている（{m["sources_status_at"]}）' if m['sources_total'] else '不明（verify/sources_status.json がまだない）'} |
 

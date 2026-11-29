@@ -116,10 +116,11 @@ ok('fire.html・ボット・おかしなパスは数えない', !sc.some(x => x.
 r = await handle(req('GET', '/api/share-clicks?days=3'), env, t0); j = await r.json();
 ok('share-clicks の API に出る', j.byInc.some(x => x.inc.startsWith('p:') && x.src === 'bsky'), JSON.stringify(j.byInc));
 
-// Threads（G5）：コンテナを作って公開する・トークンを週1回更新して D1 に持つ
+// Threads（G5）：コンテナを作って公開する・24時間たってから週1回トークンを更新して D1 に持つ・切れたら更新しない
 {
+  const S = await import('./src/social.js');
   const { env: e2, db: db2 } = makeEnv();
-  e2.THREADS_USER_ID = '123'; e2.THREADS_TOKEN = 'seed-token';
+  e2.THREADS_USER_ID = '123'; e2.THREADS_TOKEN = 'seed-token'; e2.THREADS_TOKEN_ISSUED = '2026-11-25';   // t0 は 11/25 12:00（日本時間）
   const tc = [];
   let refreshOk = true;
   const tf = async (u, o = {}) => {
@@ -132,22 +133,39 @@ ok('share-clicks の API に出る', j.byInc.some(x => x.inc.startsWith('p:') &&
   await enqueue(e2, { items: [item(8, -5, 600)] }, t0);
   let o2 = await socialTick(e2, t0, tf);
   const cont = tc.find(c => c.u.endsWith('/threads'));
-  const tok1 = db2.prepare("SELECT token, seed FROM social_tokens WHERE dest='threads'").get();
-  ok('Threads：最初の回にトークンを更新して D1 に持つ', o2.threadsToken === 'refreshed' && tok1 && tok1.token.startsWith('tok-'), JSON.stringify(o2));
-  ok('Threads：本文・リンクの添付・更新したトークンで投稿し、公開する', o2.threads === 'ok' && cont.o.body.get('link_attachment').includes('utm_source=threads') && cont.o.body.get('access_token') === tok1.token
-    && tc.find(c => c.u.endsWith('/threads_publish')).o.body.get('creation_id') === 'c1', JSON.stringify(o2));
-  o2 = await socialTick(e2, at(60 * 24), tf);
-  ok('Threads：7日たつまでは更新しない', o2.threadsToken === 'fresh', JSON.stringify(o2));
+  ok('Threads：出してから24時間たつまでは更新しない（Secret のトークンで投稿する）', o2.threadsToken === 'young' && !tc.some(c => c.u.includes('refresh_access_token'))
+    && o2.threads === 'ok' && cont.o.body.get('access_token') === 'seed-token', JSON.stringify(o2));
+  ok('Threads：本文・リンクの添付で投稿し、公開する', cont.o.body.get('link_attachment').includes('utm_source=threads') && tc.find(c => c.u.endsWith('/threads_publish')).o.body.get('creation_id') === 'c1');
+  let info = await S.threadsTokenInfo(e2, t0);
+  ok('Threads：残り日数を出す（出した日の 0時＋60日・値は出さない）', info.source === 'secret' && !info.estimated && info.expires === '2027-01-23T15:00:00.000Z' && info.daysLeft > 59 && info.daysLeft < 60 && !JSON.stringify(info).includes('seed-token'), JSON.stringify(info));
+  o2 = await socialTick(e2, at(60 * 23), tf);
+  ok('Threads：23時間後もまだ更新しない', o2.threadsToken === 'young', JSON.stringify(o2));
+  o2 = await socialTick(e2, at(60 * 25), tf);
+  const tok1 = db2.prepare("SELECT token, seed, expires FROM social_tokens WHERE dest='threads'").get();
+  ok('Threads：24時間たったら更新して D1 に持つ', o2.threadsToken === 'refreshed' && tok1 && tok1.token.startsWith('tok-') && tok1.expires, JSON.stringify(o2));
+  const t1 = await S.threadsToken(e2, at(60 * 26));
+  ok('Threads：以後は D1 の値を先に使う', t1.source === 'd1' && t1.token === tok1.token);
+  info = await S.threadsTokenInfo(e2, at(60 * 26));
+  ok('Threads：更新したら残り日数が60日に戻る', info.source === 'd1' && info.daysLeft >= 59.9, JSON.stringify(info));
+  o2 = await socialTick(e2, at(60 * 24 * 3), tf);
+  ok('Threads：更新から7日たつまでは更新しない', o2.threadsToken === 'fresh', JSON.stringify(o2));
   const n0 = tc.length;
-  o2 = await socialTick(e2, at(60 * 24 * 8), tf);
-  ok('Threads：7日たったら更新する', o2.threadsToken === 'refreshed' && tc.length > n0 && db2.prepare("SELECT token FROM social_tokens WHERE dest='threads'").get().token !== tok1.token, JSON.stringify(o2));
-  e2.THREADS_TOKEN = 'new-seed';
-  const t2 = await (await import('./src/social.js')).threadsToken(e2);
-  ok('Threads：Secret を入れ直したら、その値を使い直す', t2.token === 'new-seed' && !t2.refreshed);
-  refreshOk = false;
   o2 = await socialTick(e2, at(60 * 24 * 9), tf);
-  const o3 = await socialTick(e2, at(60 * 24 * 9 + 30), tf);
+  ok('Threads：7日たったら更新する', o2.threadsToken === 'refreshed' && tc.length > n0 && db2.prepare("SELECT token FROM social_tokens WHERE dest='threads'").get().token !== tok1.token, JSON.stringify(o2));
+  refreshOk = false;
+  o2 = await socialTick(e2, at(60 * 24 * 17), tf);
+  const o3 = await socialTick(e2, at(60 * 24 * 17 + 30), tf);
   ok('Threads：更新に失敗しても止まらず、6時間はやり直さない', o2.threadsToken === 'error' && o3.threadsToken === 'wait', JSON.stringify([o2, o3]));
+  const nE = tc.filter(c => c.u.includes('refresh_access_token')).length;
+  o2 = await socialTick(e2, at(60 * 24 * 70), tf);
+  ok('Threads：切れたトークンは更新しない', o2.threadsToken === 'expired' && tc.filter(c => c.u.includes('refresh_access_token')).length === nE, JSON.stringify(o2));
+  e2.THREADS_TOKEN = 'new-seed';
+  const t2 = await S.threadsToken(e2, at(60 * 24 * 71));
+  ok('Threads：Secret を入れ直したら、その値を使い直す（変数の日付が古ければ、初めて見た時刻から数える）', t2.token === 'new-seed' && t2.source === 'secret' && t2.estimated && t2.issued === +at(60 * 24 * 71), JSON.stringify(t2));
+  o2 = await socialTick(e2, at(60 * 24 * 71 + 60), tf);
+  ok('Threads：入れ直した Secret も24時間は更新しない', o2.threadsToken === 'young', JSON.stringify(o2));
+  const st = await (await handle(req('GET', '/api/social/status'), e2, at(60 * 24 * 71 + 60))).json();
+  ok('/api/social/status にトークンの残り日数が出て、値は出ない', st.threadsToken && typeof st.threadsToken.daysLeft === 'number' && !JSON.stringify(st).includes('new-seed') && !JSON.stringify(st).includes('tok-'), JSON.stringify(st.threadsToken));
 }
 
 const bad = results.filter(x => !x.ok);

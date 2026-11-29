@@ -113,7 +113,8 @@ export async function socialStatus(env, days = 7, now = new Date()) {
   const since = new Date(+now - Math.min(Math.max(days, 1), 60) * 864e5).toISOString();
   const { results: byDay } = await env.DB.prepare("SELECT substr(datetime(at, '+9 hours'), 1, 10) AS day, dest, status, COUNT(*) AS n FROM social_posts WHERE at >= ? GROUP BY day, dest, status ORDER BY day").bind(since).all();
   const { results: queued } = await env.DB.prepare('SELECT dest, COUNT(*) AS n FROM social_queue q WHERE expires > ? AND NOT EXISTS (SELECT 1 FROM social_posts p WHERE p.id = q.id AND p.dest = q.dest) GROUP BY dest').bind(now.toISOString()).all();
-  return { paused: !!env.SOCIAL_PAUSE, active: DESTS.filter(d => configured(env, d)), byDay, queued };
+  let threadsTokenState = null; try { threadsTokenState = await threadsTokenInfo(env, now); } catch (e) {}
+  return { paused: !!env.SOCIAL_PAUSE, active: DESTS.filter(d => configured(env, d)), byDay, queued, threadsToken: threadsTokenState };
 }
 
 // ---------- 配信先ごとの送り方 ----------
@@ -178,35 +179,69 @@ async function sendMastodon(env, row, fetcher) {
   const s = await r.json();
   return s.id ? { id: s.id, url: s.url || null } : { error: 'id がない' };
 }
-// Threads：長期トークンは60日で切れる。最初の1回だけ Secret の THREADS_TOKEN を使い、以後は週1回 refresh_access_token で新しくして D1 に持つ（docs/growth.md）。
-// 運営者・Muse が Secret を入れ直したら（値が変わったら）、そちらを使い直す
+// Threads：長期トークンは60日で切れる。最初は Secret の THREADS_TOKEN を使い、週1回 refresh_access_token で新しくして D1 に持ち、以後は D1 の値を先に使う（docs/growth.md・backlog G5）。
+// refresh_access_token は「出してから24時間以上たち、まだ切れていない」トークンにしか使えない（2026-11-29 運営者）。
+// 運営者・Muse が Secret を入れ直したら（値が変わったら）、そちらを使い直す（値は比べず、ハッシュの頭だけを持つ）
 const THREADS_API = 'https://graph.threads.net';
 const REFRESH_DAYS = 7;
+export const TOKEN_LIFE_DAYS = 60;
+const MIN_AGE_MS = 24 * 3600e3;
 async function shortHash(t) { const b = await crypto.subtle.digest('SHA-256', enc.encode(String(t))); return [...new Uint8Array(b)].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join(''); }
-export async function threadsToken(env) {
+// THREADS_TOKEN_ISSUED（変数）：Secret のトークンを出した日。'2026-11-29'（日本時間の日付）か ISO の時刻。値ではないので wrangler.toml に書いてよい
+function issuedRange(v) {
+  if (!v) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { const s = Date.parse(v + 'T00:00:00+09:00'); return isNaN(s) ? null : [s, s + 864e5]; }
+  const t = Date.parse(v); return isNaN(t) ? null : [t, t];
+}
+// 今使うトークンと、その「出した時刻（遅いほうの見積もり）」「切れる時刻（早いほうの見積もり）」。トークンの値は外に出さない
+export async function threadsToken(env, now = new Date()) {
   const seed = await shortHash(env.THREADS_TOKEN);
   const row = await env.DB.prepare("SELECT token, expires, refreshed, seed FROM social_tokens WHERE dest = 'threads'").first();
-  if (row && row.seed === seed) return { token: row.token, refreshed: row.refreshed, seed };
-  return { token: env.THREADS_TOKEN, refreshed: null, seed };
+  if (row && row.seed === seed && row.refreshed) {
+    const issued = Date.parse(row.refreshed);
+    const expires = row.expires ? Date.parse(row.expires) : issued + TOKEN_LIFE_DAYS * 864e5;
+    return { token: row.token, source: 'd1', issued, expires, estimated: !row.expires, refreshed: row.refreshed, seed };
+  }
+  // Secret のトークン：この受付サーバーが初めて見た時刻を D1 に残す（出した時刻はそれより前）
+  let seen = await env.DB.prepare("SELECT token, refreshed FROM social_tokens WHERE dest = 'threads:seed'").first();
+  if (!seen || seen.token !== seed) {
+    await env.DB.prepare("INSERT INTO social_tokens (dest, token, refreshed) VALUES ('threads:seed', ?, ?) ON CONFLICT(dest) DO UPDATE SET token = excluded.token, refreshed = excluded.refreshed").bind(seed, now.toISOString()).run();
+    seen = { token: seed, refreshed: now.toISOString() };
+  }
+  const firstSeen = Date.parse(seen.refreshed);
+  const r = issuedRange(env.THREADS_TOKEN_ISSUED);
+  // 変数の日付が、初めて見た時刻の前後3日に収まるときだけ使う（Secret を入れ直して変数が古いままのときは使わない）
+  const useVar = r && r[0] <= firstSeen + 864e5 && firstSeen - r[1] < 3 * 864e5;
+  const issued = useVar ? Math.min(r[1], firstSeen) : firstSeen;   // 24時間の数え始め：出した時刻の遅いほうの見積もり（安全側。初めて見た時刻より後ではない）
+  const expires = (useVar ? r[0] : firstSeen) + TOKEN_LIFE_DAYS * 864e5;          // 切れる時刻：早いほう（安全側）。変数がなければ推定
+  return { token: env.THREADS_TOKEN, source: 'secret', issued, expires, estimated: !useVar, refreshed: null, seed };
 }
 export async function refreshThreadsToken(env, now = new Date(), fetcher = fetch) {
-  const t = await threadsToken(env);
-  if (t.refreshed && +now - Date.parse(t.refreshed) < REFRESH_DAYS * 864e5) return 'fresh';
-  // まだ1回も更新していない Secret の値は、登録した直後（24時間以内）だと更新できないことがある。失敗しても次の回でやり直す
+  const t = await threadsToken(env, now);
+  if (+now >= t.expires) { console.error(JSON.stringify({ at: 'threads_refresh', status: 'expired' })); return 'expired'; }   // 切れたトークンは更新できない。出し直しは Muse・運営者
+  if (+now - t.issued < MIN_AGE_MS) return 'young';                                // 出してから24時間たつまでは更新できない
+  if (t.source === 'd1' && +now - t.issued < REFRESH_DAYS * 864e5) return 'fresh';
   const last = await env.DB.prepare("SELECT refreshed FROM social_tokens WHERE dest = 'threads:try'").first();
-  if (last && +now - Date.parse(last.refreshed) < 6 * 3600e3) return 'wait';
+  if (last && +now - Date.parse(last.refreshed) < 6 * 3600e3) return 'wait';     // 失敗したら6時間あけてやり直す
   await env.DB.prepare("INSERT INTO social_tokens (dest, token, refreshed) VALUES ('threads:try', '-', ?) ON CONFLICT(dest) DO UPDATE SET refreshed = excluded.refreshed").bind(now.toISOString()).run();
   const r = await fetcher(`${THREADS_API}/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(t.token)}`);
   if (!r.ok) { console.error(JSON.stringify({ at: 'threads_refresh', status: r.status })); return 'error'; }
   const j = await r.json();
   if (!j.access_token) return 'error';
-  const expires = j.expires_in ? new Date(+now + j.expires_in * 1000).toISOString() : null;
+  const expires = new Date(+now + (Number(j.expires_in) || TOKEN_LIFE_DAYS * 86400) * 1000).toISOString();
   await env.DB.prepare(`INSERT INTO social_tokens (dest, token, expires, refreshed, seed) VALUES ('threads', ?, ?, ?, ?)
     ON CONFLICT(dest) DO UPDATE SET token = excluded.token, expires = excluded.expires, refreshed = excluded.refreshed, seed = excluded.seed`).bind(j.access_token, expires, now.toISOString(), t.seed).run();
   return 'refreshed';
 }
-async function sendThreads(env, row, fetcher) {
-  const { token } = await threadsToken(env);
+// /api/social/status に出す、トークンの残り日数（値は出さない）
+export async function threadsTokenInfo(env, now = new Date()) {
+  if (!configured(env, 'threads')) return null;
+  const t = await threadsToken(env, now);
+  return { source: t.source, issued: new Date(t.issued).toISOString(), expires: new Date(t.expires).toISOString(), estimated: t.estimated,
+    daysLeft: Math.floor((t.expires - +now) / 864e5 * 10) / 10 };
+}
+async function sendThreads(env, row, fetcher, now = new Date()) {
+  const { token } = await threadsToken(env, now);
   const uid = encodeURIComponent(env.THREADS_USER_ID);
   const q = new URLSearchParams({ media_type: 'TEXT', text: row.text, access_token: token });
   if (row.url) q.set('link_attachment', row.url);   // リンクのプレビューを付ける（本文に URL は入れない）
