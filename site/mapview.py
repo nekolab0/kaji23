@@ -129,6 +129,7 @@ def map_page():
 <li>丸の位置は<strong>町の代表点</strong>（町名がわからないときは市区町村の中心）で、火事が起きた建物の場所ではありません。</li>
 <li>報道や発表が載るまで時間がかかることがあります。出動中の火事は、各地の<a href="dial-list.html">火災の案内ダイヤル</a>で確かめられます。</li>
 <li>近所の人の報告は利用者の投稿で、内容を確認したものではありません。</li>
+<li>町ごとの火事の件数（直近1年）は、各市区町村ページの「火事の傾向」の欄で見られます（<a href="trend-method.html">集計の方法</a>）。</li>
 </ul>
 </section>
 <section class="section" aria-labelledby="rel">

@@ -598,7 +598,7 @@ def ward_page(w):
   <h2 id="sns">SNS・ニュースで確かめる</h2>
   {sns_links([name])}
 </section>
-<section class="section" aria-labelledby="sum">
+{trend_section('東京都', name)}<section class="section" aria-labelledby="sum">
   <h2 id="sum">{esc(name)}の火災件数（統計）</h2>
   <p class="small muted">ここからは、東京消防庁の各消防署が公表している火災件数の統計です。</p>
   {summary}
@@ -701,7 +701,7 @@ def machi_page(t):
   <h2 id="news">{esc(base)}で報道された火事</h2>
   {news_list(news_for(ward, base), show_ward=False, empty=f'直近30日に、{base}の火事の報道は見つかっていません。')}
 </section>
-<section class="section" aria-labelledby="st">
+{trend_town_line('東京都', ward, base)}<section class="section" aria-labelledby="st">
   <h2 id="st">{esc(base)}を受け持つ消防署</h2>
   <ul class="plain">{st_html}</ul>
   <p class="small muted">対象の地区：{parts}（東京消防庁の管轄区域表より）</p>
@@ -1023,6 +1023,7 @@ exec((SITE / 'guides.py').read_text(encoding='utf-8'))   # 読み物（ガイド
 exec((SITE / 'quiz.py').read_text(encoding='utf-8'))   # 火事・防災クイズ（quiz.html）
 exec((SITE / 'weekly.py').read_text(encoding='utf-8'))   # 週の火事まとめ（w-YYYY-MM-DD.html・weekly.html）
 exec((SITE / 'mapview.py').read_text(encoding='utf-8'))   # 火事マップ（map.html）
+exec((SITE / 'trend.py').read_text(encoding='utf-8'))   # 町ごとの火事の傾向（火事発生マップ・ロードマップ①）
 
 # サイトマップの lastmod：ページの中身が実際に変わった日を記録する（data/raw/sitemap_lastmod.json）
 # Google は lastmod が実際の更新日と一致しているサイトだけ信用するので、生成のたびに今日にはしない。
@@ -1212,7 +1213,7 @@ def build(report=None):
             shutil.rmtree(p) if p.is_dir() else p.unlink()
     (DIST / 'assets').mkdir(parents=True, exist_ok=True)
     (DIST / 'data').mkdir(exist_ok=True)
-    for f in ('site.css', 'site.js', 'map.js'):
+    for f in ('site.css', 'site.js', 'map.js', 'trend.js'):
         shutil.copy(SITE / 'assets' / f, DIST / 'assets' / f)
     shutil.copytree(SITE / 'assets' / 'vendor', DIST / 'assets' / 'vendor', dirs_exist_ok=True)   # Leaflet 1.9.4（BSD-2-Clause）。火事マップで使う
     if (SITE / 'assets' / 'img').is_dir():   # 読み物の写真・イラスト（写真AC・イラストAC）
@@ -1230,6 +1231,7 @@ def build(report=None):
     pages.update(weekly_pages())
     pages['404.html'] = not_found_page()
     pages['map.html'], mapdata = map_page()
+    pages[TREND_METHOD] = trend_method_page()
     (DIST / 'data' / 'map.js').write_text('window.KAJI_MAP = ' + json.dumps(mapdata, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')   # ファイルのままでも読めるよう script で
     geo_files(DIST)
     for fn, h in pages.items(): (DIST / fn).write_text(h, encoding='utf-8')
@@ -1267,6 +1269,11 @@ def build(report=None):
     thin = thin_pages(old_day)
     (DIST / 'data' / '_sitemap_skip.json').write_text(json.dumps(sorted(old_fire | thin), ensure_ascii=False), encoding='utf-8')
     skip_sm = skip | old_fire | thin
+    # 町ごとの火事の傾向（site/trend.py）：色分けした町の町ページが noindex でないこと・件数の合計が合うことを確かめる（合わなければ生成を止める）
+    _terr = trend_check(old_fire | thin)
+    if _terr:
+        raise SystemExit('町ごとの火事の傾向の検査に失敗しました:\n' + '\n'.join(_terr[:30]))
+    (DIST / 'data' / '_trend_summary.json').write_text(json.dumps(trend_summary(), ensure_ascii=False), encoding='utf-8')
     # サイトマップから外したページ（定型文が中心）には noindex を付ける（2026-11-18・実験 E009）。
     # Google はサイト全体の品質の見え方でクロールの量を決め、低いとサイトマップをしばらく読まない（Mueller 氏 2026-10-01、seo/knowledge.md 12章）。
     # 公開中の約9,600ページのうち約5,300ページが定型文中心で、ここが品質の見え方を下げている見立て。ページと内部リンクは残す（follow）。
