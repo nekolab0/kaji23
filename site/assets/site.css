@@ -394,3 +394,24 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .map-pop{font-size:14px;line-height:1.6}
 .map-pref{font-size:16px;margin:18px 0 6px}
 .sec-head .map-link{font-size:14px;font-weight:700}
+
+/* 町ごとの火事の傾向（site/trend.py） */
+.trend .tr-h3 { font-size: 15px; margin: 14px 0 6px; display: flex; align-items: center; gap: 6px; }
+.trend .tr-group { margin-top: 6px; }
+.tr-sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; flex: none; }
+.tr-sw.tr-b0 { background: var(--heat-0); border: 1px solid var(--line); }
+.tr-sw.tr-b1 { background: var(--heat-2); }
+.tr-sw.tr-b2 { background: var(--heat-3); }
+.tr-sw.tr-b3 { background: var(--heat-4); }
+.town-grid a.tr-b2 { border-color: var(--heat-3); }
+.town-grid a.tr-b3 { border-color: var(--heat-4); border-width: 2px; }
+.tr-short { color: var(--muted); }
+.tr-hours { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.tr-hours li { display: grid; grid-template-columns: 5.5em 1fr 7.5em; align-items: center; gap: 8px; font-size: 14px; }
+.tr-bar { background: var(--panel); border-radius: 4px; height: 12px; overflow: hidden; }
+.tr-bar i { display: block; height: 100%; background: var(--heat-3); }
+.tr-hn { font-variant-numeric: tabular-nums; }
+.tr-map-wrap { margin: 12px 0; }
+.tr-map { height: 360px; border: 1px solid var(--line); border-radius: var(--r); margin-top: 8px; }
+.tr-legend li { margin: 4px 0; }
+.trend .tr-map-note { margin-top: 6px; }

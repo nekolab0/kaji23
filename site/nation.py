@@ -408,7 +408,7 @@ def pref_page(p):
   {news_list_jp(news_in(pref=p), empty=f'直近30日に、{p}の火事の報道は見つかっていません。', show_pref=False)}
 </section>
 {pref_official_recent(p)}
-{extra}
+{extra}{trend_pref_section(p)}
 <section class="section" aria-labelledby="cities">
   <h2 id="cities">{esc(p)}の市区町村</h2>
   {groups}
@@ -465,7 +465,7 @@ def city_page(p, c):
   {news_list_jp(news_in(pref=p, city=c), empty=f'直近30日に、{c}の火事の報道は見つかっていません。', show_pref=False)}
 </section>
 {dial_block(p, c)}
-{city_records(p, c)}
+{trend_section(p, c)}{city_records(p, c)}
 {taika_block(p, c)}
 {main}
 <section class="section" aria-labelledby="sns">
@@ -676,6 +676,7 @@ def static_town_page(p, c, t):
         sib = ''.join(f'<a href="{esc(static_town_file(p, c, tt))}">{esc(tt)}<span class="cnt">{n}</span></a>' for tt, n in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[:30])
         records += (f'<section class="section" aria-labelledby="sib"><h2 id="sib">{esc(c)}のほかの町の火事</h2><div class="town-grid">{sib}</div>'
                     f'<p class="small"><a href="{esc(city_file(p, c))}">{esc(c)}の火事情報をすべて見る</a></p></section>')
+    records += trend_town_line(p, c, t)   # 町ごとの火事の傾向（ロードマップ①・site/trend.py）
     records += dial_block(p, c)
     title = f'【速報】{t}（{c}）の火事どこ？今日のサイレン・火事情報｜{SITE_NAME}'
     desc = (f'{p}{c}{t}で火事？' + (f'最新は{jday(last)}の火事。' if last else '') + f'記録{len(rs)}件。サイレン・煙の目撃報告、近所の口コミ、報道された火事を町ごとにまとめています。')
