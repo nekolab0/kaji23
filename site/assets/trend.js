@@ -1,22 +1,20 @@
-// 町ごとの火事の傾向（site/trend.py）の「地図で見る」。押したときだけ Leaflet と地図タイルを読み込む（ページを重くしない）
+// 町ごとの火事の傾向（site/trend.py）の地図。ページを開いたら表示する。
+// Leaflet と地図タイルは、地図が画面に近づいたときに読み込む（ページの最初の表示を重くしない）
 // 点は1町に1つ（町の代表点）。件数の区分（1〜3）だけを持ち、1件ずつの火事の位置は持たない
 (function () {
-  var btn = document.querySelector('[data-trend-map]');
-  if (!btn) return;
-  var wrap = btn.parentNode;
-  var box = wrap.querySelector('[data-trend-box]');
-  var note = wrap.querySelector('.tr-map-note');
+  var box = document.querySelector('[data-trend-box]');
+  if (!box) return;
+  var fig = box.parentNode;
   var COLORS = { 1: '#ee9f8c', 2: '#d9573c', 3: '#a32a14' };
   var LABEL = { 1: '2〜3件', 2: '4〜9件', 3: '10件以上' };
+  var started = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function css(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
   function script(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
-  btn.addEventListener('click', function () {
-    btn.disabled = true;
+  function start() {
+    if (started) return; started = true;
     var pts = [];
-    try { pts = JSON.parse(wrap.querySelector('[data-trend-pts]').textContent); } catch (e) {}
-    box.hidden = false; note.hidden = false;
-    box.innerHTML = '<p class="muted small">地図を読み込んでいます…</p>';
+    try { pts = JSON.parse(fig.querySelector('[data-trend-pts]').textContent); } catch (e) {}
     css('assets/vendor/leaflet.css');
     (window.L ? Promise.resolve() : script('assets/vendor/leaflet.js')).then(function () {
       box.innerHTML = '';
@@ -26,15 +24,20 @@
       }).addTo(map);
       map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
       var b = [];
-      pts.forEach(function (p) {
+      // 小さい区分から置き、件数の多い町の丸が上に来るようにする
+      pts.slice().sort(function (a, c) { return a[3] - c[3]; }).forEach(function (p) {
         var lv = p[3];
         L.circleMarker([p[0], p[1]], { radius: 5 + lv * 3, color: '#ffffff', weight: 1, fillColor: COLORS[lv], fillOpacity: 0.85 })
+          .bindTooltip(esc(p[2]), { direction: 'top' })
           .bindPopup('<b>' + esc(p[2]) + '</b><br><span class="small">直近1年：' + LABEL[lv] + '</span><br><a href="' + esc(p[4]) + '">この町のページへ</a>')
           .addTo(map);
         b.push([p[0], p[1]]);
       });
       if (b.length === 1) map.setView(b[0], 14); else map.fitBounds(b, { padding: [24, 24], maxZoom: 14 });
-      btn.hidden = true;
-    }, function () { box.innerHTML = '<p class="muted small">地図を読み込めませんでした。上の一覧をご覧ください。</p>'; btn.disabled = false; });
-  });
+    }, function () { box.innerHTML = '<p class="muted small">地図を読み込めませんでした。下の一覧をご覧ください。</p>'; });
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
+    io.observe(box);
+  } else start();
 })();

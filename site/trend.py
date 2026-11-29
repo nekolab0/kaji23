@@ -71,19 +71,33 @@ def _trend_hours(t):
     if len(hs) < TREND_MIN_HOURS: return ''
     cnt = [sum(1 for h in hs if a <= h < b) for a, b, _ in TREND_HOURS]
     mx = max(cnt) or 1
-    rows = ''.join(f'<li><span class="tr-hl">{lab}</span><span class="tr-bar"><i style="width:{round(n / mx * 100)}%"></i></span><span class="tr-hn">{n}件（{round(n / len(hs) * 100)}%）</span></li>'
+    rows = ''.join(f'<li{" class=tr-max" if n == mx else ""}><span class="tr-hl">{lab}</span><span class="tr-bar"><i style="width:{round(n / mx * 100)}%"></i></span>'
+                   f'<span class="tr-hn">{n}件（{round(n / len(hs) * 100)}%）{"<b class=tr-top>いちばん多い</b>" if n == mx else ""}</span></li>'
                    for (_, _, lab), n in zip(TREND_HOURS, cnt))
     return (f'<h3 class="tr-h3">時間帯（消防の発表の出動時刻 {len(hs)}件）</h3><ul class="tr-hours">{rows}</ul>'
             '<p class="small muted">報道だけの火事は、発生の時刻ではなく配信の時刻しかわからないので数えていません。</p>')
 
-def _trend_points(t):
+def _trend_points(t, prefix=''):
     """地図に置く点（色分けした町だけ。1町に1つ、町の代表点。件数は区分だけを渡す）"""
     pts = []
     for (city, town), n in sorted(t['colored'].items(), key=lambda x: -x[1]):
         pt = town_pt(t['p'], city, town)
         if not pt: continue
-        pts.append([pt[0], pt[1], _town_label(t['c'], city, town), trend_bin(n)[2], town_href(t['p'], city, town)])
+        pts.append([pt[0], pt[1], prefix + _town_label(t['c'], city, town), trend_bin(n)[2], town_href(t['p'], city, town)])
     return pts
+
+def _trend_map(pts, caption):
+    """欄の地図（ページを開いたら表示する。Leaflet は地図が画面に近づいたときに読み込む・assets/trend.js）。
+    地図のすぐ下に凡例を置き、何の地図かを見出しで示す"""
+    if not pts: return ''
+    data = json.dumps(pts, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    legend = ''.join(f'<li><i class="tr-sw tr-b{lv}"></i>{name}</li>' for _, name, lv in TREND_BINS)
+    return (f'<figure class="tr-fig"><figcaption class="tr-cap">{caption}</figcaption>'
+            f'<div class="tr-map" data-trend-box role="region" aria-label="{esc(caption)}"><p class="muted small tr-loading">地図を読み込んでいます…</p></div>'
+            f'<ul class="tr-legend-row">{legend}<li class="muted">色なし＝データ不足（地図に出さない）</li></ul>'
+            f'<p class="small muted tr-map-note">丸は町の代表点（町のおよその中心）で、火事が起きた建物の場所ではありません。1つの町に丸は1つです。丸を押すと町のページへ進めます。</p>'
+            f'<noscript><p class="small muted">地図を表示するには JavaScript を有効にしてください。下の一覧は JavaScript なしでも読めます。</p></noscript>'
+            f'<script type="application/json" data-trend-pts>{data}</script></figure><script src="assets/trend.js" defer></script>')
 
 def trend_section(p, c):
     """市区町村ページ（と23区の区ページ）の「この町の火事の傾向」欄"""
@@ -114,15 +128,8 @@ def trend_section(p, c):
     src = (f'<p class="small">出どころ：消防の発表 {t["n_official"]}件・報道 {t["n_news"]}件'
            + (f'（両方ある火事は両方に数えています）' if t['n_official'] + t['n_news'] > t['all'] else '')
            + (f'／この期間でいちばん古い記録 {first.year}年{first.month}月' if first else '') + '</p>')
-    pts = _trend_points(t)
-    mapbox = ''
-    if pts:
-        data = json.dumps(pts, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-        mapbox = (f'<div class="tr-map-wrap"><button type="button" class="btn tr-map-btn" data-trend-map>地図で見る（{len(pts)}町）</button>'
-                  f'<div class="tr-map" data-trend-box hidden></div>'
-                  f'<p class="small muted tr-map-note" hidden>丸は町の代表点（町のおよその中心）で、火事が起きた建物の場所ではありません。1つの町に丸は1つです。</p>'
-                  f'<script type="application/json" data-trend-pts>{data}</script></div><script src="assets/trend.js" defer></script>')
-    return (head + lead + groups + short + mapbox + _trend_hours(t) + src + method + '</section>')
+    mapbox = _trend_map(_trend_points(t), f'{esc(c)}の町ごとの火事の件数（直近1年・色は件数の区分）')
+    return (head + lead + mapbox + groups + short + _trend_hours(t) + src + method + '</section>')
 
 def trend_town_line(p, city, town):
     """町ページの1行（「この町の火事の傾向」）。政令市の区の町は、区のページの欄へつなぐ"""
@@ -152,13 +159,16 @@ def trend_pref_section(p):
     for name, _ in PARENTS.get(p, []):
         t = trend_of(p, name)
         if t['show']: rows.append((name, t))
-    head = f'<section class="section" id="trend" aria-labelledby="trendp"><h2 id="trendp">{esc(p)}の市区町村ごとの火事の傾向</h2>'
+    head = f'<section class="section trend" id="trend" aria-labelledby="trendp"><h2 id="trendp">{esc(p)}の市区町村ごとの火事の傾向</h2>'
     tail = f'<p class="small"><a href="{TREND_METHOD}">集計の方法・対象期間・更新日について →</a>（{TREND_ASOF}取得）</p></section>'
     if not rows: return ''
     rows.sort(key=lambda x: (-x[1]['all'], x[0]))
     links = ''.join(f'<a href="{esc(city_file(p, c))}#trend">{esc(c)}<span class="cnt">{t["all"]}</span></a>' for c, t in rows)
-    return (head + f'<p class="small">直近1年の記録から、町ごとの火事の件数を出している市区町村です（数字は直近1年の件数・{SITE_NAME}の収録分）。</p>'
-            f'<div class="town-grid">{links}</div>' + tail)
+    pts = [x for c, t in rows for x in _trend_points(t, prefix=c)]
+    n_towns = sum(len(t['colored']) for _, t in rows)
+    mapbox = _trend_map(pts, f'{esc(p)}の町ごとの火事の件数（直近1年・色は件数の区分。傾向の欄がある{len(rows)}市区町村の{n_towns}町）')
+    return (head + f'<p>直近1年の記録から、町ごとの火事の件数を出している市区町村は{len(rows)}です。町名まで分かった記録が直近1年に{TREND_MIN_CITY}件に届かない市区町村の町は、地図にも一覧にも出していません。</p>'
+            + mapbox + f'<h3 class="tr-h3">市区町村から見る（数字は直近1年の件数・{SITE_NAME}の収録分）</h3><div class="town-grid">{links}</div>' + tail)
 
 def trend_check(thin):
     """生成のたびの検査（check で落ちる）：件数の合計が合うこと・色分けした町の町ページが noindex でないこと・データ不足の町に色がないこと"""
