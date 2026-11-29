@@ -253,11 +253,84 @@ def sns_links(words):
             f'<a class="btn" href="https://news.google.com/search?q={quote(q)}&amp;hl=ja&amp;gl=JP&amp;ceid=JP:ja" target="_blank" rel="noopener">ニュースを探す</a>'
             '</div>')
 
+# ---------- いまの報告の書き出し（docs/adsense-remediation.md P0-3・2026-11-29） ----------
+# 報告欄は JavaScript で受付サーバーから読み込むため、JS を動かさない読み手（審査・検索のロボット）には
+# 「いまの報告を読み込んでいます…」しか見えなかった。生成のときに /api/live?hours=24 を1回だけ読み、
+# 直近24時間の報告を HTML に書いておく（ページを開いたあとは、これまでどおり JS が最新に置き換える）。
+# 口コミの本文は書き出さない（消された口コミが静的ページに残らないように。表示のルールは変えない）。
+# 読めなかったときは、これまでどおり「読み込んでいます…」のまま（推測で「報告はありません」と書かない）。
+def _load_live_snapshot():
+    if os.environ.get('LIVE_SNAPSHOT') == '0': return None
+    f = os.environ.get('LIVE_SNAPSHOT_FILE')   # 手元の確かめ用
+    try:
+        if f: return json.load(open(f, encoding='utf-8'))
+        if not REPORTS_API: return None
+        import urllib.request
+        req = urllib.request.Request(REPORTS_API.rstrip('/') + '/api/live?hours=24', headers={'User-Agent': 'kaji23-build'})
+        with urllib.request.urlopen(req, timeout=15) as r: j = json.loads(r.read().decode('utf-8'))
+        return j if isinstance(j.get('incidents'), list) and j.get('generatedAt') else None
+    except Exception as e:
+        print('いまの報告を読めませんでした（報告欄は JS の読み込みだけにします）:', e)
+        return None
+LIVE_SNAP = _load_live_snapshot()
+_KNUM = {k: i + 1 for i, k in enumerate('一二三四五六七八九')}
+def _kanji_num(n):
+    K = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']
+    return str(n) if n <= 0 or n > 99 else (K[n // 10] if n >= 20 else '') + ('十' if n >= 10 else '') + K[n % 10]
+def live_base_town(t):
+    """site.js の baseTown と同じ（町名から丁目・番地を外す）"""
+    s = re.sub(r'\s', '', str(t or '').strip().translate(str.maketrans('０１２３４５６７８９', '0123456789')))
+    s = re.sub(r'(\d{1,2})(?=条|線|軒)', lambda m: _kanji_num(int(m.group(1))), s)
+    s = re.sub(r'(\d+|[一二三四五六七八九十]+)丁目.*$', '', s)
+    s = re.sub(r'\d+(番地?|号|-|－|ー).*$', '', s)[:20]
+    return re.sub(r'\d+$', '', s)
+_LIVE_LOADING = '<p class="muted small live-loading">いまの報告を読み込んでいます…</p>'
+LIVE_STATIC_MAX = 6   # site.js の LIVE_FIRST と同じ（残りは「ほか n 件」とだけ書く）
+def live_static(pref=None, city=None, town=None, empty=''):
+    """報告欄の中身（生成の時点）。読めていなければ None"""
+    if not LIVE_SNAP: return None
+    at = jtime(LIVE_SNAP['generatedAt'])
+    lst = [x for x in LIVE_SNAP['incidents']
+           if (not pref or (x.get('pref') or '東京都') == pref) and (not city or x.get('ward') == city)
+           and (not town or (x.get('town') and live_base_town(x['town']) == town))]
+    if not lst:
+        return f'<p class="muted live-empty">{esc(empty)}（直近24時間・{at}時点）</p>'
+    now = datetime.datetime.fromisoformat(LIVE_SNAP['generatedAt'].replace('Z', '+00:00'))
+    lis = []
+    for x in lst[:LIVE_STATIC_MAX]:
+        try: t = datetime.datetime.fromisoformat(x['last'].replace('Z', '+00:00'))
+        except Exception: continue
+        calm = (now - t).total_seconds() > 90 * 60
+        tj = t.astimezone(JST)
+        pf = x.get('pref') or '東京都'
+        pl = x.get('place') or ((x.get('city') or x.get('ward') or '') + (x.get('town') or ''))
+        if pl.startswith(pf): pl = pl[len(pf):]
+        fid = str(x.get('id', ''))
+        href = f'f-{fid}.html' if fid.startswith('n-') else f'fire.html?id={quote(fid)}'
+        c = x.get('counts') or {}
+        tags = ''
+        if x.get('official'): tags += f'<span class="tag off">消防の発表・{esc((x["official"] or {}).get("kind") or "火災")}</span>'
+        if c.get('total'): tags += f'<span class="tag warn">報告 {int(c["total"])}件</span>'
+        ct = '・'.join(f'{n} {int(c[k])}' for k, n in (('fire', '火'), ('smoke', '煙・におい'), ('siren', 'サイレン')) if c.get(k))
+        if ct: tags += f'<span class="small muted">{esc(ct)}</span>'
+        if x.get('comments'): tags += f'<span class="tag">口コミ {int(x["comments"])}</span>'
+        if calm: tags += '<span class="small muted">落ち着いている可能性</span>'
+        lis.append(f'<li class="fire-card{" calm" if calm else ""}"><div class="fc-time"><span class="fc-day">{tj.month}/{tj.day}</span>'
+                   f'<b>{tj.hour}:{tj.minute:02d}</b></div><div class="fc-body"><a class="place" href="{esc(href)}">'
+                   f'<span class="fc-pref">{esc(pf)}</span><b>{esc(pl)}付近</b></a><div class="row">{tags}</div></div></li>')
+    more = f'<p class="small muted">ほか {len(lst) - LIVE_STATIC_MAX}件</p>' if len(lst) > LIVE_STATIC_MAX else ''
+    return f'<ul class="fires">{"".join(lis)}</ul>{more}<p class="small muted live-at">直近24時間の報告（{at}時点）</p>'
+
+def live_box(attrs, empty, pref=None, city=None, town=None):
+    inner = live_static(pref, city, town, empty) or _LIVE_LOADING
+    # <!--live-->〜<!--/live--> は生成のたびに変わる中身なので、サイトマップの lastmod の比較から外す（page_lastmod の _LIVE_SNAP_RE）
+    return f'<div class="live" data-live{attrs} data-empty="{esc(empty)}"><!--live-->{inner}<!--/live--></div>'
+
 def live_block(ward=None, town=None, empty=None):
     """いま報告が上がっている火事（受付サーバーから読み込み）"""
     attrs = (f' data-pref="東京都" data-city="{esc(ward)}"' if ward else '') + (f' data-town="{esc(town)}"' if town else '')
     empty = empty or ('この町から、いま上がっている報告はありません。' if town else f'{ward}から、いま上がっている報告はありません。' if ward else 'いま、23区内で上がっている報告はありません。')
-    return f'<div class="live" data-live{attrs} data-empty="{esc(empty)}"><p class="muted small live-loading">いまの報告を読み込んでいます…</p></div>'
+    return live_box(attrs, empty, '東京都' if ward else None, ward, town)
 
 TOWN_INDEX_JSON = json.dumps([{'w': t['ward'], 't': t['base'], 'f': t['file'], 'p': ' '.join(t['parts'])[:80]} for t in TOWN_LIST], ensure_ascii=False).replace('</', '<\\/')
 
@@ -945,6 +1018,9 @@ _VOLATILE = re.compile(r'【\d{1,2}/\d{1,2} \d{1,2}:\d{2}時点】|[\d.]+時間�
 # （2026-11-11：フッターの取得時刻のせいで、全ページの lastmod が毎日「今日」になっていた）
 _SIG_PARTS = re.compile(r'<title>.*?</title>|<meta name="description"[^>]*>|<main.*?</main>', re.S)
 
+# 報告欄の中身（生成の時点の報告・live_box）は、報告が出入りするたびに変わるだけなので比べない。
+# 「読み込んでいます…」だけだった 11/28 までの署名と同じになるように、その文に置き換えてから比べる（2026-11-29）
+_LIVE_SNAP_RE = re.compile(r'<!--live-->.*?<!--/live-->', re.S)
 def page_lastmod(pages):
     import hashlib
     path = RAW / 'sitemap_lastmod.json'
@@ -952,7 +1028,7 @@ def page_lastmod(pages):
     today = datetime.datetime.now(JST).date().isoformat()
     new = {}
     for fn, h in pages.items():
-        sig = hashlib.sha1(_VOLATILE.sub('', ''.join(_SIG_PARTS.findall(h)) or h).encode('utf-8')).hexdigest()[:12]
+        sig = hashlib.sha1(_VOLATILE.sub('', _LIVE_SNAP_RE.sub(_LIVE_LOADING, ''.join(_SIG_PARTS.findall(h)) or h)).encode('utf-8')).hexdigest()[:12]
         prev = old.get(fn)
         new[fn] = prev if prev and prev[0] == sig else [sig, today]
     path.write_text(json.dumps(new, ensure_ascii=False, separators=(',', ':'), sort_keys=True), encoding='utf-8')
