@@ -187,7 +187,7 @@ def live_jp(pref=None, city=None, town=None, empty=None):
     attrs = (f' data-pref="{esc(pref)}"' if pref else '') + (f' data-city="{esc(city)}"' if city else '') + (f' data-town="{esc(town)}"' if town else '')
     where = (town or city or pref or '全国')
     empty = empty or f'いま、{where}で上がっている報告はありません。'
-    return f'<div class="live" data-live{attrs} data-empty="{esc(empty)}"><p class="muted small live-loading">いまの報告を読み込んでいます…</p></div>'
+    return live_box(attrs, empty, pref, city, town)
 
 def crumbs(*items):
     parts = ['<a href="index.html">トップ</a>'] + [f'<a href="{h}">{esc(t)}</a>' if h else esc(t) for t, h in items]
