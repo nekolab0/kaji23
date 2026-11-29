@@ -4,7 +4,7 @@
   "status": {
     "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
     "admax": "見送り（2026-11-29 運営者の判断。収益がほぼ見込めず、見苦しい広告で信用が下がる懸念）",
-    "affiliate": "準備中（2026-11-29）。もしもアフィリエイトの登録とリンクの取得は運営者の作業待ち"
+    "affiliate": "2026-11-29 もしもアフィリエイト登録済み。楽天市場のリンクを読み物5本（g-jukeiki・g-shokaki・g-cause・g-taika-itoigawa・g-stats）に掲載。成果が数えられているかは未確認"
   },
   "months": [
     {"month": "2026-11", "adsense": null, "admax": null, "affiliate_clicks": null, "affiliate_orders": null, "affiliate": null, "note": "広告・アフィリエイトとも未掲載"}

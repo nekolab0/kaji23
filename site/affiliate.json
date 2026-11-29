@@ -1,15 +1,75 @@
 {
-  "_note": "防災グッズの物販アフィリエイト（もしもアフィリエイトなど）。links に ASP の商品リンクの URL を入れた品目だけ、pages に書いた読み物の『家でできる備え』の後に出す。links が全部空なら何も出さない。URL は下の allowed_hosts のものだけ（ほかが入ると生成を止める）。火事のページ（f-・fire.html）には出さない（被害に遭った人の火事に物を売る形になるため）。リンクには rel=\"sponsored nofollow noopener\" と「PR」表記を付ける（景品表示法のステルスマーケティングの規制）。",
-  "allowed_hosts": ["af.moshimo.com", "c.af.moshimo.com", "px.a8.net", "ck.jp.ap.valuecommerce.com", "hb.afl.rakuten.co.jp", "www.amazon.co.jp", "amzn.to"],
+  "_note": "防災グッズの物販アフィリエイト（もしもアフィリエイトなど）。links に ASP のリンクの URL を入れた品目だけ、pages に書いた読み物の『家でできる備え』の後に出す。links が全部空なら何も出さない。URL は下の allowed_hosts のものだけ（ほかが入ると生成を止める）。火事のページ（f-・fire.html）には出さない（被害に遭った人の火事に物を売る形になるため）。リンクには rel=\"sponsored nofollow noopener\" と「PR」表記を付ける（景品表示法のステルスマーケティングの規制）。 楽天市場は、もしもアフィリエイトの楽天市場のリンク（a_id=5932656）に url= で楽天市場の検索結果の URL を付けている（2026-11-29）。",
+  "allowed_hosts": [
+    "af.moshimo.com",
+    "c.af.moshimo.com",
+    "px.a8.net",
+    "ck.jp.ap.valuecommerce.com",
+    "hb.afl.rakuten.co.jp",
+    "www.amazon.co.jp",
+    "amzn.to"
+  ],
   "items": [
-    {"id": "smoke-alarm", "name": "住宅用火災警報器（煙式）", "why": "寝室と階段に付けることが決まりになっています。電池式なら工事は要りません。10年を目安に交換します。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}},
-    {"id": "heat-alarm", "name": "住宅用火災警報器（熱式）", "why": "台所など、湯気や煙で誤って鳴りやすい場所向けです。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}},
-    {"id": "extinguisher", "name": "住宅用消火器", "why": "天ぷら油の火にも使える住宅用が扱いやすい。台所の近く、すぐ手が届く場所に。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}},
-    {"id": "fire-blanket", "name": "消火用の布（ファイヤーブランケット）", "why": "小さな火をかぶせて消す布。消火器が苦手な人の備えにも。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}}
+    {
+      "id": "smoke-alarm",
+      "name": "住宅用火災警報器（煙式）",
+      "why": "寝室・階段・廊下に。電池式なら工事は要りません。家族が別の階で寝ているなら、1か所で鳴ると家じゅうで鳴る連動型も。",
+      "links": {
+        "amazon": "",
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=620&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%E4%BD%8F%E5%AE%85%E7%94%A8%E7%81%AB%E7%81%BD%E8%AD%A6%E5%A0%B1%E5%99%A8%20%E7%85%99%E5%BC%8F%2F",
+        "yahoo": ""
+      }
+    },
+    {
+      "id": "heat-alarm",
+      "name": "住宅用火災警報器（熱式）",
+      "why": "湯気や調理の煙で鳴りやすい台所に。",
+      "links": {
+        "amazon": "",
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=620&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%E4%BD%8F%E5%AE%85%E7%94%A8%E7%81%AB%E7%81%BD%E8%AD%A6%E5%A0%B1%E5%99%A8%20%E7%86%B1%E5%BC%8F%2F",
+        "yahoo": ""
+      }
+    },
+    {
+      "id": "extinguisher",
+      "name": "住宅用消火器",
+      "why": "天ぷら油・布団の火事には強化液タイプ。絵表示で使える火事を確かめて、台所の近くに。使用期限はおおむね5年。",
+      "links": {
+        "amazon": "",
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=620&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%E4%BD%8F%E5%AE%85%E7%94%A8%E6%B6%88%E7%81%AB%E5%99%A8%20%E5%BC%B7%E5%8C%96%E6%B6%B2%2F",
+        "yahoo": ""
+      }
+    },
+    {
+      "id": "aerosol",
+      "name": "エアゾール式簡易消火具",
+      "why": "片手で使えるスプレー缶。ごく初期の火事向けで、消火器の補助として。",
+      "links": {
+        "amazon": "",
+        "rakuten": "https://af.moshimo.com/af/c/click?a_id=5932656&p_id=54&pc_id=54&pl_id=620&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%E3%82%A8%E3%82%A2%E3%82%BE%E3%83%BC%E3%83%AB%E5%BC%8F%E7%B0%A1%E6%98%93%E6%B6%88%E7%81%AB%E5%85%B7%2F",
+        "yahoo": ""
+      }
+    }
   ],
   "pages": {
-    "cause": ["smoke-alarm", "heat-alarm", "extinguisher", "fire-blanket"],
-    "taika-itoigawa": ["smoke-alarm", "extinguisher"],
-    "stats": ["smoke-alarm", "extinguisher"]
+    "jukeiki": [
+      "smoke-alarm",
+      "heat-alarm"
+    ],
+    "shokaki": [
+      "extinguisher",
+      "aerosol"
+    ],
+    "cause": [
+      "smoke-alarm",
+      "extinguisher"
+    ],
+    "taika-itoigawa": [
+      "smoke-alarm",
+      "extinguisher"
+    ],
+    "stats": [
+      "smoke-alarm"
+    ]
   }
 }
