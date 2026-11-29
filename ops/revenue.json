@@ -1,0 +1,12 @@
+{
+  "_note": "収益の記録（収益担当が週1回更新。docs/revenue.md）。金額は円。ASP・AdSense の管理画面の数字を写す（ログインが要るので、運営者に数字を聞くか、運営者の許可を得て Chrome で見る）。分からない月は null のまま。rpm_assumption は広告を入れていない今の『もし入れたら』の見積もりにだけ使う仮置きの値で、実績が出たら実績に置き換える。",
+  "rpm_assumption": {"adsense_low": 100, "adsense_high": 300, "admax": 20, "_note": "1,000PV あたりの広告収益の仮置き（円）。AdSense はクリック単価 平均30円前後、他社は1〜9円程度という公開の比較（xserver.ne.jp/blog/click-asp/）からの粗い目安。実績が出たら書き換える"},
+  "status": {
+    "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
+    "admax": "見送り（2026-11-29 運営者の判断。収益がほぼ見込めず、見苦しい広告で信用が下がる懸念）",
+    "affiliate": "2026-11-29 もしもアフィリエイト登録済み。楽天市場の7商品を読み物7本に、火災保険申請ドットコムを g-kasai-hoken にだけ掲載（2027-01-28 に申込0件なら外す・AdSense の再申請の前に外す）"
+  },
+  "months": [
+    {"month": "2026-11", "adsense": null, "admax": null, "affiliate_clicks": null, "affiliate_orders": null, "affiliate": null, "note": "広告・アフィリエイトとも未掲載"}
+  ]
+}
