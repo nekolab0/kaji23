@@ -13,6 +13,11 @@ DIST = ROOT / 'dist'
 SITE = ROOT / 'site'
 SITE_NAME = '火事速'
 SITE_URL = (os.environ.get('SITE_URL') or 'https://kajisoku.jp').rstrip('/')  # 独自ドメインにしたら GitHub の変数 SITE_URL を設定するだけで全ページの正規URL・共有URL・サイトマップが切り替わる
+# 公式アカウント（backlog G6・seo/decisions.md 2026-11-29）。構造化データの sameAs・フッター・運営者情報に使う
+SOCIAL_ACCOUNTS = [('X', 'https://x.com/kaji_sokuohu'), ('Bluesky', 'https://bsky.app/profile/kajisoku.jp'), ('Instagram', 'https://www.instagram.com/kajisoku_jp/'),
+                   ('Threads', 'https://www.threads.com/@kajisoku_jp'), ('note', 'https://note.com/kajisoku'), ('はてなブログ', 'https://kajisoku.hatenadiary.jp/')]
+ORG_ID = f'{SITE_URL}/#organization'
+ORG_REF = {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME}   # ほかのページからの参照（そのページだけで意味が通るよう name も書く）
 TFD = 'https://www.tfd.metro.tokyo.lg.jp'
 THIS_YEAR = 2026
 
@@ -384,6 +389,12 @@ def insert_ads(name, body):
     pat = re.compile(r'<section class="section[^"]*"[^>]*? aria-labelledby="(?:' + '|'.join(keys) + r')"[^>]*>.*?</section>', re.S)
     return pat.sub(rep, body)
 
+def org_ld():
+    """Organization の本体（トップと運営者情報だけに置く。seo/decisions.md 2026-11-29）"""
+    o = {"@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, "name": SITE_NAME, "url": SITE_URL + '/',
+         "logo": f'{SITE_URL}/icon-512.png', "sameAs": [u for _, u in SOCIAL_ACCOUNTS]}
+    if '@' in CONTACT: o["email"] = CONTACT
+    return o
 def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=None, og_title=None, og_desc=None):
     """og_title・og_desc：SNS のカードにだけ出す件別の文（<title>・description は変えない。火事のページで使う）"""
     body = insert_ads(name, body)
@@ -418,7 +429,7 @@ def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=N
     if ADS_CLIENT:
         head += f'\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={esc(ADS_CLIENT)}" crossorigin="anonymous"></script>'
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "inLanguage": "ja",
-          "isPartOf": {"@type": "WebSite", "name": SITE_NAME}}
+          "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE_URL + '/', "publisher": ORG_REF}}
     head += f'\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
     for x in (ld_extra or []):
         head += f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>'
@@ -440,6 +451,8 @@ def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=N
   <div><h3>確かめる</h3><ul>
     <li><a href="dial.html">サイレンが聞こえたら</a></li><li><a href="guide.html">火事の調べ方・備え</a></li><li><a href="quiz.html">火事・防災クイズ</a></li><li><a href="dial-list.html">案内ダイヤル一覧（全国）</a></li><li><a href="rules.html">投稿のルール・削除依頼</a></li><li><a href="policy.html">運営者情報・プライバシーポリシー・利用規約</a></li><li><a href="about.html">データの出典と集め方</a></li>
     <li><a href="{TFD}/" rel="noopener" target="_blank">東京消防庁 ↗</a></li><li><a href="https://disaportal.gsi.go.jp/" rel="noopener" target="_blank">ハザードマップポータル ↗</a></li></ul></div>
+  <div><h3>火事速の公式アカウント</h3><ul>
+    {''.join(f'<li><a href="{u}" rel="me noopener" target="_blank">{esc(n)} ↗</a></li>' for n, u in SOCIAL_ACCOUNTS)}</ul></div>
 </div><div class="wrap small muted" style="padding-block:0 20px">市区町村：総務省 全国地方公共団体コード／町名と位置：Geolonia 住所データ（CC BY 4.0）／23区の火災件数：東京消防庁 各消防署ページ（{FETCHED_LABEL}取得）　© {THIS_YEAR} {SITE_NAME}</div></footer>
 <script src="assets/areas.js" defer></script>
 <script src="assets/site.js" defer></script>'''
@@ -645,7 +658,7 @@ def index_page(full=True):
 </div>'''
     title = f'{SITE_NAME}｜近くで火事？東京23区の火事の目撃情報を町名でリアルタイムに'
     desc = '近くで火事？サイレンや煙に気づいたら町名で検索。東京23区の火事の目撃報告・口コミ・報道を、町ごとにリアルタイムでまとめています。'
-    return page('index', title, desc, body, full=full)
+    return page('index', title, desc, body, full=full, ld_extra=[org_ld()])
 
 # ---------- 町ページ ----------
 def machi_page(t):
@@ -965,6 +978,7 @@ def policy_page():
 <p class="lead">{esc(SITE_NAME)}（以下「本サイト」）の運営者と、情報の扱い、ご利用のルールをまとめています。</p></section>
 <section class="section" id="operator" aria-labelledby="op"><h2 id="op">運営者情報</h2>
 <ul class="plain"><li>サイト名：{esc(SITE_NAME)}</li><li>運営者：{esc(OPERATOR)}</li><li>お問い合わせ：{(f'<a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>' if '@' in CONTACT else esc(CONTACT))}（投稿の削除依頼は<a href="rules.html">投稿のルール</a>の欄からも送れます）</li>
+<li>公式アカウント：{'／'.join(f'<a href="{u}" rel="me noopener" target="_blank">{esc(n)}</a>' for n, u in SOCIAL_ACCOUNTS)}</li>
 <li>本サイトは民間の非公式サイトです。消防機関・自治体・報道機関の公認や監修は受けていません。</li></ul></section>
 <section class="section" id="privacy" aria-labelledby="pv"><h2 id="pv">プライバシーポリシー</h2>
 <h3>1. 集める情報</h3>
@@ -994,7 +1008,7 @@ def policy_page():
 <li><strong>変更</strong>：本規約とプライバシーポリシーは、必要に応じて変更することがあります。変更後の内容はこのページに掲載した時点から有効とします。</li></ol>
 <p class="small muted">制定：2026年11月3日</p></section>
 </div>'''
-    return page('policy', f'運営者情報・プライバシーポリシー・利用規約｜{SITE_NAME}', f'{SITE_NAME}の運営者情報、目撃報告・口コミの情報の扱い（プライバシーポリシー）と利用規約。', body)
+    return page('policy', f'運営者情報・プライバシーポリシー・利用規約｜{SITE_NAME}', f'{SITE_NAME}の運営者情報、目撃報告・口コミの情報の扱い（プライバシーポリシー）と利用規約。', body, ld_extra=[org_ld()])
 
 # 受付サーバーが読む消防本部の出動情報ページ（worker/src/official.js の一覧から）
 _off = (ROOT / 'worker' / 'src' / 'official.js').read_text(encoding='utf-8')

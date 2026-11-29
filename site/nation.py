@@ -238,7 +238,7 @@ def index_page(full=True):
 </div>'''
     title = f'{SITE_NAME}｜今どこで火事？全国の火事の目撃情報・速報を町名でリアルタイムに'
     desc = '今どこで火事？サイレンや煙に気づいたら地名で検索。全国の火事の目撃報告・口コミ・報道を、都道府県・市区町村・町ごとにリアルタイムでまとめています。'
-    return page('index', title, desc, body, full=full)
+    return page('index', title, desc, body, full=full, ld_extra=[org_ld()])
 
 # ---------- 直近24時間の主な火事と、X 用の投稿文（自動改善 E014） ----------
 # PV の多くは X で共有された火事のページから来る（2026-11-18 の top_paths）。目立つ火事をトップの上に出し、
