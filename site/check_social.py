@@ -30,6 +30,9 @@ def main():
                 if w in t: errs.append(f'{iid}/{d}: 書かない言葉「{w}」')
             for u in [p.get('url')] + [w for w in t.split() if w.startswith('http')]:
                 if u and f'utm_source={d}&utm_medium=social&utm_campaign=' not in u: errs.append(f'{iid}/{d}: utm がない・違う（{u[:60]}…）')
+        for m in re.finditer(r'#(\S+)', it['posts'].get('bsky', {}).get('text', '')):   # 市名のタグ：ひらがな・カタカナだけ・1文字は「市」などを残す（2026-11-29）
+            tg = m.group(1)
+            if tg != '火事' and (len(tg) <= 1 or re.fullmatch(r'[\u3041-\u309f\u30a0-\u30ffー]+', tg)): errs.append(f'{iid}: 別の意味になりやすいハッシュタグ #{tg}')
         if not it['posts']['instagram'].get('image'): errs.append(f'{iid}/instagram: 画像がない')
     wk = ROOT / 'ops' / 'social' / 'weekly'   # 週のまとめの SNS 用素材（G8）
     for md in sorted(wk.glob('*/post.md')) if wk.exists() else []:
