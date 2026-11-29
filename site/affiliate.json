@@ -1,0 +1,15 @@
+{
+  "_note": "防災グッズの物販アフィリエイト（もしもアフィリエイトなど）。links に ASP の商品リンクの URL を入れた品目だけ、pages に書いた読み物の『家でできる備え』の後に出す。links が全部空なら何も出さない。URL は下の allowed_hosts のものだけ（ほかが入ると生成を止める）。火事のページ（f-・fire.html）には出さない（被害に遭った人の火事に物を売る形になるため）。リンクには rel=\"sponsored nofollow noopener\" と「PR」表記を付ける（景品表示法のステルスマーケティングの規制）。",
+  "allowed_hosts": ["af.moshimo.com", "c.af.moshimo.com", "px.a8.net", "ck.jp.ap.valuecommerce.com", "hb.afl.rakuten.co.jp", "www.amazon.co.jp", "amzn.to"],
+  "items": [
+    {"id": "smoke-alarm", "name": "住宅用火災警報器（煙式）", "why": "寝室と階段に付けることが決まりになっています。電池式なら工事は要りません。10年を目安に交換します。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}},
+    {"id": "heat-alarm", "name": "住宅用火災警報器（熱式）", "why": "台所など、湯気や煙で誤って鳴りやすい場所向けです。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}},
+    {"id": "extinguisher", "name": "住宅用消火器", "why": "天ぷら油の火にも使える住宅用が扱いやすい。台所の近く、すぐ手が届く場所に。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}},
+    {"id": "fire-blanket", "name": "消火用の布（ファイヤーブランケット）", "why": "小さな火をかぶせて消す布。消火器が苦手な人の備えにも。", "links": {"amazon": "", "rakuten": "", "yahoo": ""}}
+  ],
+  "pages": {
+    "cause": ["smoke-alarm", "heat-alarm", "extinguisher", "fire-blanket"],
+    "taika-itoigawa": ["smoke-alarm", "extinguisher"],
+    "stats": ["smoke-alarm", "extinguisher"]
+  }
+}

@@ -415,3 +415,9 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .tr-map { height: 360px; border: 1px solid var(--line); border-radius: var(--r); margin-top: 8px; }
 .tr-legend li { margin: 4px 0; }
 .trend .tr-map-note { margin-top: 6px; }
+.aff{border:1px solid var(--line,#e5e0d8);border-radius:12px;padding:16px;margin:24px 0;background:#fff}
+.aff-h{font-weight:700;margin:0 0 8px}
+.aff-pr{display:inline-block;font-size:11px;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:6px;color:var(--muted,#7a7468)}
+.aff-item{padding:10px 0;border-top:1px solid var(--line,#efeae2)}
+.aff-name{font-weight:700;margin:0}
+.aff-btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}

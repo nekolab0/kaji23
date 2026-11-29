@@ -201,6 +201,18 @@ m['news_query_runs_7d'] = len(_nr) or None
 m['news_saturated_last'] = _nq.get('saturated')
 m['news_failed_runs_7d'] = sum(1 for r in _nr if r.get('failed')) if _nr else None
 
+
+# ---- 収益（ops/revenue.json・収益担当が週1回更新。docs/revenue.md）
+_rv = load('ops/revenue.json', {}) or {}
+_ra = _rv.get('rpm_assumption') or {}
+m['pv_30d_projection'] = round(m['pageviews_7d'] / 7 * 30) if m.get('pageviews_7d') else None
+def _est(rpm):
+    return None if m['pv_30d_projection'] is None or rpm is None else round(m['pv_30d_projection'] / 1000 * rpm)
+m['ad_revenue_est_month'] = {'adsense_low': _est(_ra.get('adsense_low')), 'adsense_high': _est(_ra.get('adsense_high')), 'admax': _est(_ra.get('admax'))}
+m['revenue_status'] = _rv.get('status') or {}
+_months = _rv.get('months') or []
+m['revenue_last_month'] = _months[-1] if _months else None
+
 # ---- 守る数字：検査
 rep = load('verify/report.json', {})
 bad = [c['name'] for c in rep.get('checks', []) if c.get('level') == 'error' and not c.get('ok')]
@@ -276,12 +288,23 @@ AI からの来訪（参照元の PV）：{'不明' if m['ai_referer_pv_7d'] is 
 |---|---|---|---|---|---|---|
 """ + ''.join(f"| {name} | {f(b['sitemap'])} | {b['inspected']} | {b['known']} | {b['crawled']} | {b['indexed']} | {'不明' if kids is None else (kids.get(k) or 'まだ')} |\n"
               for k, name in KINDS for b in [by_kind[k]])
+md += f"""
+## 収益（収益担当・docs/revenue.md）
+| 項目 | 値 |
+|---|---|
+| PV の月の見込み（直近7日×30/7） | {f(m['pv_30d_projection'])} |
+| 広告を入れた場合の月の見積もり（仮置きの RPM） | AdSense {f(m['ad_revenue_est_month']['adsense_low'], '円')}〜{f(m['ad_revenue_est_month']['adsense_high'], '円')}・忍者AdMax {f(m['ad_revenue_est_month']['admax'], '円')} |
+| AdSense | {m['revenue_status'].get('adsense', '不明')} |
+| 忍者AdMax | {m['revenue_status'].get('admax', '不明')} |
+| アフィリエイト | {m['revenue_status'].get('affiliate', '不明')} |
+| 直近の月の実績（{(m['revenue_last_month'] or {}).get('month', '不明')}） | {'不明' if not m['revenue_last_month'] else f"AdSense {f(m['revenue_last_month'].get('adsense'), '円')}・アフィリエイト {f(m['revenue_last_month'].get('affiliate'), '円')}（クリック {f(m['revenue_last_month'].get('affiliate_clicks'))}・注文 {f(m['revenue_last_month'].get('affiliate_orders'))}）"} |
+"""
 md += f"\n索引（sitemap.xml）を Google が読んだ日：{m['sitemap_index_downloaded'] or 'まだ'}（Google が数えた URL：{f(m['sitemap_index_submitted_urls'])}。いまのサイトマップは {f(m['sitemap_urls'])}件）\n"
 (OUT / 'latest.md').write_text(md, encoding='utf-8')
 
 # 1日1行（同じ日は上書き）
 cols = ['date', 'stage', 'indexed', 'inspected', 'clicks_7d', 'impressions_7d', 'pageviews_7d', 'visits_7d', 'pages_per_visit_7d',
-        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d']
+        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection']
 hp = OUT / 'history.csv'
 hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
 hist = [r for r in hist if r['date'] != m['date']] + [{c: ('' if m.get(c) is None else m.get(c)) for c in cols}]

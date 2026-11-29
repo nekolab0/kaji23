@@ -56,6 +56,38 @@ def _kind_stats(days=30):
 def _plain_len(html):
     return len(_re.sub(r'<[^>]+>|\s', '', html))
 
+
+# ---------- 防災グッズの物販アフィリエイト（site/affiliate.json） ----------
+import json as _json
+from urllib.parse import urlparse as _urlparse
+AFF = _json.loads((SITE / 'affiliate.json').read_text(encoding='utf-8'))
+_AFF_HOSTS = set(AFF.get('allowed_hosts', []))
+_AFF_SHOPS = (('amazon', 'Amazon'), ('rakuten', '楽天市場'), ('yahoo', 'Yahoo!ショッピング'))
+AFF_ITEMS = {}
+for _it in AFF.get('items', []):
+    _ln = {k: (v or '').strip() for k, v in (_it.get('links') or {}).items() if (v or '').strip()}
+    for _u in _ln.values():
+        _pu = _urlparse(_u)
+        if _pu.scheme != 'https' or _pu.hostname not in _AFF_HOSTS:
+            raise SystemExit(f'affiliate.json の {_it.get("id")} に使えない URL があります: {_u}')
+    if _ln:
+        AFF_ITEMS[_it['id']] = dict(_it, links=_ln)
+AFF_ACTIVE = bool(AFF_ITEMS)
+
+def aff_box(slug):
+    """読み物の『家でできる備え』の後に出す PR の枠。リンクが1つもなければ空"""
+    ids = [i for i in (AFF.get('pages') or {}).get(slug, []) if i in AFF_ITEMS]
+    if not ids:
+        return ''
+    lis = []
+    for i in ids:
+        it = AFF_ITEMS[i]
+        btns = ''.join(f'<a class="btn aff-btn" href="{esc(it["links"][k])}" rel="sponsored nofollow noopener" target="_blank" data-aff="{esc(i)}:{k}">{n}で見る</a>' for k, n in _AFF_SHOPS if k in it['links'])
+        lis.append(f'<li class="aff-item"><p class="aff-name">{esc(it["name"])}</p><p class="small">{esc(it.get("why", ""))}</p><p class="aff-btns">{btns}</p></li>')
+    return (f'<aside class="aff" aria-label="広告（PR）"><p class="aff-h"><span class="aff-pr">PR</span>備えに使えるもの</p>'
+            f'<ul class="plain aff-list">{"".join(lis)}</ul>'
+            f'<p class="small muted">このリンクから商品が購入されると、{SITE_NAME}に紹介料が入ることがあります。価格・在庫はリンク先でご確認ください。</p></aside>')
+
 def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None):
     """読み物のページ。art: {'hero': SVG, 'points': [要点], 'figs': {見出しの一部: 図のHTML}, 'warn': [見出しの一部], 'tip': [見出しの一部]}"""
     art = art or {}
@@ -89,6 +121,7 @@ def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None)
 {points}
 {toc_html}
 {body2}
+{aff_box(slug)}
 {cta}
 {_src(sources)}
 <section class="section" aria-labelledby="more"><h2 id="more">あわせて読みたい</h2><ul class="plain">{rel}<li><a href="quiz.html">火事・防災クイズに挑戦する（1回5問）</a></li><li><a href="guide.html">火事の調べ方・備えの記事一覧</a></li></ul></section>
