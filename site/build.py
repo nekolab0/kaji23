@@ -594,7 +594,7 @@ def ward_page(w):
   {news_list(news_for(name), show_ward=False)}
   {NEWS_NOTE}
 </section>
-{city_records('東京都', name)}
+{city_records('東京都', name, cls='rec-item')}
 <section class="section" aria-labelledby="sns">
   <h2 id="sns">SNS・ニュースで確かめる</h2>
   {sns_links([name])}

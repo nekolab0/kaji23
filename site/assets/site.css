@@ -200,10 +200,10 @@ details.towns summary { cursor: pointer; color: var(--ink); font-weight: 700; fo
 
 /* 報道された火事 */
 .news { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
-.news-item { display: grid; gap: 4px; padding: 12px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
-.news-item .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.news-item b { font-size: 16px; }
-.news-item a { overflow-wrap: anywhere; }
+.news-item, .rec-item { display: grid; gap: 4px; padding: 12px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
+.news-item .row, .rec-item .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.news-item b, .rec-item b { font-size: 16px; }
+.news-item a, .rec-item a { overflow-wrap: anywhere; }
 .tag { display: inline-block; font-size: 12px; line-height: 1; padding: 5px 8px; border-radius: 999px; background: var(--navy-soft); color: var(--navy); font-weight: 700; }
 .tag.warn { background: var(--fire-soft); color: var(--fire-ink); }
 .tag.dark { background: #2b2f36; color: #ffffff; }
@@ -253,8 +253,8 @@ details.towns summary { cursor: pointer; color: var(--ink); font-weight: 700; fo
 .fire-card .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .quote { margin: 0; font-size: 14px; color: var(--ink); background: var(--panel); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
 .live-empty { padding: 14px; border: 1px dashed var(--line); border-radius: var(--r); margin: 0; }
-.news-item .place { color: var(--ink); text-decoration: none; }
-.news-item .place:hover b { text-decoration: underline; }
+.news-item .place, .rec-item .place { color: var(--ink); text-decoration: none; }
+.news-item .place:hover b, .rec-item .place:hover b { text-decoration: underline; }
 .report h3 { font-size: 16px; }
 .report-form label { font-weight: 700; margin-bottom: -4px; }
 .report-form .kinds .btn { flex: 1 1 auto; }

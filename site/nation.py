@@ -556,14 +556,14 @@ def rec_kind(r):
 def rec_src(r):
     return '報道' if r['x'] else '消防の発表' if r.get('official') else '消防の記録'
 def has_page(r): return r['fid'].startswith(('n-', 'o-'))
-def record_list(rs, show_city=True):
+def record_list(rs, show_city=True, cls='news-item'):
     lis = []
     for r in rs:
         place = (r['city'] if show_city else '') + (r['town'] or ('' if show_city else '町名は不明'))
         k = rec_kind(r)
         tag = f'<span class="tag">{esc(k)}</span>' if k else ''
         name = f'<a class="place" href="{esc(fire_href(r["fid"]))}"><b>{esc(place)}</b></a>' if has_page(r) else f'<b class="place">{esc(place)}</b>'
-        lis.append(f'<li class="news-item"><div class="row">{name}{tag}</div>'
+        lis.append(f'<li class="{cls}"><div class="row">{name}{tag}</div>'
                    f'<span class="small muted">{jday(r["day"])}（{rec_src(r)}）</span></li>')
     return f'<ul class="news">{"".join(lis)}</ul>'
 def pref_official_recent(p, days=7):
@@ -721,8 +721,9 @@ def dial_block(p, c):
             + '<p class="small muted">番号・ページは各消防本部の公表によるものです。変わることがあるため、つながらないときは公式サイトでご確認ください。</p>'
             + f'<p class="small"><a href="dial-{esc(p)}.html">{esc(p)}の案内ダイヤル一覧 →</a>　<a href="g-kajidoko.html">今どこで火事か調べる方法 →</a></p></section>')
 
-def city_records(p, c):
-    """市区町村ページ: これまでの火事の記録（新しい順）と、年・種別・町ごとの件数"""
+def city_records(p, c, cls='news-item'):
+    """市区町村ページ: これまでの火事の記録（新しい順）と、年・種別・町ごとの件数。
+    23区の区のページは cls='rec-item'（区のページの .news-item は「報道された火事」の欄だけ、という検査 R10 の前提を守る）"""
     rs = records_in(p, c)
     if not rs: return ''
     years = collections.Counter(r['day'][:4] for r in rs)
@@ -735,7 +736,7 @@ def city_records(p, c):
     return (f'<section class="section" aria-labelledby="rec"><h2 id="rec">{esc(c)}の火事の記録（{len(rs)}件）</h2>'
             f'<p class="small">{yrs}</p>' + (f'<p class="small">{kd}</p>' if kd else '')
             + (f'<h3 style="font-size:15px">火事の記録が多い町</h3><div class="town-grid">{tw}</div>' if tw else '')
-            + f'<h3 style="font-size:15px">最近の火事</h3>{record_list(rs[:20])}{older_records(rs[20:]) if CODE_OF.get((p, c)) else ''}'   # 政令市のページでは出さない（区のページにある）
+            + f'<h3 style="font-size:15px">最近の火事</h3>{record_list(rs[:20], cls=cls)}{older_records(rs[20:]) if CODE_OF.get((p, c)) else ''}'   # 政令市のページでは出さない（区のページにある）
             f'<p class="small muted">当サイトが報道・消防本部の発表・自治体のオープンデータから記録した火事です（{SITE_NAME}の収録分。すべての火事ではありません）。</p></section>')
 
 WARD_SLUG_FILES = {w['slug'] + '.html' for w in wards}   # 23区の区のページ（build.py の ward_page）
