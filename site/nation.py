@@ -721,9 +721,10 @@ def dial_block(p, c):
             + '<p class="small muted">番号・ページは各消防本部の公表によるものです。変わることがあるため、つながらないときは公式サイトでご確認ください。</p>'
             + f'<p class="small"><a href="dial-{esc(p)}.html">{esc(p)}の案内ダイヤル一覧 →</a>　<a href="g-kajidoko.html">今どこで火事か調べる方法 →</a></p></section>')
 
-def city_records(p, c, cls='news-item'):
+def city_records(p, c, cls='news-item', town_grid=True):
     """市区町村ページ: これまでの火事の記録（新しい順）と、年・種別・町ごとの件数。
-    23区の区のページは cls='rec-item'（区のページの .news-item は「報道された火事」の欄だけ、という検査 R10 の前提を守る）"""
+    23区の区のページは cls='rec-item'（区のページの .news-item は「報道された火事」の欄だけ、という検査 R10 の前提を守る）。
+    23区の町のページには「火事の記録」の欄がなく数字を確かめられないので、区のページでは town_grid=False で「火事の記録が多い町」を出さない（count_check）"""
     rs = records_in(p, c)
     if not rs: return ''
     years = collections.Counter(r['day'][:4] for r in rs)
@@ -735,7 +736,7 @@ def city_records(p, c, cls='news-item'):
                  for (cc2, t), n in towns.most_common(40))
     return (f'<section class="section" aria-labelledby="rec"><h2 id="rec">{esc(c)}の火事の記録（{len(rs)}件）</h2>'
             f'<p class="small">{yrs}</p>' + (f'<p class="small">{kd}</p>' if kd else '')
-            + (f'<h3 style="font-size:15px">火事の記録が多い町</h3><div class="town-grid">{tw}</div>' if tw else '')
+            + (f'<h3 style="font-size:15px">火事の記録が多い町</h3><div class="town-grid">{tw}</div>' if tw and town_grid else '')
             + f'<h3 style="font-size:15px">最近の火事</h3>{record_list(rs[:20], cls=cls)}{older_records(rs[20:]) if CODE_OF.get((p, c)) else ''}'   # 政令市のページでは出さない（区のページにある）
             f'<p class="small muted">当サイトが報道・消防本部の発表・自治体のオープンデータから記録した火事です（{SITE_NAME}の収録分。すべての火事ではありません）。</p></section>')
 
@@ -745,7 +746,7 @@ _CNT = re.compile(r'<span class="cnt">(\d+)</span>')
 _REC_HEAD = re.compile(r'<h2 id="rec">.*?の火事の記録（(\d+)件）</h2>')
 def count_check(pages):
     """生成のたびの検査（AdSense の対応 P0-5）：都道府県ページの市区町村の一覧・市区町村ページの区／町の一覧・「火事の記録が多い町」の
-    数字が、リンク先のページの「火事の記録（N件）」と同じか。数字のない名前のリンク先に記録がないか。23区の町のページ（記録の欄の形が違う）は見ない"""
+    数字が、リンク先のページの「火事の記録（N件）」と同じか。23区の町のページ（記録の欄がない）へのリンクに数字が付いていないか"""
     errs = []
     def rec_n(fn):
         h = pages.get(fn)
@@ -771,7 +772,10 @@ def count_check(pages):
                 href = html.unescape(href)
                 m_ = _CNT.search(inner) or _CNT.match(after)   # 政令市の見出しは、数字がリンクのすぐ後ろにある
                 n = int(m_.group(1)) if m_ else 0
-                if re.match(r'm-[a-z]+-', href) or not href.startswith(('c-', 'm-', 'town.html')) and not href in WARD_SLUG_FILES: continue   # 23区の町のページ・ほかの型
+                if re.match(r'm-[a-z]+-', href):   # 23区の町のページには「火事の記録」の欄がないので、数字を付けない
+                    if n: errs.append(f'{fn}: {href} に {n}件と出ているが、23区の町のページには記録の一覧がない')
+                    continue
+                if not href.startswith(('c-', 'm-', 'town.html')) and not href in WARD_SLUG_FILES: continue   # ほかの型
                 if href.startswith('town.html'):
                     if n: errs.append(f'{fn}: {href} に {n}件と出ているが、町の固定ページがない')
                     continue
