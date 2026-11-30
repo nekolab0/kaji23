@@ -13,6 +13,11 @@ DIST = ROOT / 'dist'
 SITE = ROOT / 'site'
 SITE_NAME = '火事速'
 SITE_URL = (os.environ.get('SITE_URL') or 'https://kajisoku.jp').rstrip('/')  # 独自ドメインにしたら GitHub の変数 SITE_URL を設定するだけで全ページの正規URL・共有URL・サイトマップが切り替わる
+# 公式アカウント（backlog G6・seo/decisions.md 2026-11-29）。構造化データの sameAs・フッター・運営者情報に使う
+SOCIAL_ACCOUNTS = [('X', 'https://x.com/kaji_sokuohu'), ('Bluesky', 'https://bsky.app/profile/kajisoku.jp'), ('Instagram', 'https://www.instagram.com/kajisoku_jp/'),
+                   ('Threads', 'https://www.threads.com/@kajisoku_jp'), ('note', 'https://note.com/kajisoku'), ('はてなブログ', 'https://kajisoku.hatenadiary.jp/')]
+ORG_ID = f'{SITE_URL}/#organization'
+ORG_REF = {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME}   # ほかのページからの参照（そのページだけで意味が通るよう name も書く）
 TFD = 'https://www.tfd.metro.tokyo.lg.jp'
 THIS_YEAR = 2026
 
@@ -253,11 +258,84 @@ def sns_links(words):
             f'<a class="btn" href="https://news.google.com/search?q={quote(q)}&amp;hl=ja&amp;gl=JP&amp;ceid=JP:ja" target="_blank" rel="noopener">ニュースを探す</a>'
             '</div>')
 
+# ---------- いまの報告の書き出し（docs/adsense-remediation.md P0-3・2026-11-29） ----------
+# 報告欄は JavaScript で受付サーバーから読み込むため、JS を動かさない読み手（審査・検索のロボット）には
+# 「いまの報告を読み込んでいます…」しか見えなかった。生成のときに /api/live?hours=24 を1回だけ読み、
+# 直近24時間の報告を HTML に書いておく（ページを開いたあとは、これまでどおり JS が最新に置き換える）。
+# 口コミの本文は書き出さない（消された口コミが静的ページに残らないように。表示のルールは変えない）。
+# 読めなかったときは、これまでどおり「読み込んでいます…」のまま（推測で「報告はありません」と書かない）。
+def _load_live_snapshot():
+    if os.environ.get('LIVE_SNAPSHOT') == '0': return None
+    f = os.environ.get('LIVE_SNAPSHOT_FILE')   # 手元の確かめ用
+    try:
+        if f: return json.load(open(f, encoding='utf-8'))
+        if not REPORTS_API: return None
+        import urllib.request
+        req = urllib.request.Request(REPORTS_API.rstrip('/') + '/api/live?hours=24', headers={'User-Agent': 'kaji23-build'})
+        with urllib.request.urlopen(req, timeout=15) as r: j = json.loads(r.read().decode('utf-8'))
+        return j if isinstance(j.get('incidents'), list) and j.get('generatedAt') else None
+    except Exception as e:
+        print('いまの報告を読めませんでした（報告欄は JS の読み込みだけにします）:', e)
+        return None
+LIVE_SNAP = _load_live_snapshot()
+_KNUM = {k: i + 1 for i, k in enumerate('一二三四五六七八九')}
+def _kanji_num(n):
+    K = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']
+    return str(n) if n <= 0 or n > 99 else (K[n // 10] if n >= 20 else '') + ('十' if n >= 10 else '') + K[n % 10]
+def live_base_town(t):
+    """site.js の baseTown と同じ（町名から丁目・番地を外す）"""
+    s = re.sub(r'\s', '', str(t or '').strip().translate(str.maketrans('０１２３４５６７８９', '0123456789')))
+    s = re.sub(r'(\d{1,2})(?=条|線|軒)', lambda m: _kanji_num(int(m.group(1))), s)
+    s = re.sub(r'(\d+|[一二三四五六七八九十]+)丁目.*$', '', s)
+    s = re.sub(r'\d+(番地?|号|-|－|ー).*$', '', s)[:20]
+    return re.sub(r'\d+$', '', s)
+_LIVE_LOADING = '<p class="muted small live-loading">いまの報告を読み込んでいます…</p>'
+LIVE_STATIC_MAX = 6   # site.js の LIVE_FIRST と同じ（残りは「ほか n 件」とだけ書く）
+def live_static(pref=None, city=None, town=None, empty=''):
+    """報告欄の中身（生成の時点）。読めていなければ None"""
+    if not LIVE_SNAP: return None
+    at = jtime(LIVE_SNAP['generatedAt'])
+    lst = [x for x in LIVE_SNAP['incidents']
+           if (not pref or (x.get('pref') or '東京都') == pref) and (not city or x.get('ward') == city)
+           and (not town or (x.get('town') and live_base_town(x['town']) == town))]
+    if not lst:
+        return f'<p class="muted live-empty">{esc(empty)}（直近24時間・{at}時点）</p>'
+    now = datetime.datetime.fromisoformat(LIVE_SNAP['generatedAt'].replace('Z', '+00:00'))
+    lis = []
+    for x in lst[:LIVE_STATIC_MAX]:
+        try: t = datetime.datetime.fromisoformat(x['last'].replace('Z', '+00:00'))
+        except Exception: continue
+        calm = (now - t).total_seconds() > 90 * 60
+        tj = t.astimezone(JST)
+        pf = x.get('pref') or '東京都'
+        pl = x.get('place') or ((x.get('city') or x.get('ward') or '') + (x.get('town') or ''))
+        if pl.startswith(pf): pl = pl[len(pf):]
+        fid = str(x.get('id', ''))
+        href = f'f-{fid}.html' if fid.startswith('n-') else f'fire.html?id={quote(fid)}'
+        c = x.get('counts') or {}
+        tags = ''
+        if x.get('official'): tags += f'<span class="tag off">消防の発表・{esc((x["official"] or {}).get("kind") or "火災")}</span>'
+        if c.get('total'): tags += f'<span class="tag warn">報告 {int(c["total"])}件</span>'
+        ct = '・'.join(f'{n} {int(c[k])}' for k, n in (('fire', '火'), ('smoke', '煙・におい'), ('siren', 'サイレン')) if c.get(k))
+        if ct: tags += f'<span class="small muted">{esc(ct)}</span>'
+        if x.get('comments'): tags += f'<span class="tag">口コミ {int(x["comments"])}</span>'
+        if calm: tags += '<span class="small muted">落ち着いている可能性</span>'
+        lis.append(f'<li class="fire-card{" calm" if calm else ""}"><div class="fc-time"><span class="fc-day">{tj.month}/{tj.day}</span>'
+                   f'<b>{tj.hour}:{tj.minute:02d}</b></div><div class="fc-body"><a class="place" href="{esc(href)}">'
+                   f'<span class="fc-pref">{esc(pf)}</span><b>{esc(pl)}付近</b></a><div class="row">{tags}</div></div></li>')
+    more = f'<p class="small muted">ほか {len(lst) - LIVE_STATIC_MAX}件</p>' if len(lst) > LIVE_STATIC_MAX else ''
+    return f'<ul class="fires">{"".join(lis)}</ul>{more}<p class="small muted live-at">直近24時間の報告（{at}時点）</p>'
+
+def live_box(attrs, empty, pref=None, city=None, town=None):
+    inner = live_static(pref, city, town, empty) or _LIVE_LOADING
+    # <!--live-->〜<!--/live--> は生成のたびに変わる中身なので、サイトマップの lastmod の比較から外す（page_lastmod の _LIVE_SNAP_RE）
+    return f'<div class="live" data-live{attrs} data-empty="{esc(empty)}"><!--live-->{inner}<!--/live--></div>'
+
 def live_block(ward=None, town=None, empty=None):
     """いま報告が上がっている火事（受付サーバーから読み込み）"""
     attrs = (f' data-pref="東京都" data-city="{esc(ward)}"' if ward else '') + (f' data-town="{esc(town)}"' if town else '')
     empty = empty or ('この町から、いま上がっている報告はありません。' if town else f'{ward}から、いま上がっている報告はありません。' if ward else 'いま、23区内で上がっている報告はありません。')
-    return f'<div class="live" data-live{attrs} data-empty="{esc(empty)}"><p class="muted small live-loading">いまの報告を読み込んでいます…</p></div>'
+    return live_box(attrs, empty, '東京都' if ward else None, ward, town)
 
 TOWN_INDEX_JSON = json.dumps([{'w': t['ward'], 't': t['base'], 'f': t['file'], 'p': ' '.join(t['parts'])[:80]} for t in TOWN_LIST], ensure_ascii=False).replace('</', '<\\/')
 
@@ -311,6 +389,12 @@ def insert_ads(name, body):
     pat = re.compile(r'<section class="section[^"]*"[^>]*? aria-labelledby="(?:' + '|'.join(keys) + r')"[^>]*>.*?</section>', re.S)
     return pat.sub(rep, body)
 
+def org_ld():
+    """Organization の本体（トップと運営者情報だけに置く。seo/decisions.md 2026-11-29）"""
+    o = {"@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, "name": SITE_NAME, "url": SITE_URL + '/',
+         "logo": f'{SITE_URL}/icon-512.png', "sameAs": [u for _, u in SOCIAL_ACCOUNTS]}
+    if '@' in CONTACT: o["email"] = CONTACT
+    return o
 def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=None, og_title=None, og_desc=None):
     """og_title・og_desc：SNS のカードにだけ出す件別の文（<title>・description は変えない。火事のページで使う）"""
     body = insert_ads(name, body)
@@ -345,7 +429,7 @@ def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=N
     if ADS_CLIENT:
         head += f'\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={esc(ADS_CLIENT)}" crossorigin="anonymous"></script>'
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "inLanguage": "ja",
-          "isPartOf": {"@type": "WebSite", "name": SITE_NAME}}
+          "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE_URL + '/', "publisher": ORG_REF}}
     head += f'\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
     for x in (ld_extra or []):
         head += f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>'
@@ -367,6 +451,8 @@ def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=N
   <div><h3>確かめる</h3><ul>
     <li><a href="dial.html">サイレンが聞こえたら</a></li><li><a href="guide.html">火事の調べ方・備え</a></li><li><a href="quiz.html">火事・防災クイズ</a></li><li><a href="dial-list.html">案内ダイヤル一覧（全国）</a></li><li><a href="rules.html">投稿のルール・削除依頼</a></li><li><a href="policy.html">運営者情報・プライバシーポリシー・利用規約</a></li><li><a href="about.html">データの出典と集め方</a></li>
     <li><a href="{TFD}/" rel="noopener" target="_blank">東京消防庁 ↗</a></li><li><a href="https://disaportal.gsi.go.jp/" rel="noopener" target="_blank">ハザードマップポータル ↗</a></li></ul></div>
+  <div><h3>火事速の公式アカウント</h3><ul>
+    {''.join(f'<li><a href="{u}" rel="me noopener" target="_blank">{esc(n)} ↗</a></li>' for n, u in SOCIAL_ACCOUNTS)}</ul></div>
 </div><div class="wrap small muted" style="padding-block:0 20px">市区町村：総務省 全国地方公共団体コード／町名と位置：Geolonia 住所データ（CC BY 4.0）／23区の火災件数：東京消防庁 各消防署ページ（{FETCHED_LABEL}取得）　© {THIS_YEAR} {SITE_NAME}</div></footer>
 <script src="assets/areas.js" defer></script>
 <script src="assets/site.js" defer></script>'''
@@ -508,11 +594,12 @@ def ward_page(w):
   {news_list(news_for(name), show_ward=False)}
   {NEWS_NOTE}
 </section>
+{city_records('東京都', name, cls='rec-item', town_grid=False)}
 <section class="section" aria-labelledby="sns">
   <h2 id="sns">SNS・ニュースで確かめる</h2>
   {sns_links([name])}
 </section>
-<section class="section" aria-labelledby="sum">
+{trend_section('東京都', name)}<section class="section" aria-labelledby="sum">
   <h2 id="sum">{esc(name)}の火災件数（統計）</h2>
   <p class="small muted">ここからは、東京消防庁の各消防署が公表している火災件数の統計です。</p>
   {summary}
@@ -572,7 +659,7 @@ def index_page(full=True):
 </div>'''
     title = f'{SITE_NAME}｜近くで火事？東京23区の火事の目撃情報を町名でリアルタイムに'
     desc = '近くで火事？サイレンや煙に気づいたら町名で検索。東京23区の火事の目撃報告・口コミ・報道を、町ごとにリアルタイムでまとめています。'
-    return page('index', title, desc, body, full=full)
+    return page('index', title, desc, body, full=full, ld_extra=[org_ld()])
 
 # ---------- 町ページ ----------
 def machi_page(t):
@@ -615,7 +702,7 @@ def machi_page(t):
   <h2 id="news">{esc(base)}で報道された火事</h2>
   {news_list(news_for(ward, base), show_ward=False, empty=f'直近30日に、{base}の火事の報道は見つかっていません。')}
 </section>
-<section class="section" aria-labelledby="st">
+{trend_town_line('東京都', ward, base)}<section class="section" aria-labelledby="st">
   <h2 id="st">{esc(base)}を受け持つ消防署</h2>
   <ul class="plain">{st_html}</ul>
   <p class="small muted">対象の地区：{parts}（東京消防庁の管轄区域表より）</p>
@@ -892,6 +979,7 @@ def policy_page():
 <p class="lead">{esc(SITE_NAME)}（以下「本サイト」）の運営者と、情報の扱い、ご利用のルールをまとめています。</p></section>
 <section class="section" id="operator" aria-labelledby="op"><h2 id="op">運営者情報</h2>
 <ul class="plain"><li>サイト名：{esc(SITE_NAME)}</li><li>運営者：{esc(OPERATOR)}</li><li>お問い合わせ：{(f'<a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>' if '@' in CONTACT else esc(CONTACT))}（投稿の削除依頼は<a href="rules.html">投稿のルール</a>の欄からも送れます）</li>
+<li>公式アカウント：{'／'.join(f'<a href="{u}" rel="me noopener" target="_blank">{esc(n)}</a>' for n, u in SOCIAL_ACCOUNTS)}</li>
 <li>本サイトは民間の非公式サイトです。消防機関・自治体・報道機関の公認や監修は受けていません。</li></ul></section>
 <section class="section" id="privacy" aria-labelledby="pv"><h2 id="pv">プライバシーポリシー</h2>
 <h3>1. 集める情報</h3>
@@ -908,7 +996,7 @@ def policy_page():
 <h3>4. 第三者への提供</h3>
 <p>法令に基づく場合を除き、集めた情報を第三者に提供しません。本サイトはGitHub（ページの配信）とCloudflare（報告・口コミの受付）を利用しており、各社のサーバーにアクセスの記録が残ることがあります。</p>
 <h3>5. 外部サービス・広告</h3>
-<p>本サイトは{"" if ADS_CLIENT else "今後、"}第三者配信の広告サービス「Google AdSense」を利用{"しています" if ADS_CLIENT else "する予定です"}。Google などの第三者配信事業者は、Cookie を使って、利用者が本サイトや他のサイトに過去にアクセスした情報に基づいて広告を配信することがあります。Google が広告 Cookie を使うことで、Google やそのパートナーは本サイトや他のサイトへのアクセス情報に基づいて適切な広告を表示できます。利用者は <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Google の広告設定</a> でパーソナライズ広告を無効にできます。また <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">www.aboutads.info</a> で、第三者配信事業者の Cookie を無効にできます。詳しくは <a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener" target="_blank">Google の広告に関するポリシー</a> をご覧ください。{"あわせて、第三者配信の広告サービス「忍者AdMax」（株式会社サムライファクトリー）を利用しています。忍者AdMax も Cookie を使って広告を配信することがあります。" if ADS_PROVIDER == "admax" else ""}広告はページの区切りの間にだけ表示し、画面を覆うポップアップ型の広告は使いません。{"アクセス解析には Cloudflare Web Analytics を使っています。Cookie を使わず、個人を特定する情報は集めません。" if CF_BEACON else "アクセス解析は現在使っていません。"}</p>
+<p>本サイトは{"" if ADS_CLIENT else "今後、"}第三者配信の広告サービス「Google AdSense」を利用{"しています" if ADS_CLIENT else "する予定です"}。Google などの第三者配信事業者は、Cookie を使って、利用者が本サイトや他のサイトに過去にアクセスした情報に基づいて広告を配信することがあります。Google が広告 Cookie を使うことで、Google やそのパートナーは本サイトや他のサイトへのアクセス情報に基づいて適切な広告を表示できます。利用者は <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Google の広告設定</a> でパーソナライズ広告を無効にできます。また <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">www.aboutads.info</a> で、第三者配信事業者の Cookie を無効にできます。詳しくは <a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener" target="_blank">Google の広告に関するポリシー</a> をご覧ください。{"あわせて、第三者配信の広告サービス「忍者AdMax」（株式会社サムライファクトリー）を利用しています。忍者AdMax も Cookie を使って広告を配信することがあります。" if ADS_PROVIDER == "admax" else ""}{"読み物の一部には、防災用品を紹介するアフィリエイト（成果報酬型の広告）のリンクがあり、「PR」と表示しています。リンクから商品が購入されると、本サイトに紹介料が入ることがあります。" if globals().get("AFF_ACTIVE") else ""}広告はページの区切りの間にだけ表示し、画面を覆うポップアップ型の広告は使いません。{"アクセス解析には Cloudflare Web Analytics を使っています。Cookie を使わず、個人を特定する情報は集めません。" if CF_BEACON else "アクセス解析は現在使っていません。"}</p>
 <h3>6. 外部サイトへのリンク</h3>
 <p>報道記事、消防本部の公開ページ、X・Yahoo!リアルタイム検索などへのリンクがあります。リンク先での情報の扱いは各サイトの方針によります。</p></section>
 <section class="section" id="terms" aria-labelledby="tm"><h2 id="tm">利用規約</h2>
@@ -921,7 +1009,7 @@ def policy_page():
 <li><strong>変更</strong>：本規約とプライバシーポリシーは、必要に応じて変更することがあります。変更後の内容はこのページに掲載した時点から有効とします。</li></ol>
 <p class="small muted">制定：2026年11月3日</p></section>
 </div>'''
-    return page('policy', f'運営者情報・プライバシーポリシー・利用規約｜{SITE_NAME}', f'{SITE_NAME}の運営者情報、目撃報告・口コミの情報の扱い（プライバシーポリシー）と利用規約。', body)
+    return page('policy', f'運営者情報・プライバシーポリシー・利用規約｜{SITE_NAME}', f'{SITE_NAME}の運営者情報、目撃報告・口コミの情報の扱い（プライバシーポリシー）と利用規約。', body, ld_extra=[org_ld()])
 
 # 受付サーバーが読む消防本部の出動情報ページ（worker/src/official.js の一覧から）
 _off = (ROOT / 'worker' / 'src' / 'official.js').read_text(encoding='utf-8')
@@ -936,6 +1024,7 @@ exec((SITE / 'guides.py').read_text(encoding='utf-8'))   # 読み物（ガイド
 exec((SITE / 'quiz.py').read_text(encoding='utf-8'))   # 火事・防災クイズ（quiz.html）
 exec((SITE / 'weekly.py').read_text(encoding='utf-8'))   # 週の火事まとめ（w-YYYY-MM-DD.html・weekly.html）
 exec((SITE / 'mapview.py').read_text(encoding='utf-8'))   # 火事マップ（map.html）
+exec((SITE / 'trend.py').read_text(encoding='utf-8'))   # 町ごとの火事の傾向（火事発生マップ・ロードマップ①）
 
 # サイトマップの lastmod：ページの中身が実際に変わった日を記録する（data/raw/sitemap_lastmod.json）
 # Google は lastmod が実際の更新日と一致しているサイトだけ信用するので、生成のたびに今日にはしない。
@@ -945,6 +1034,9 @@ _VOLATILE = re.compile(r'【\d{1,2}/\d{1,2} \d{1,2}:\d{2}時点】|[\d.]+時間�
 # （2026-11-11：フッターの取得時刻のせいで、全ページの lastmod が毎日「今日」になっていた）
 _SIG_PARTS = re.compile(r'<title>.*?</title>|<meta name="description"[^>]*>|<main.*?</main>', re.S)
 
+# 報告欄の中身（生成の時点の報告・live_box）は、報告が出入りするたびに変わるだけなので比べない。
+# 「読み込んでいます…」だけだった 11/28 までの署名と同じになるように、その文に置き換えてから比べる（2026-11-29）
+_LIVE_SNAP_RE = re.compile(r'<!--live-->.*?<!--/live-->', re.S)
 def page_lastmod(pages):
     import hashlib
     path = RAW / 'sitemap_lastmod.json'
@@ -952,7 +1044,7 @@ def page_lastmod(pages):
     today = datetime.datetime.now(JST).date().isoformat()
     new = {}
     for fn, h in pages.items():
-        sig = hashlib.sha1(_VOLATILE.sub('', ''.join(_SIG_PARTS.findall(h)) or h).encode('utf-8')).hexdigest()[:12]
+        sig = hashlib.sha1(_VOLATILE.sub('', _LIVE_SNAP_RE.sub(_LIVE_LOADING, ''.join(_SIG_PARTS.findall(h)) or h)).encode('utf-8')).hexdigest()[:12]
         prev = old.get(fn)
         new[fn] = prev if prev and prev[0] == sig else [sig, today]
     path.write_text(json.dumps(new, ensure_ascii=False, separators=(',', ':'), sort_keys=True), encoding='utf-8')
@@ -1122,7 +1214,7 @@ def build(report=None):
             shutil.rmtree(p) if p.is_dir() else p.unlink()
     (DIST / 'assets').mkdir(parents=True, exist_ok=True)
     (DIST / 'data').mkdir(exist_ok=True)
-    for f in ('site.css', 'site.js', 'map.js'):
+    for f in ('site.css', 'site.js', 'map.js', 'trend.js'):
         shutil.copy(SITE / 'assets' / f, DIST / 'assets' / f)
     shutil.copytree(SITE / 'assets' / 'vendor', DIST / 'assets' / 'vendor', dirs_exist_ok=True)   # Leaflet 1.9.4（BSD-2-Clause）。火事マップで使う
     if (SITE / 'assets' / 'img').is_dir():   # 読み物の写真・イラスト（写真AC・イラストAC）
@@ -1140,6 +1232,7 @@ def build(report=None):
     pages.update(weekly_pages())
     pages['404.html'] = not_found_page()
     pages['map.html'], mapdata = map_page()
+    pages[TREND_METHOD] = trend_method_page()
     (DIST / 'data' / 'map.js').write_text('window.KAJI_MAP = ' + json.dumps(mapdata, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')   # ファイルのままでも読めるよう script で
     geo_files(DIST)
     for fn, h in pages.items(): (DIST / fn).write_text(h, encoding='utf-8')
@@ -1177,6 +1270,15 @@ def build(report=None):
     thin = thin_pages(old_day)
     (DIST / 'data' / '_sitemap_skip.json').write_text(json.dumps(sorted(old_fire | thin), ensure_ascii=False), encoding='utf-8')
     skip_sm = skip | old_fire | thin
+    # 町ごとの火事の傾向（site/trend.py）：色分けした町の町ページが noindex でないこと・件数の合計が合うことを確かめる（合わなければ生成を止める）
+    _terr = trend_check(old_fire | thin)
+    if _terr:
+        raise SystemExit('町ごとの火事の傾向の検査に失敗しました:\n' + '\n'.join(_terr[:30]))
+    # 件数の表示とリンク先の一覧が合っていること（AdSense の対応 P0-5・docs/adsense-remediation.md）。合わなければ生成を止める
+    _cerr = count_check(pages)
+    if _cerr:
+        raise SystemExit('件数の表示とリンク先の「火事の記録」が合いません:\n' + '\n'.join(_cerr[:30]))
+    (DIST / 'data' / '_trend_summary.json').write_text(json.dumps(trend_summary(), ensure_ascii=False), encoding='utf-8')
     # サイトマップから外したページ（定型文が中心）には noindex を付ける（2026-11-18・実験 E009）。
     # Google はサイト全体の品質の見え方でクロールの量を決め、低いとサイトマップをしばらく読まない（Mueller 氏 2026-10-01、seo/knowledge.md 12章）。
     # 公開中の約9,600ページのうち約5,300ページが定型文中心で、ここが品質の見え方を下げている見立て。ページと内部リンクは残す（follow）。

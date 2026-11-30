@@ -191,7 +191,7 @@ details.towns summary { cursor: pointer; color: var(--ink); font-weight: 700; fo
 /* フッター */
 .site-foot { margin-top: 24px; border-top: 1px solid var(--line); background: var(--panel); }
 .foot-grid { display: grid; gap: 18px; padding-block: 24px; font-size: 13px; color: var(--muted); }
-@media (min-width: 760px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+@media (min-width: 760px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
 .foot-grid h3 { font-size: 13px; color: var(--ink); margin-bottom: 6px; }
 .foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .foot-grid a { color: var(--muted); }
@@ -200,10 +200,10 @@ details.towns summary { cursor: pointer; color: var(--ink); font-weight: 700; fo
 
 /* 報道された火事 */
 .news { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
-.news-item { display: grid; gap: 4px; padding: 12px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
-.news-item .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.news-item b { font-size: 16px; }
-.news-item a { overflow-wrap: anywhere; }
+.news-item, .rec-item { display: grid; gap: 4px; padding: 12px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
+.news-item .row, .rec-item .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.news-item b, .rec-item b { font-size: 16px; }
+.news-item a, .rec-item a { overflow-wrap: anywhere; }
 .tag { display: inline-block; font-size: 12px; line-height: 1; padding: 5px 8px; border-radius: 999px; background: var(--navy-soft); color: var(--navy); font-weight: 700; }
 .tag.warn { background: var(--fire-soft); color: var(--fire-ink); }
 .tag.dark { background: #2b2f36; color: #ffffff; }
@@ -253,8 +253,8 @@ details.towns summary { cursor: pointer; color: var(--ink); font-weight: 700; fo
 .fire-card .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .quote { margin: 0; font-size: 14px; color: var(--ink); background: var(--panel); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
 .live-empty { padding: 14px; border: 1px dashed var(--line); border-radius: var(--r); margin: 0; }
-.news-item .place { color: var(--ink); text-decoration: none; }
-.news-item .place:hover b { text-decoration: underline; }
+.news-item .place, .rec-item .place { color: var(--ink); text-decoration: none; }
+.news-item .place:hover b, .rec-item .place:hover b { text-decoration: underline; }
 .report h3 { font-size: 16px; }
 .report-form label { font-weight: 700; margin-bottom: -4px; }
 .report-form .kinds .btn { flex: 1 1 auto; }
@@ -394,3 +394,40 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .map-pop{font-size:14px;line-height:1.6}
 .map-pref{font-size:16px;margin:18px 0 6px}
 .sec-head .map-link{font-size:14px;font-weight:700}
+
+/* 町ごとの火事の傾向（site/trend.py） */
+.trend .tr-h3 { font-size: 15px; margin: 14px 0 6px; display: flex; align-items: center; gap: 6px; }
+.trend .tr-group { margin-top: 6px; }
+.tr-sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; flex: none; }
+.tr-sw.tr-b0 { background: var(--heat-0); border: 1px solid var(--line); }
+.tr-sw.tr-b1 { background: var(--heat-2); }
+.tr-sw.tr-b2 { background: var(--heat-3); }
+.tr-sw.tr-b3 { background: var(--heat-4); }
+.town-grid a.tr-b2 { border-color: var(--heat-3); }
+.town-grid a.tr-b3 { border-color: var(--heat-4); border-width: 2px; }
+.tr-short { color: var(--muted); }
+.tr-hours { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.tr-hours li { display: grid; grid-template-columns: 5.5em 1fr 7.5em; align-items: center; gap: 8px; font-size: 14px; }
+.tr-bar { background: var(--panel); border-radius: 4px; height: 12px; overflow: hidden; }
+.tr-bar i { display: block; height: 100%; background: var(--heat-3); }
+.tr-hn { font-variant-numeric: tabular-nums; }
+.tr-fig { margin: 14px 0 18px; }
+.tr-cap { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.tr-map { height: 380px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.tr-legend-row { list-style: none; padding: 0; margin: 8px 0 4px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.tr-hours .tr-bar i { background: var(--navy); }
+.tr-hours li.tr-max .tr-bar i { background: var(--fire); }
+.tr-hours li.tr-max .tr-hl, .tr-hours li.tr-max .tr-hn { font-weight: 700; }
+.tr-svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 600px) { .tr-map { height: 300px; } }
+.tr-legend li { margin: 4px 0; }
+.trend .tr-map-note { margin-top: 6px; }
+.aff{border:1px solid var(--line,#e5e0d8);border-radius:12px;padding:16px;margin:24px 0;background:#fff}
+.aff-h{font-weight:700;margin:0 0 8px}
+.aff-pr{display:inline-block;font-size:11px;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:6px;color:var(--muted,#7a7468)}
+.aff-item{padding:10px 0;border-top:1px solid var(--line,#efeae2)}
+.aff-name{font-weight:700;margin:0}
+.aff-btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.aff{position:relative}
+.aff-has-img{display:flex;gap:12px;align-items:flex-start}
+.aff-img{flex:0 0 auto;width:96px;height:96px;object-fit:contain;border:1px solid var(--line,#efeae2);border-radius:8px;background:#fff}

@@ -6,7 +6,7 @@ exec((SITE / 'guide_art.py').read_text(encoding='utf-8'))   # 図・イラスト
 
 GUIDE_UPDATED = '2026-11-05'   # 一覧ページ用
 # 記事ごとの公開日・更新日（記事を足しても、ほかの記事の更新日は変わらないように）
-GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09')}
+GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-11-29'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-11-29')}
 GUIDE_OG = []   # og.js で記事ごとの OG 画像を作るための情報
 
 # 外部のフリー素材（写真AC・イラストAC）。1200×675 に整えて site/assets/img/ に置き、dist/assets/img/ へコピーする
@@ -34,8 +34,8 @@ def _article_ld(slug, title, desc):
     pub, mod = GUIDE_DATES.get(slug, (GUIDE_UPDATED, GUIDE_UPDATED))
     return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
             "datePublished": pub, "dateModified": mod, "inLanguage": "ja", "image": [f'{SITE_URL}/og/g-{slug}.png'],
-            "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + '/'},
-            "publisher": {"@type": "Organization", "name": SITE_NAME}, "mainEntityOfPage": f'{SITE_URL}/g-{slug}.html'}
+            "author": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME, "url": SITE_URL + '/'},
+            "publisher": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME}, "mainEntityOfPage": f'{SITE_URL}/g-{slug}.html'}
 
 def _kind_stats(days=30):
     """火事速の記録（直近30日）の種別ごとの件数"""
@@ -55,6 +55,49 @@ def _kind_stats(days=30):
 
 def _plain_len(html):
     return len(_re.sub(r'<[^>]+>|\s', '', html))
+
+
+# ---------- 防災グッズの物販アフィリエイト（site/affiliate.json） ----------
+import json as _json
+from urllib.parse import urlparse as _urlparse
+AFF = _json.loads((SITE / 'affiliate.json').read_text(encoding='utf-8'))
+_AFF_HOSTS = set(AFF.get('allowed_hosts', []))
+_AFF_SHOPS = (('amazon', 'Amazonで見る'), ('rakuten', '楽天市場で見る'), ('yahoo', 'Yahoo!ショッピングで見る'), ('service', 'サービスの詳細を見る'))
+def _aff_ok(u):
+    pu = _urlparse(u)
+    return pu.scheme == 'https' and pu.hostname in _AFF_HOSTS
+AFF_ITEMS = {}
+for _it in AFF.get('items', []):
+    _ln = {k: (v or '').strip() for k, v in (_it.get('links') or {}).items() if (v or '').strip()}
+    for _u in list(_ln.values()) + ([_it['img']] if _it.get('img') else []):
+        if not _aff_ok(_u):
+            raise SystemExit(f'affiliate.json の {_it.get("id")} に使えない URL があります: {_u}')
+    if _ln:
+        AFF_ITEMS[_it['id']] = dict(_it, links=_ln)
+for _k, _u in (AFF.get('impression') or {}).items():
+    if not _aff_ok(_u):
+        raise SystemExit(f'affiliate.json の impression.{_k} に使えない URL があります: {_u}')
+AFF_ACTIVE = bool(AFF_ITEMS)
+
+def aff_box(slug):
+    """読み物の本文の後に出す PR の枠。リンクが1つもなければ空"""
+    ids = [i for i in (AFF.get('pages') or {}).get(slug, []) if i in AFF_ITEMS]
+    if not ids:
+        return ''
+    lis, shops = [], set()
+    for i in ids:
+        it = AFF_ITEMS[i]
+        shops |= set(it['links'])
+        btns = ''.join(f'<a class="btn aff-btn" href="{esc(it["links"][k])}" rel="sponsored nofollow noopener" referrerpolicy="no-referrer-when-downgrade" target="_blank" data-aff="{esc(i)}:{k}">{n}</a>' for k, n in _AFF_SHOPS if k in it['links'])
+        img = f'<img class="aff-img" src="{esc(it["img"])}" width="96" height="96" alt="" loading="lazy" decoding="async">' if it.get('img') else ''
+        lis.append(f'<li class="aff-item{" aff-has-img" if img else ""}">{img}<div><p class="aff-name">{esc(it["name"])}</p><p class="small">{esc(it.get("why", ""))}</p><p class="aff-btns">{btns}</p></div></li>')
+    imp = ''.join(f'<img src="{esc(u)}" width="1" height="1" alt="" loading="lazy" style="border:0;position:absolute">' for k, u in (AFF.get('impression') or {}).items() if k in shops)
+    service = all(AFF_ITEMS[i].get('kind') == 'service' for i in ids)
+    head = '紹介しているサービス' if service else '備えに使えるもの'
+    note = (f'このリンクから申し込まれると、{SITE_NAME}に紹介料が入ることがあります。' if service else
+            f'このリンクから商品が購入されると、{SITE_NAME}に紹介料が入ることがあります。価格・在庫はリンク先でご確認ください。')
+    return (f'<aside class="aff" aria-label="広告（PR）"><p class="aff-h"><span class="aff-pr">PR</span>{head}</p>'
+            f'<ul class="plain aff-list">{"".join(lis)}</ul><p class="small muted">{note}</p>{imp}</aside>')
 
 def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None):
     """読み物のページ。art: {'hero': SVG, 'points': [要点], 'figs': {見出しの一部: 図のHTML}, 'warn': [見出しの一部], 'tip': [見出しの一部]}"""
@@ -89,6 +132,7 @@ def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None)
 {points}
 {toc_html}
 {body2}
+{aff_box(slug)}
 {cta}
 {_src(sources)}
 <section class="section" aria-labelledby="more"><h2 id="more">あわせて読みたい</h2><ul class="plain">{rel}<li><a href="quiz.html">火事・防災クイズに挑戦する（1回5問）</a></li><li><a href="guide.html">火事の調べ方・備えの記事一覧</a></li></ul></section>
@@ -152,7 +196,8 @@ def stats_article():
 <li><strong>昼の調理中</strong>は、こんろから離れるときに必ず火を消す</li>
 <li>寝る前・出かける前に、たばこの火や暖房器具を確かめる</li>
 <li>住宅用火災警報器が鳴るか、ときどきテストする</li>
-</ul></section>
+</ul>
+<p>点検と交換の目安は<a href="g-jukeiki.html">住宅用火災警報器（火災報知器）の交換は10年が目安</a>に、家の消火器の選び方は<a href="g-shokaki.html">住宅用消火器の選び方</a>にまとめています。</p></section>
 <section class="section"><h2>いま、どこで火事が起きているか</h2>
 <p>火事速が直近30日に記録した火事は<strong>{n30:,}件</strong>（消防本部の出動情報のうち、収録している分）。いまの火事は<a href="map.html">火事マップ</a>と<a href="index.html">トップ</a>で確かめられます。</p></section>
 <p class="small muted">「火事速の記録」は、全国の消防本部が出している出動情報のうち火事速が収録している分（{sp}以降、{n:,}件。{now.month}月{now.day}日時点）で、すべての火事ではありません。収録元は増え続けているため、月ごとの件数の比較には使っていません。</p>'''
@@ -239,7 +284,8 @@ def guide_pages():
 <ul class="plain"><li><strong>たばこ</strong>：寝たばこをしない。灰皿に水を入れ、吸い殻をためない</li>
 <li><strong>たき火</strong>：風の強い日・乾燥した日はしない。その場を離れない。消火用の水を用意する</li>
 <li><strong>こんろ</strong>：火をつけたまま離れない。鍋の油が少ない揚げ物に注意。こんろの周りに燃えやすいものを置かない</li>
-<li><strong>住宅用火災警報器</strong>：設置から10年たったものは交換の目安です</li></ul></section>
+<li><strong>住宅用火災警報器</strong>：設置から10年たったものは交換の目安です</li></ul>
+<p>くわしくは<a href="g-jukeiki.html">住宅用火災警報器（火災報知器）の交換は10年が目安</a>と<a href="g-shokaki.html">住宅用消火器の選び方</a>へ。</p></section>
 <section class="section"><h2>火事速の記録から（直近30日・種類がわかった{n30}件）</h2>
 <p>{SITE_NAME}が報道・消防本部の発表から記録した、直近30日の火事の種類です（収録分のみで、すべての火事ではありません）。</p>
 <details class="g-data"><summary>数字で見る</summary><table class="tbl"><thead><tr><th>種類</th><th>件数</th></tr></thead><tbody>{stat_rows}</tbody></table></details>
@@ -295,8 +341,184 @@ def guide_pages():
         ('総務省消防庁「糸魚川市大規模火災を踏まえた今後の消防のあり方に関する検討会」報告書（2017年5月19日）', 'https://www.fdma.go.jp/pressrelease/houdou/assets/290519_houdou_1.pdf'),
         ('宮城県「小規模飲食店等における消火器具の設置義務化について」', 'https://www.pref.miyagi.jp/soshiki/syoubou/syoukiboinsyokuten.html')],
        [('cause', '火事の原因ランキング'), ('kajidoko', '今どこで火事か調べる方法'), ('119', '119番通報の伝え方')]),
+    ('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安｜鳴らない時の点検と選び方', '住宅用火災警報器（火災報知器）、10年たっていませんか？',
+     '住宅用火災警報器（火災報知器）は設置から10年が交換の目安。2011年に全国で義務になってから15年がたち、最初に付けたものは交換の時期を過ぎています。死者数の違い、1分でできる点検、煙式と熱式の選び方をまとめます。',
+     '「うちには付いているから大丈夫」と思っていませんか。住宅用火災警報器は、古くなると電池切れや部品の劣化で、火事でも鳴らないことがあります。全国で設置が義務になったのは2011年です。',
+     '''<section class="section"><h2>付いている家と付いていない家の違い</h2>
+<p>住宅の火事は、火事全体の件数のうち<strong>約3割</strong>です。ところが、火事で亡くなる人のうち<strong>約7割</strong>は住宅の火事で亡くなっています（2024年・全国）。逃げ遅れが多いのが、家の火事のこわいところです。</p>
+<p>総務省消防庁の分析では、住宅用火災警報器が付いている場合は、付いていない場合に比べて<strong>死者数と損害額がおおむね半分</strong>、焼けた床の面積は<strong>約6割減</strong>でした。東京消防庁の集計（2024年）でも、火事100件あたりの死者数は、付いていない家で<strong>9.6人</strong>、付いている家で<strong>3.0人</strong>です。</p></section>
+<section class="section"><h2>全国の3世帯に1世帯は「足りていない」</h2>
+<p>住宅用火災警報器は、新築の家は2006年6月から、それまでに建った家も市町村の条例で2011年6月までに、<strong>すべての住宅で設置が義務</strong>になりました。</p>
+<p>消防庁の調査（2026年6月1日時点）では、1か所以上付いている世帯は<strong>85.5％</strong>。ただし、条例で決められた場所の<strong>すべてに</strong>付いている世帯は<strong>66.8％</strong>にとどまります。寝室には付いているけれど階段にはない、といった家が、全国でおよそ3世帯に1世帯あるということです。</p>
+<p>どこに付けるかは市町村の条例で決まっています。<strong>寝室と、寝室がある階の階段</strong>は全国共通で、東京都のように<strong>すべての居室・台所・階段</strong>に求めているところもあります。くわしくは住んでいる市町村の消防本部のページで確かめてください。</p></section>
+<section class="section"><h2>10年たつと鳴らないことがある</h2>
+<p>住宅用火災警報器は、鳴っていないときもセンサーがずっと見張っています。そのため、設置から10年ほどたつと、<strong>電池切れや電子部品の劣化</strong>で、火事が起きても煙や熱に気づかなくなるおそれがあります。消防庁や東京消防庁は、<strong>設置から10年を目安に本体ごと交換</strong>するよう呼びかけています。電池だけ替えても、ほかの部品の劣化は残るためです。</p>
+<p>消防庁の調査では、作動を確かめた世帯のうち<strong>3.0％</strong>で電池切れや故障が見つかりました。全国で義務になった2011年から15年がたち、最初に付けたものをそのまま使っている家は、交換の時期を過ぎています。</p></section>
+<section class="section"><h2>今日できる点検（1分）</h2>
+<ol>
+<li><strong>ボタンを押すか、ひもを引く</strong>。「正常です」などの音声や警報音が鳴れば大丈夫です</li>
+<li><strong>鳴らなければ</strong>、電池がきちんと入っているかを確かめる。それでも鳴らなければ故障です</li>
+<li><strong>いつ付けたか分からなければ</strong>、本体（ふたの内側や裏）に書かれた<strong>製造年月</strong>を見る。10年たっていれば交換します</li>
+</ol>
+<p>点検は、春と秋の火災予防運動のころなど、年に1〜2回決めておくと忘れません。高い場所の作業なので、脚立から落ちないよう気をつけてください。</p></section>
+<section class="section"><h2>煙式と熱式、どちらを付ける？</h2>
+<ul>
+<li><strong>煙式</strong>：煙で気づくので、火事を早く知らせます。<strong>寝室・階段・廊下</strong>はこちらが基本です</li>
+<li><strong>熱式</strong>：まわりの温度で気づきます。湯気や調理の煙で鳴りやすい<strong>台所</strong>などに向いています</li>
+<li><strong>連動型</strong>：1か所で鳴ると、家じゅうの警報器が鳴ります。2階の寝室にいても1階の台所の火事に気づけるので、家族が別の階で寝ている家に向いています</li>
+</ul>
+<p>電池式なら工事は要らず、自分で付けられます。家電量販店・ホームセンターのほか、通販でも買えます。</p></section>
+<section class="section"><h2>「交換が義務です」の訪問販売に注意</h2>
+<p>点検や交換をきっかけにした悪質な訪問販売の相談が、国民生活センターに寄せられています。消防署が警報器を売り歩いたり、家を回って点検費用を求めたりすることはありません。その場で契約せず、困ったら<strong>消費者ホットライン「188」</strong>に相談してください。</p></section>
+<section class="section"><h2>あなたの町の、いまの火事</h2>
+<p>近くで火事が起きたときは、<a href="index.html">町名検索</a>で場所を確かめられます。火事の原因で多いものは<a href="g-cause.html">火事の原因ランキング</a>、家の消火器の選び方は<a href="g-shokaki.html">住宅用消火器の選び方</a>にまとめています。</p></section>''',
+     [('総務省消防庁「住宅用火災警報器の適切な設置・維持管理の推進」', 'https://www.fdma.go.jp/singi_kento/kento/items/post-166/01/shiryou7.pdf'),
+      ('総務省消防庁「消防の動き」2026年10月号 住宅用火災警報器の設置率等の調査結果', 'https://www.fdma.go.jp/publication/ugoki/items/rei_0810_15.pdf'),
+      ('総務省消防庁 予防課「住宅用火災警報器の普及推進について」（2026年3月）', 'https://www.fdma.go.jp/singi_kento/kento/items/post-187/02/shiryou3.pdf'),
+      ('東京消防庁「STOP！住宅火災」リーフレット', 'https://www.tfd.metro.tokyo.lg.jp/content/000110986.pdf'),
+      ('東京消防庁「鳴りますか？住宅用火災警報器」', 'https://www.tfd.metro.tokyo.lg.jp/lfe/kasai/jyuukeiki/p1_7.html'),
+      ('国民生活センター「住宅用火災警報器の点検をしましょう！」（2017年9月7日）', 'https://www.kokusen.go.jp/news/data/n-20170907_2.html')],
+     [('shokaki', '住宅用消火器の選び方'), ('cause', '火事の原因ランキング'), ('taika-itoigawa', '糸魚川大火（2016年）とは')]),
+    ('shokaki', '住宅用消火器の選び方｜粉末と強化液の違い・使用期限・天ぷら油の火事・捨て方', '家に消火器、ありますか？住宅用消火器の選び方',
+     '住宅用消火器の使用期限はおおむね5年。消火器などを使った初期消火は7割以上で被害を抑えています（東京消防庁・2024年）。粉末と強化液の選び方、天ぷら油の火事での使い方、捨て方、悪質な訪問販売への注意をまとめます。',
+     '火事は、最初の数分で燃え広がるかどうかが決まります。消防車が着く前に、家にいる人ができることのひとつが消火器です。家庭向けの「住宅用消火器」の選び方と、いざというときの使い方をまとめました。',
+     '''<section class="section"><h2>初期消火は7割以上で効いている</h2>
+<p>東京消防庁の集計（2024年）では、消火器などの消火器具を使った火事のうち<strong>75.5％</strong>で、被害を抑えることができました。消火器は、ふつうの火事だけでなく、<strong>天ぷら油・ストーブ・電気の火事</strong>にも使えます。</p>
+<p>ただし、火が天井に届くほど大きくなったら、消そうとせずに<strong>すぐ逃げて119番</strong>です。消火器は「小さいうちに消す」ための道具です。</p></section>
+<section class="section"><h2>住宅用消火器と、ふつうの消火器の違い</h2>
+<ul>
+<li><strong>住宅用消火器</strong>：家庭で使いやすいように作られたもの。ホースのない軽いものもあり、高齢の人でも扱いやすい。<strong>薬剤の詰め替えや内部の点検は要りません</strong>が、使用期限があります。使える火事の種類が<strong>絵で表示</strong>されています</li>
+<li><strong>ふつうの消火器（業務用）</strong>：消火の力が強く、薬剤を詰め替えて使えます。耐用年数は約10年です</li>
+<li><strong>エアゾール式簡易消火具</strong>：ヘアスプレーのような缶で、片手で使えます。天ぷら鍋の発火やくずかごの火など、<strong>ごく初期の火事</strong>向け。消火器の代わりではなく、<strong>補助</strong>として置くものです</li>
+</ul></section>
+<section class="section"><h2>粉末と強化液、どちらを選ぶ？</h2>
+<ul>
+<li><strong>粉末タイプ</strong>：粉が広い範囲を覆って、火の勢いを一気に抑えます。後片づけで粉が広く散ります</li>
+<li><strong>強化液タイプ</strong>：霧状の液で消します。水系なので冷やす力と、しみこむ力があり、<strong>布団の火事や天ぷら油の火事</strong>に効果的です</li>
+</ul>
+<p>どちらも、本体の絵表示で「天ぷら油」「ストーブ」「電気」などに使えるかを確かめてから選んでください。置き場所は、<strong>台所の近くで、すぐ手が届くところ</strong>。火元のすぐ横だと、火事のときに取りに行けません。</p></section>
+<section class="section"><h2>天ぷら油の火事で、やってはいけないこと</h2>
+<p><strong>水をかけてはいけません</strong>。油が飛び散って、一気に燃え広がります。火が小さいうちに消火器を使い、薬剤は途中で止めずに出し切ります。消えたように見えても、また燃え出すことがあるためです。</p>
+<p>火事の原因の3位は「こんろ」です（<a href="g-cause.html">火事の原因ランキング</a>）。こんろから離れるときに火を消すのが、いちばんの備えです。</p></section>
+<section class="section"><h2>使用期限は、おおむね5年</h2>
+<p>住宅用消火器の使用期限は<strong>おおむね5年</strong>で、詰め替えはできません。本体に書かれた使用期限を確かめ、過ぎていたら新しいものに替えます。</p>
+<p>古い消火器は<strong>ふつうのごみには出せません</strong>。消火器の販売店などの「特定窓口」に頼む、メーカーの営業所などの「指定引取場所」に持ち込む、ゆうパックで回収を頼む、のどれかで処分します。</p></section>
+<section class="section"><h2>「消防署の方から来ました」に注意</h2>
+<p>「消防署の方から来た」「家庭にも設置の義務がある」などと言って、高い値段で消火器を売ったり、点検や詰め替えの費用を求めたりする業者がいます。家庭に消火器を置く義務はありませんし、消防署が消火器を売り歩くことはありません。その場で契約せず、困ったら<strong>消費者ホットライン「188」</strong>に相談してください。</p></section>
+<section class="section"><h2>火事に早く気づくために</h2>
+<p>消火器は、火事に気づいてはじめて使えます。早く気づくための<a href="g-jukeiki.html">住宅用火災警報器の点検と交換</a>もあわせてどうぞ。近くの火事は<a href="index.html">町名検索</a>で確かめられます。</p></section>''',
+     [('総務省消防庁「住宅用消火器・エアゾール式簡易消火具」', 'https://www.fdma.go.jp/relocation/html/life/yobou_contents/fire_extinguisher/'),
+      ('東京消防庁「STOP！住宅火災」リーフレット', 'https://www.tfd.metro.tokyo.lg.jp/content/000110986.pdf'),
+      ('東京消防庁「消火器等の種類」', 'https://www.tfd.metro.tokyo.lg.jp/lfe/kasai/extinguisher.html'),
+      ('鹿児島県「老朽化消火器・住宅用消火器の更新」', 'https://www.pref.kagoshima.jp/aj03/kurashi-kankyo/anzen/shoubou/kasai_yobou/yobou/roukyukasyoukaki.html'),
+      ('船橋市「エアゾール式簡易消火具」', 'https://www.city.funabashi.lg.jp/kurashi/shoubou/005/p129342.html')],
+     [('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安'), ('cause', '火事の原因ランキング'), ('119', '119番通報の伝え方')]),
+    ('kanshin', '感震ブレーカーとは｜通電火災を防ぐしくみ・種類・選び方と補助金', '感震ブレーカーで、地震の後の火事を防ぐ',
+     '大きな地震の火事は、電気が原因のものが半数以上。揺れを感じると電気を止める「感震ブレーカー」の設置率は5.2％にとどまります。停電が戻ったときに起きる「通電火災」のしくみ、分電盤タイプと簡易タイプの違い、選び方、自治体の購入支援をまとめます。',
+     '大きな地震のあと、停電から電気が戻った瞬間に火事が起きることがあります。「通電火災」と呼ばれる火事で、家にいなくても起こります。防ぐ道具が「感震ブレーカー」です。',
+     '''<section class="section"><h2>地震の火事は、電気が原因のものが多い</h2>
+<p>消防庁によると、過去の大きな地震では、<strong>電気が原因の火事が半数以上</strong>を占めています。ところが、揺れを感じると電気を止める<strong>感震ブレーカー</strong>の設置率は、2022年9月時点で<strong>5.2％</strong>にとどまっています（内閣府の調査）。</p>
+<p>2024年の能登半島地震では、輪島市の朝市通りのまわりで火事が燃え広がり、<strong>約4万9千㎡・約240棟</strong>が焼けました。これを受けて、国の防災基本計画（2024年6月修正）にも、感震ブレーカーを広めることが書き込まれています。</p></section>
+<section class="section"><h2>「通電火災」はこうして起きる</h2>
+<p>地震で停電したあと、電気が戻ったときに、倒れた家具や壊れた電気製品から火が出るのが通電火災です。愛知県は、次のような例を紹介しています。</p>
+<ul>
+<li>地震で本棚が倒れ、雑誌が電気ストーブのまわりに散らばった状態で停電。<strong>電気が戻るとストーブが動き出し</strong>、紙に火がついた</li>
+<li>家具が倒れて電気コードが下敷きになり、傷ついた状態で停電。電気が戻ったときに、傷んだコードから火が出た</li>
+</ul>
+<p>避難したあとで家に誰もいないときや、慌てていてブレーカーを切る余裕がないときにも、感震ブレーカーなら自動で電気を止められます。特に、火事が燃え広がりやすい<strong>木造の家が集まる地域</strong>では、設置がすすめられています。</p></section>
+<section class="section"><h2>感震ブレーカーの種類</h2>
+<ul>
+<li><strong>分電盤タイプ（内蔵型・後付型）</strong>：分電盤のセンサーが揺れを感じると、ブレーカーを自動で切ります。内蔵型は、揺れを感じてから<strong>3分たつと</strong>電気を止めるものがあります。<strong>電気工事が必要</strong>で、資格のある人に頼みます</li>
+<li><strong>簡易タイプ</strong>：ばねやおもりの力で、揺れたときにブレーカーのスイッチを落とします。<strong>工事は要らず</strong>、自分で取り付けられます。費用も安く、まず1つ付けるならこちらが手軽です</li>
+<li><strong>コンセントタイプ</strong>：揺れを感じると、そのコンセントの電気だけを止めます。ストーブなど、特に心配な機器のそばに</li>
+</ul></section>
+<section class="section"><h2>選ぶときは「認定マーク」を見る</h2>
+<p>感震ブレーカーには、性能を確かめる評価があります。<strong>分電盤タイプは日本配線システム工業会</strong>、<strong>それ以外のタイプは日本消防設備安全センター</strong>が評価していて、認められたものには<strong>認定マーク</strong>が付いています。買うときはこのマークを目安にしてください。</p>
+<p>インターネットのほか、ホームセンターなどでも買えます。</p></section>
+<section class="section"><h2>自治体の補助がないか確かめる</h2>
+<p>消防庁のまとめでは、感震ブレーカーの設置や購入を支援している市区町村が<strong>約200</strong>あります（2025年時点）。対象のタイプや金額は自治体ごとに違うので、買う前に、住んでいる市区町村のページで「感震ブレーカー」と調べてみてください。</p></section>
+<section class="section"><h2>付けたあとに気をつけること</h2>
+<ul>
+<li>夜中の地震で電気が止まると、家の中が真っ暗になります。<strong>懐中電灯</strong>を枕元など、すぐ手が届くところに</li>
+<li>電気が止まったあと、ブレーカーを戻す前に、倒れた家具やストーブ、傷んだコードがないかを確かめる</li>
+<li>避難するときに時間があれば、感震ブレーカーがあっても<strong>自分でブレーカーを切って</strong>から出る</li>
+</ul></section>
+<section class="section"><h2>あわせて読みたい備え</h2>
+<p>家の火事に早く気づくための<a href="g-jukeiki.html">住宅用火災警報器（火災報知器）の交換は10年が目安</a>、小さな火を消すための<a href="g-shokaki.html">住宅用消火器の選び方</a>もどうぞ。強い風の日に燃え広がった火事の例は<a href="g-taika-itoigawa.html">糸魚川大火</a>にまとめています。</p></section>''',
+     [('総務省消防庁「消防の動き」2024年12月号 感震ブレーカーの普及推進', 'https://www.fdma.go.jp/publication/ugoki/items/rei_0612_07.pdf'),
+      ('総務省消防庁「消防の動き」2025年4月号 感震ブレーカーの普及推進について（令和6年度報告等）', 'https://www.fdma.go.jp/publication/ugoki/items/rei_0704_13.pdf'),
+      ('愛知県「感震ブレーカーを設置しましょう」', 'https://www.pref.aichi.jp/soshiki/shobohoan/kanshin-breaker01.html'),
+      ('栃木市「感震ブレーカー設置の留意点」（経済産業省・内閣府・消防庁）', 'https://www.city.tochigi.lg.jp/uploaded/attachment/14139.pdf'),
+      ('内閣府「大規模地震時の電気火災の発生抑制対策の検討と推進について（報告）」', 'https://www.bousai.go.jp/jishin/syuto/denkikasaitaisaku/pdf/kasaitaisaku.pdf')],
+     [('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安'), ('shokaki', '住宅用消火器の選び方'), ('taika-itoigawa', '糸魚川大火（2016年）とは')]),
+    ('kasai-hoken', '火事にあったら｜火災保険の請求のしかた・り災証明書・もらい火・期限3年', '火事にあったら。火災保険の請求のしかた',
+     '火事のあとの火災保険の請求は、加入している保険会社に自分で連絡すればできます。消防署の「り災証明書」、隣の家からのもらい火でも相手に賠償を求めにくい理由（失火責任法）、請求の期限（3年）、悪質な勧誘への注意をまとめます。',
+     '火事のあとは、何から手をつければいいか分からなくなります。生活を立て直すうえで大きいのが火災保険です。請求は、加入している保険会社に自分で連絡すればできます。流れと、気をつけたいことをまとめました。',
+     '''<section class="section"><h2>まず：焼け跡は、消防の調査が終わるまでそのままに</h2>
+<p>消防署は、火事の原因や損害を調べます。<strong>調査が終わるまでは現場に入らず、焼けたものの後片付けは調査のあと</strong>にしてください。保険会社も、被害の様子を確かめに来ることがあります。</p>
+<p>片付けを始める前に、<strong>焼けた場所や物の写真</strong>をスマホで撮っておくと、あとで保険会社に被害を伝えるときに役立ちます。</p></section>
+<section class="section"><h2>請求の流れ</h2>
+<ol>
+<li><strong>保険会社（または代理店）に連絡する</strong>：保険証券が焼けて見つからなくても、まず連絡して相談してください。どの会社に入っているか分からなければ、通帳やクレジットカードの保険料の引き落とし、保険会社からの郵便を探します</li>
+<li><strong>消防署で「り災証明書」をもらう</strong>：火事があったことを消防署長が証明する書類で、保険金の請求や税金の減免に必要になることがあります（風水害や地震の「罹災証明書」とは別のものです）。発行の手数料や申請のしかたは市町村ごとに違うので、火事のあった地域の消防署に問い合わせてください</li>
+<li><strong>保険会社から届く書類をそろえる</strong>：保険金の請求書、被害の写真、修理や建て直しの見積もりなど</li>
+<li><strong>保険会社の確認・支払い</strong>：火災保険の約款では、手続きがそろってから<strong>30日以内</strong>に支払うと決めているのが一般的です（調べるのに時間がかかる場合は、それより延びます）</li>
+</ol>
+<p>保険の請求は<strong>自分で</strong>できます。分からないことは、保険会社や代理店に聞けば教えてもらえます。</p></section>
+<section class="section"><h2>もらい火でも、相手には賠償を求めにくい</h2>
+<p>隣の家からの火が燃え移って自分の家が焼けても、火元の人に<strong>重大な過失がない限り、損害賠償は請求できません</strong>。「失火責任法（失火ノ責任ニ関スル法律）」という法律で決まっています。木造の家が多い日本では燃え広がりやすく、火元の人も自分の家を失っていることが多いため、という考え方です。</p>
+<p>つまり、もらい火で焼けた家は、<strong>自分の火災保険で直す</strong>のが基本です。建物と家財が別々の契約になっていることも多いので、両方入っているかを確かめておきましょう。</p></section>
+<section class="section"><h2>請求の期限は3年</h2>
+<p>保険金を請求する権利は、<strong>3年</strong>で時効により消えます（保険法）。火事のあとは手続きが多くて後回しになりがちですが、早めに保険会社へ連絡してください。</p></section>
+<section class="section"><h2>保険のほかに、生活の立て直しで使える手続き</h2>
+<ul>
+<li><strong>税金の減免</strong>：被害の大きさによって、固定資産税・住民税・所得税などが減る場合があります（市区町村の税の窓口・税務署）</li>
+<li><strong>保険料の減免</strong>：国民健康保険・介護保険などの保険料が減る場合があります</li>
+<li><strong>焼けたものの処分</strong>：市区町村のごみの窓口へ。り災証明書で処分の手数料が減る自治体もあります</li>
+<li><strong>見舞金</strong>：自治体によっては、火事にあった世帯への見舞金があります</li>
+</ul>
+<p>どれも、り災証明書があると手続きが進めやすくなります。</p></section>
+<section class="section"><h2>「保険金で直せます」の勧誘に注意</h2>
+<p>国民生活センターには、「火災保険を使って自己負担なく住宅の修理ができる」「保険金が出るようサポートする」と勧誘する事業者とのトラブルの相談が多く寄せられています。申し込みのときに手数料の説明がなかった、解約しようとしたら高い違約金を求められた、うその理由で請求しようと言われた、といった例です。</p>
+<ul>
+<li>「請求の期限が迫っている」などと急かされても、<strong>その場で契約しない</strong></li>
+<li>まず<strong>加入している保険会社や代理店</strong>に、請求できるかを相談する</li>
+<li><strong>うその理由で保険金を請求するのは詐欺</strong>になることがあります。勧められても応じない</li>
+<li>家に来た業者と契約してしまっても、書面を受け取ってから<strong>8日以内ならクーリング・オフ</strong>できる場合があります</li>
+<li>困ったら<strong>消費者ホットライン「188」</strong>へ</li>
+</ul></section>
+<section class="section"><h2>それでも申請サポートを使うなら</h2>
+<p>自分で書類をそろえるのが難しい、被害が保険の対象になるか判断できない、というときに、請求の手続きを手伝う「申請サポート」のサービスもあります。使うなら、申し込む前に次の点を確かめてください。</p>
+<ul>
+<li><strong>手数料</strong>はいくらで、いつ払うのか（保険金が出なかったときはどうなるか）</li>
+<li><strong>修理の工事の契約がセットになっていないか</strong>。工事を頼まないと解約できない、といった条件がないか</li>
+<li><strong>解約したときの費用</strong>はいくらか</li>
+<li>事実と違う申請を勧めてこないか</li>
+</ul>
+<p>このページの下で、サービスを1つ紹介しています。<strong>まずは保険会社への相談から</strong>始めてください。</p></section>''',
+     [('総務省消防庁 防災・危機管理eカレッジ「火災保険加入の際の注意点」（失火責任法）', 'https://www.fdma.go.jp/relocation/e-college/cat65/cat63/cat41/3-12.html'),
+      ('名古屋市消防局「り災証明書の交付」', 'https://www.city.nagoya.jp/bousai/shoubou/1013208/1011202/1011421/1011425.html'),
+      ('東京消防庁 石神井消防署「火災に遭われた方へ」', 'https://www.tfd.metro.tokyo.lg.jp/fs/syakujii/risai.html'),
+      ('尼崎市消防局「火災にあわれた皆様へ」', 'https://www.city.amagasaki.hyogo.jp/_res/projects/default_project/_page_/001/012/009/higai.pdf'),
+      ('国民生活センター「保険金で住宅修理ができると勧誘する事業者に注意！」（2021年9月2日）', 'https://www.kokusen.go.jp/news/data/n-20210902_2.html'),
+      ('国民生活センター「『保険金を使って住宅を修理しませんか』がきっかけでトラブルに！」（2018年9月6日）', 'https://www.kokusen.go.jp/news/data/n-20180906_1.html'),
+      ('山形県「保険金を使って住宅修理ができる」という勧誘に注意', 'https://www.pref.yamagata.jp/documents/21257/20220114news.pdf')],
+     [('119', '119番通報の伝え方'), ('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安'), ('kanshin', '感震ブレーカーとは')]),
     ]
     ART = {
+      'kanshin': {'hero': photo('kanshin'),
+        'points': ['大きな地震の火事は、<strong>電気が原因のものが半数以上</strong>', '感震ブレーカーの設置率は<strong>5.2％</strong>（2022年）', '工事の要らない<strong>簡易タイプ</strong>なら自分で付けられる。<strong>認定マーク</strong>を目安に'],
+        'tip': ['自治体の補助'], 'warn': ['付けたあとに']},
+      'kasai-hoken': {'hero': photo('kasai-hoken'),
+        'points': ['火災保険の請求は、保険会社に<strong>自分で連絡</strong>すればできる（自分でするなら手数料はかからない）', '消防署の<strong>り災証明書</strong>が必要になることがある', 'もらい火でも相手に賠償は求めにくい。<strong>請求の期限は3年</strong>'],
+        'warn': ['勧誘に注意'], 'tip': ['請求の流れ']},
+      'jukeiki': {'hero': photo('jukeiki'),
+        'points': ['付いている家は、付いていない家に比べて<strong>死者数がおおむね半分</strong>', '全国で「決められた場所すべてに付いている」のは<strong>66.8％</strong>', '<strong>設置から10年</strong>を目安に本体ごと交換。点検はボタンを押すだけ'],
+        'figs': {'付いている家と': fig(art_bars([('付いていない家', 9.6), ('付いている家', 3.0)], '火事100件あたりの死者数（東京消防庁・2024年）', unit='人'), '出典：東京消防庁「STOP！住宅火災」')},
+        'tip': ['今日できる点検'], 'warn': ['訪問販売に注意']},
+      'shokaki': {'hero': photo('shokaki'),
+        'points': ['消火器などを使った初期消火は<strong>75.5％</strong>で被害を抑えた', '天ぷら油・布団の火事には<strong>強化液</strong>タイプが効果的', '住宅用の使用期限は<strong>おおむね5年</strong>。ふつうのごみには出せない'],
+        'tip': ['使用期限は'], 'warn': ['やってはいけないこと', '消防署の方から']},
       'kajidoko': {'hero': photo('kajidoko') or art_kajidoko_hero(),
         'points': ['火や煙が目の前に見えたら、調べる前に<strong>119番</strong>', '場所を知りたいだけなら、<strong>案内ダイヤル・火災メール・火事速</strong>で確かめる', 'X の投稿は未確認の情報。<strong>確かめるための119番や現場見物はしない</strong>'],
         'figs': {'まず：': fig(art_kajidoko_flow(), '見えているか・知りたいだけかで、やることが変わります')}, 'warn': ['やってはいけないこと']},

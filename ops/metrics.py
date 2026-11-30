@@ -109,6 +109,20 @@ def social_clicks():
     except Exception:
         return None
 sc = social_clicks()
+# Threads のトークンの残り日数（受付サーバーの /api/social/status。値は返さない。backlog G5）
+def social_status():
+    try:
+        url = (os.environ.get('WORKER_URL') or 'https://api.kajisoku.jp').rstrip('/') + '/api/social/status?days=1'
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'kaji23-metrics'}), timeout=20) as r:
+            return json.load(r)
+    except Exception:
+        return None
+_ss_social = social_status()
+_tt = (_ss_social or {}).get('threadsToken') if _ss_social else None
+m['threads_token_days_left'] = _tt.get('daysLeft') if _tt else None
+m['threads_token_expires'] = _tt.get('expires') if _tt else None
+m['threads_token_source'] = _tt.get('source') if _tt else None
+m['social_status_ok'] = _ss_social is not None
 refs = {x['host']: x['pageviews'] for x in ((an or {}).get('top_referers') or [])}
 m['social_visits_7d'] = None if sc is None else {k: 0 for k in SOCIAL_SRC}
 if sc is not None:
@@ -187,6 +201,18 @@ m['news_query_runs_7d'] = len(_nr) or None
 m['news_saturated_last'] = _nq.get('saturated')
 m['news_failed_runs_7d'] = sum(1 for r in _nr if r.get('failed')) if _nr else None
 
+
+# ---- 収益（ops/revenue.json・収益担当が週1回更新。docs/revenue.md）
+_rv = load('ops/revenue.json', {}) or {}
+_ra = _rv.get('rpm_assumption') or {}
+m['pv_30d_projection'] = round(m['pageviews_7d'] / 7 * 30) if m.get('pageviews_7d') else None
+def _est(rpm):
+    return None if m['pv_30d_projection'] is None or rpm is None else round(m['pv_30d_projection'] / 1000 * rpm)
+m['ad_revenue_est_month'] = {'adsense_low': _est(_ra.get('adsense_low')), 'adsense_high': _est(_ra.get('adsense_high')), 'admax': _est(_ra.get('admax'))}
+m['revenue_status'] = _rv.get('status') or {}
+_months = _rv.get('months') or []
+m['revenue_last_month'] = _months[-1] if _months else None
+
 # ---- 守る数字：検査
 rep = load('verify/report.json', {})
 bad = [c['name'] for c in rep.get('checks', []) if c.get('level') == 'error' and not c.get('ok')]
@@ -216,6 +242,9 @@ if m['misread_suspects']:
     g.append(f"読み誤りの疑い {len(m['misread_suspects'])}件（同じ町・同じ時刻の発表が毎日続く）：" + '・'.join(m['misread_suspects'][:3]))
 if m['news_reused_articles']:
     g.append(f"同じ記事が別の日の火事になっている {len(m['news_reused_articles'])}件（更新された古い記事を新しい火事として取り込んだ疑い）：" + '・'.join(m['news_reused_articles'][:3]))
+THREADS_WARN_DAYS = 14
+if m['threads_token_days_left'] is not None and m['threads_token_days_left'] < THREADS_WARN_DAYS:
+    g.append(f"Threads のトークンが残り{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} に切れる。自動の更新が止まっている。切れたら Muse・運営者が Meta のアプリで出し直して THREADS_TOKEN を入れ直す）")
 m['guard_alerts'] = g
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -237,6 +266,7 @@ md = f"""# 今日の数字（{m['date']}）
 | 報道のページの掲載まで6時間超（7日） | {f(m['news_over_6h_7d'])}（{m['news_samples_7d']}件） |
 | 掲載件数（7日平均） | {m['fires_per_day_7d']}件/日（前の7日 {m['fires_per_day_prev7d']}） |
 | 報道の検索の取りこぼし | {'不明（data/raw/news_queries.json がまだない）' if m['news_saturated_last'] is None else f"直近の回で100件の頭打ち {len(m['news_saturated_last'])}本{'（' + '・'.join(m['news_saturated_last'][:6]) + '）' if m['news_saturated_last'] else ''}・7日で取得失敗のあった回 {f(m['news_failed_runs_7d'])}/{f(m['news_query_runs_7d'])}"} |
+| Threads のトークンの残り | {'不明（受付サーバーの状況を読めない）' if not m['social_status_ok'] else 'Threads は未設定' if m['threads_token_days_left'] is None else f"{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} まで・{'D1 で更新済み' if m['threads_token_source'] == 'd1' else 'Secret のまま'}。14日を切ると警告）"} |
 | 検査 | {'合格' if m['verify_ok'] else '不合格' if m['verify_ok'] is False else '不明'} |
 | 出動情報ページの読み取り | {f'{m["sources_total"] - len(m["sources_failing"])}/{m["sources_total"]} ページが読めている（{m["sources_status_at"]}）' if m['sources_total'] else '不明（verify/sources_status.json がまだない）'} |
 
@@ -258,12 +288,23 @@ AI からの来訪（参照元の PV）：{'不明' if m['ai_referer_pv_7d'] is 
 |---|---|---|---|---|---|---|
 """ + ''.join(f"| {name} | {f(b['sitemap'])} | {b['inspected']} | {b['known']} | {b['crawled']} | {b['indexed']} | {'不明' if kids is None else (kids.get(k) or 'まだ')} |\n"
               for k, name in KINDS for b in [by_kind[k]])
+md += f"""
+## 収益（収益担当・docs/revenue.md）
+| 項目 | 値 |
+|---|---|
+| PV の月の見込み（直近7日×30/7） | {f(m['pv_30d_projection'])} |
+| 広告を入れた場合の月の見積もり（仮置きの RPM） | AdSense {f(m['ad_revenue_est_month']['adsense_low'], '円')}〜{f(m['ad_revenue_est_month']['adsense_high'], '円')}・忍者AdMax {f(m['ad_revenue_est_month']['admax'], '円')} |
+| AdSense | {m['revenue_status'].get('adsense', '不明')} |
+| 忍者AdMax | {m['revenue_status'].get('admax', '不明')} |
+| アフィリエイト | {m['revenue_status'].get('affiliate', '不明')} |
+| 直近の月の実績（{(m['revenue_last_month'] or {}).get('month', '不明')}） | {'不明' if not m['revenue_last_month'] else f"AdSense {f(m['revenue_last_month'].get('adsense'), '円')}・アフィリエイト {f(m['revenue_last_month'].get('affiliate'), '円')}（クリック {f(m['revenue_last_month'].get('affiliate_clicks'))}・注文 {f(m['revenue_last_month'].get('affiliate_orders'))}）"} |
+"""
 md += f"\n索引（sitemap.xml）を Google が読んだ日：{m['sitemap_index_downloaded'] or 'まだ'}（Google が数えた URL：{f(m['sitemap_index_submitted_urls'])}。いまのサイトマップは {f(m['sitemap_urls'])}件）\n"
 (OUT / 'latest.md').write_text(md, encoding='utf-8')
 
 # 1日1行（同じ日は上書き）
 cols = ['date', 'stage', 'indexed', 'inspected', 'clicks_7d', 'impressions_7d', 'pageviews_7d', 'visits_7d', 'pages_per_visit_7d',
-        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d']
+        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection']
 hp = OUT / 'history.csv'
 hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
 hist = [r for r in hist if r['date'] != m['date']] + [{c: ('' if m.get(c) is None else m.get(c)) for c in cols}]
