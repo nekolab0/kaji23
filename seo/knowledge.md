@@ -235,3 +235,7 @@
 - **2026-02 の Discover のコアアップデート**：地域に関係する内容を増やし、扇情的な見出しを減らす方針。英語版から順に広げる（https://www.searchenginejournal.com/google-discover-update-early-data-shows-fewer-domains-in-us/568091/ ）
 
 **kaji.news**（トップ・町ページ・写真のページの3枚を手で見た。自動取得はしていない）：トップに火事マップ・現在地から近くの火事・今日／昨日／30日の一覧・ワンタップの体感報告・統計とランキング・「70自治体の活用事例に掲載」。町ページは大半が定型文で、固有の情報は日時・サイレン報告の集計・近隣の履歴・最寄りの消防署と距離。住民の X 投稿を埋め込むページ（「消防の発表ではない」の注記つき）に広告枠が2か所。「NEW」などの新機能の表記はなかった
+
+## 16. llms.txt（2026-11-30 確認）
+- Google は AI 検索の最適化ガイドで、llms.txt や Markdown の版は Google 検索では使わず、置いても順位に良くも悪くも影響しないと明言している（https://searchengineland.com/google-says-llms-txt-files-wont-harm-or-help-your-search-rankings-480264 ）。AI 検索のクローラーもほとんど取りに来ていないという調査が複数ある（https://www.optimizely.com/field-notes/articles/does-llms-txt-work/ ）。火事速では作らない
+- 日本語の検索語はスペースで区切られないので、「8語以上」を数える正規表現 `^(?:\S+\s+){7,}\S+$` は使えない。長い検索語は文字数（`^.{15,}$`）で絞る
