@@ -594,6 +594,7 @@ def ward_page(w):
   {news_list(news_for(name), show_ward=False)}
   {NEWS_NOTE}
 </section>
+{city_records('東京都', name)}
 <section class="section" aria-labelledby="sns">
   <h2 id="sns">SNS・ニュースで確かめる</h2>
   {sns_links([name])}
@@ -1273,6 +1274,10 @@ def build(report=None):
     _terr = trend_check(old_fire | thin)
     if _terr:
         raise SystemExit('町ごとの火事の傾向の検査に失敗しました:\n' + '\n'.join(_terr[:30]))
+    # 件数の表示とリンク先の一覧が合っていること（AdSense の対応 P0-5・docs/adsense-remediation.md）。合わなければ生成を止める
+    _cerr = count_check(pages)
+    if _cerr:
+        raise SystemExit('件数の表示とリンク先の「火事の記録」が合いません:\n' + '\n'.join(_cerr[:30]))
     (DIST / 'data' / '_trend_summary.json').write_text(json.dumps(trend_summary(), ensure_ascii=False), encoding='utf-8')
     # サイトマップから外したページ（定型文が中心）には noindex を付ける（2026-11-18・実験 E009）。
     # Google はサイト全体の品質の見え方でクロールの量を決め、低いとサイトマップをしばらく読まない（Mueller 氏 2026-10-01、seo/knowledge.md 12章）。
