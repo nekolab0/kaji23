@@ -223,3 +223,15 @@
 ## 14. フィードと WebSub（2026-11-25 確認）
 - Google Discover の「フォロー」（フィードを使う。2021年に Chrome で始まった）の説明は、2025-11 に Google の文書から消えた（https://www.seroundtable.com/google-discover-drops-follow-feature-40463.html ）。今の Discover の説明（最終更新 2026-03-09）にもフィード・フォローの記述はない。フィードで Discover の入口を作る、という根拠はなくなった
 - サイトマップの説明（https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap ）を開き直し、「RSS・Atom のフィードはサイトマップとして送れるが、新しい URL しか入らない」「Atom・RSS なら WebSub で Google を含む検索エンジンに変更を知らせられる」が今も書かれていることを確かめた
+
+## 15. 週次の「外を見る」で確かめたこと（2026-11-30）
+- **2026-11-03 の記事**：Mueller は、ホームページしか登録されないのは「一般的な品質の問題に聞こえる」と答えた（https://seroundtable.com/google-quality-issues-home-page-indexed-42439.html ）。火事速の今の状態（登録1件）にそのまま当てはまる
+- **2026-11-10 の記事**：新しいサイトは、Google のシステムが独自の価値を理解するまで時間がかかる。量より質で、インデックス登録のリクエストにこだわらなくてよい（https://www.seroundtable.com/google-new-sites-time-value-42489.html ）
+- **2026-11-11 の記事**：「検出／クロール済み - 未登録」が多いのは、たいてい品質システムがサイトに納得していないしるし。サイトを小さくしても全体の品質はあまり上がらない。品質への信頼とクロールバジェットは別もの（https://www.seroundtable.com/google-crawled-discovered-currently-not-indexed-42507.html ）
+- **2026-08-18〜21**：スパムアップデート。新しいポリシーはなく、大量生成コンテンツ・サイトの評判の不正使用などの既存ポリシーの適用（https://status.search.google.com/incidents/LEubPCm2octf2uMqCFKE ）
+- **2026-03-20**：Google のクローラーの一覧に Google-Agent が加わった（https://developers.google.com/crawling/docs/changelog?hl=ja ）。火事速の robots.txt は `User-agent: *` で全部許可しているので、止めてはいない
+- **2026-05-01**：Google 検索の「優先するソース」が日本語でも使えるようになった（https://blog.google/intl/ja-jp/products/explore-get-answers/search-preferred-sources/ ）
+- **2026-02-10**：Bing Webmaster Tools に「AI パフォーマンス」（Copilot などの AI 回答での引用数・引用のもとの検索語）が公開プレビューで入った（https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview ）
+- **2026-02 の Discover のコアアップデート**：地域に関係する内容を増やし、扇情的な見出しを減らす方針。英語版から順に広げる（https://www.searchenginejournal.com/google-discover-update-early-data-shows-fewer-domains-in-us/568091/ ）
+
+**kaji.news**（トップ・町ページ・写真のページの3枚を手で見た。自動取得はしていない）：トップに火事マップ・現在地から近くの火事・今日／昨日／30日の一覧・ワンタップの体感報告・統計とランキング・「70自治体の活用事例に掲載」。町ページは大半が定型文で、固有の情報は日時・サイレン報告の集計・近隣の履歴・最寄りの消防署と距離。住民の X 投稿を埋め込むページ（「消防の発表ではない」の注記つき）に広告枠が2か所。「NEW」などの新機能の表記はなかった
