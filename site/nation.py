@@ -84,6 +84,12 @@ for r in RECORDS:
     if town: COUNTS[f'{pref}|{city}|{town}'] += 1
     par = WARD_PARENT.get((pref, city))
     if par: COUNTS[f'{pref}|{par}'] += 1
+_rec_days = [r['day'] for r in RECORDS if r.get('day')]
+COUNT_SINCE = min(_rec_days) if _rec_days else ''
+# 市区町村の名前の横の数字の意味（都道府県ページの一覧の下に出す）。リンク先の「火事の記録（N件）」と同じ数（count_check で確かめる）
+COUNT_NOTE = (f'<p class="small muted">名前の横の数字は、{SITE_NAME}がこれまでに記録した火事の件数です（報道・消防本部の発表・自治体のオープンデータ。'
+              + (f'{int(COUNT_SINCE[:4])}年{int(COUNT_SINCE[5:7])}月{int(COUNT_SINCE[8:10])}日以降・' if COUNT_SINCE else '')
+              + '同じ日・同じ町の報道と発表は1件にまとめています）。各ページの「火事の記録」に、同じ件数の一覧があります。</p>')
 def static_town_file(p, c, t): return f'm-{p}-{c}-{t}.html'
 STATIC_TOWNS = set()
 for r in RECORDS:
@@ -413,6 +419,7 @@ def pref_page(p):
   <h2 id="cities">{esc(p)}の市区町村</h2>
   {groups}
   <div class="town-grid">{"".join(items)}</div>
+  {COUNT_NOTE}
 </section>
 <section class="section" aria-labelledby="sns">
   <h2 id="sns">SNS・ニュースで確かめる</h2>
@@ -549,14 +556,14 @@ def rec_kind(r):
 def rec_src(r):
     return '報道' if r['x'] else '消防の発表' if r.get('official') else '消防の記録'
 def has_page(r): return r['fid'].startswith(('n-', 'o-'))
-def record_list(rs, show_city=True):
+def record_list(rs, show_city=True, cls='news-item'):
     lis = []
     for r in rs:
         place = (r['city'] if show_city else '') + (r['town'] or ('' if show_city else '町名は不明'))
         k = rec_kind(r)
         tag = f'<span class="tag">{esc(k)}</span>' if k else ''
         name = f'<a class="place" href="{esc(fire_href(r["fid"]))}"><b>{esc(place)}</b></a>' if has_page(r) else f'<b class="place">{esc(place)}</b>'
-        lis.append(f'<li class="news-item"><div class="row">{name}{tag}</div>'
+        lis.append(f'<li class="{cls}"><div class="row">{name}{tag}</div>'
                    f'<span class="small muted">{jday(r["day"])}（{rec_src(r)}）</span></li>')
     return f'<ul class="news">{"".join(lis)}</ul>'
 def pref_official_recent(p, days=7):
@@ -714,8 +721,10 @@ def dial_block(p, c):
             + '<p class="small muted">番号・ページは各消防本部の公表によるものです。変わることがあるため、つながらないときは公式サイトでご確認ください。</p>'
             + f'<p class="small"><a href="dial-{esc(p)}.html">{esc(p)}の案内ダイヤル一覧 →</a>　<a href="g-kajidoko.html">今どこで火事か調べる方法 →</a></p></section>')
 
-def city_records(p, c):
-    """市区町村ページ: これまでの火事の記録（新しい順）と、年・種別・町ごとの件数"""
+def city_records(p, c, cls='news-item', town_grid=True):
+    """市区町村ページ: これまでの火事の記録（新しい順）と、年・種別・町ごとの件数。
+    23区の区のページは cls='rec-item'（区のページの .news-item は「報道された火事」の欄だけ、という検査 R10 の前提を守る）。
+    23区の町のページには「火事の記録」の欄がなく数字を確かめられないので、区のページでは town_grid=False で「火事の記録が多い町」を出さない（count_check）"""
     rs = records_in(p, c)
     if not rs: return ''
     years = collections.Counter(r['day'][:4] for r in rs)
@@ -727,9 +736,53 @@ def city_records(p, c):
                  for (cc2, t), n in towns.most_common(40))
     return (f'<section class="section" aria-labelledby="rec"><h2 id="rec">{esc(c)}の火事の記録（{len(rs)}件）</h2>'
             f'<p class="small">{yrs}</p>' + (f'<p class="small">{kd}</p>' if kd else '')
-            + (f'<h3 style="font-size:15px">火事の記録が多い町</h3><div class="town-grid">{tw}</div>' if tw else '')
-            + f'<h3 style="font-size:15px">最近の火事</h3>{record_list(rs[:20])}{older_records(rs[20:]) if CODE_OF.get((p, c)) else ''}'   # 政令市のページでは出さない（区のページにある）
+            + (f'<h3 style="font-size:15px">火事の記録が多い町</h3><div class="town-grid">{tw}</div>' if tw and town_grid else '')
+            + f'<h3 style="font-size:15px">最近の火事</h3>{record_list(rs[:20], cls=cls)}{older_records(rs[20:]) if CODE_OF.get((p, c)) else ''}'   # 政令市のページでは出さない（区のページにある）
             f'<p class="small muted">当サイトが報道・消防本部の発表・自治体のオープンデータから記録した火事です（{SITE_NAME}の収録分。すべての火事ではありません）。</p></section>')
+
+WARD_SLUG_FILES = {w['slug'] + '.html' for w in wards}   # 23区の区のページ（build.py の ward_page）
+_A_LINK = re.compile(r'<a href="([^"]+)">((?:(?!</a>).)*?)</a>((?:<span class="cnt">\d+</span>)?)')
+_CNT = re.compile(r'<span class="cnt">(\d+)</span>')
+_REC_HEAD = re.compile(r'<h2 id="rec">.*?の火事の記録（(\d+)件）</h2>')
+def count_check(pages):
+    """生成のたびの検査（AdSense の対応 P0-5）：都道府県ページの市区町村の一覧・市区町村ページの区／町の一覧・「火事の記録が多い町」の
+    数字が、リンク先のページの「火事の記録（N件）」と同じか。23区の町のページ（記録の欄がない）へのリンクに数字が付いていないか"""
+    errs = []
+    def rec_n(fn):
+        h = pages.get(fn)
+        if h is None: return None
+        m = _REC_HEAD.search(h)
+        return int(m.group(1)) if m else 0
+    def sections(h, ids):
+        for i in ids:
+            k = h.find(f'id="{i}"')
+            if k < 0: continue
+            e = h.find('</section>', k)
+            yield i, h[k:e]
+    for fn, h in pages.items():
+        if fn.startswith('p-'): ids = ('cities',)
+        elif fn.startswith('c-') or fn in WARD_SLUG_FILES: ids = ('tl', 'wl', 'rec')
+        else: continue
+        for i, sec in sections(h, ids):
+            if i == 'rec':
+                k = sec.find('火事の記録が多い町'); e = sec.find('最近の火事')
+                if k < 0: continue
+                sec = sec[k:e]
+            for href, inner, after in _A_LINK.findall(sec):
+                href = html.unescape(href)
+                m_ = _CNT.search(inner) or _CNT.match(after)   # 政令市の見出しは、数字がリンクのすぐ後ろにある
+                n = int(m_.group(1)) if m_ else 0
+                if re.match(r'm-[a-z]+-', href):   # 23区の町のページには「火事の記録」の欄がないので、数字を付けない
+                    if n: errs.append(f'{fn}: {href} に {n}件と出ているが、23区の町のページには記録の一覧がない')
+                    continue
+                if not href.startswith(('c-', 'm-', 'town.html')) and not href in WARD_SLUG_FILES: continue   # ほかの型
+                if href.startswith('town.html'):
+                    if n: errs.append(f'{fn}: {href} に {n}件と出ているが、町の固定ページがない')
+                    continue
+                if i == 'rec' and not n: continue
+                m = rec_n(href)
+                if m != n: errs.append(f'{fn}: {href} に {n}件と出ているが、リンク先の記録は {m}件')
+    return errs
 
 def static_pages():
     pages = {}
