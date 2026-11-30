@@ -4,7 +4,7 @@
 運営者は週1回のレポートを見て、まずいものだけ止める。**運営者への確認待ちで作業を止めない。** 承認が要るものは PR にして先へ進む。
 
 ## 0. 毎回の準備
-1. リポジトリを最新にする（`git pull`）。作業環境に前の回の履歴が残っていて `git pull` が「履歴が食い違っている」と止まるときは、手元の `main` を別の名前のブランチに退避してから `git fetch origin && git reset --hard origin/main` で公開中の `main` に合わせる（2026-11-16 の週次の回で起きた）。
+1. リポジトリを最新にする（`git pull`）。作業環境に前の回の履歴が残っていて `git pull` が「履歴が食い違っている」と止まるときは、手元の `main` を別の名前のブランチに退避してから `git fetch origin && git switch --detach origin/main` で公開中の `main` に合わせる（2026-11-16 の週次の回で起きた。2026-11-30 の回では `git reset --hard` が作業環境の安全確認で断られ、`git switch --detach` で進められた）。作業のブランチはそこから `git switch -c` で作る。
 2. 次を読む：`CLAUDE.md` → `docs/STATUS.md` → `docs/adsense-remediation.md`（2026-11-28〜。AdSense 不承認の対応と公開前の品質チェック）→ `docs/goals.md` → `ops/metrics/latest.md` → `docs/experiments.md` → `docs/backlog.md`。
 3. `ops/metrics/latest.md` の日付が今日でなければ、`python3 ops/metrics.py` を自分で動かす（Search Console の取得が止まっていれば、それも報告に書く）。
 4. `seo/gsc/api/by_date.csv` の新しい3日分の表示回数を見る。3日続けて0回なら、その日の報告と `docs/STATUS.md` に書く（2026-11-09 から0回が続いていたのに、11/16 の週次の回まで誰も気づかなかったため）。
@@ -147,4 +147,5 @@ Claude Fable は追加のクレジットがないと使えなくなり、11/18 �
    - Muse にお願いする週の作業（`ops/social/weekly/` の note・はてなブログ。YouTube ショートはチャンネルができてから。TikTok は見送り）と、`ops/tasks/muse-sns-accounts-2026-11-25.csv` の残り
    - **収益**（収益担当・`docs/revenue.md` 3章）：今週の収益の数字と前の週との差、詰まっている場所、打った手、運営者へのお願い
    - 来週の重点
+   - **同じ中身を `ops/reports/latest.json` にも書く**（2026-11-30〜。運営者のダッシュボード「火事速 運営ダッシュボード」が GitHub から直接読む）。形は今のファイルをそのまま上書きする：`date`・`report`（md のパス）・`headline`（1文）・`did`・`learned`・`findings`・`approvals`（`pr`・`title`・`recommend`）・`asks`（`title`・`detail`・`since`）・`muse`・`next`・`revenue`（`bottleneck`・`action`・`note`）。数字（登録・PV・掲載までの分数など）は書かない。ダッシュボードが `ops/metrics/history.csv`・`latest.json` と `docs/experiments.md` から毎回読むので、ここに書くと食い違う
 7. 文書だけの PR にしてマージする。セッションの最後にレポートの要点を書く。
