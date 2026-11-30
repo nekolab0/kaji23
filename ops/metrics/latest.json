@@ -1,13 +1,13 @@
 {
- "date": "2026-11-29",
+ "date": "2026-11-30",
  "indexed": 1,
- "inspected": 5123,
- "sitemap_urls": 5123,
- "gsc_fetched_at": "2026-11-29T13:14+09:00",
+ "inspected": 5170,
+ "sitemap_urls": 5170,
+ "gsc_fetched_at": "2026-11-30T15:21+09:00",
  "index_by_kind": {
   "main": {
-   "sitemap": 44,
-   "inspected": 44,
+   "sitemap": 50,
+   "inspected": 50,
    "indexed": 1,
    "crawled": 1,
    "known": 1
@@ -34,18 +34,18 @@
    "known": 0
   },
   "town": {
-   "sitemap": 1267,
-   "inspected": 1267,
+   "sitemap": 1275,
+   "inspected": 1275,
    "indexed": 0,
    "crawled": 0,
    "known": 0
   },
   "fire": {
-   "sitemap": 2152,
-   "inspected": 2152,
+   "sitemap": 2185,
+   "inspected": 2185,
    "indexed": 0,
    "crawled": 0,
-   "known": 42
+   "known": 55
   }
  },
  "sitemap_children_downloaded": {},
@@ -54,17 +54,21 @@
  "clicks_7d": 0,
  "impressions_7d": 15,
  "clicks_per_day_7d": 0.0,
- "gsc_last_day": "2026-11-26",
- "pageviews_7d": 782,
- "visits_7d": 678,
- "pages_per_visit_7d": 1.15,
+ "gsc_last_day": "2026-11-27",
+ "pageviews_7d": 824,
+ "visits_7d": 723,
+ "pages_per_visit_7d": 1.14,
  "rpm": null,
+ "threads_token_days_left": 58.9,
+ "threads_token_expires": "2027-01-28T04:30:55.541Z",
+ "threads_token_source": "d1",
+ "social_status_ok": true,
  "social_visits_7d": {
-  "x": 538,
+  "x": 614,
   "bsky": 0,
   "misskey": 0,
   "mastodon": 0,
-  "threads": 0,
+  "threads": 5,
   "instagram": 5,
   "facebook": 0,
   "tiktok": 0,
@@ -73,43 +77,63 @@
   "hatena": 0
  },
  "social_referer_pv_7d": {
-  "x": 515,
+  "x": 513,
   "bsky": 0,
   "misskey": 0,
-  "threads": 0,
+  "threads": 2,
   "instagram": 1,
-  "facebook": 0,
+  "facebook": 4,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0
  },
  "ai_referer_pv_7d": {},
- "publish_samples_7d": 440,
- "news_samples_7d": 315,
- "news_over_6h_7d": 0.21,
- "publish_minutes_median_7d": 65,
- "publish_minutes_p90_7d": 843,
- "publish_within_30m_7d": 0.21,
- "fires_per_day_7d": 68.0,
- "fires_per_day_prev7d": 56.4,
+ "publish_samples_7d": 424,
+ "news_samples_7d": 303,
+ "news_over_6h_7d": 0.22,
+ "publish_minutes_median_7d": 66,
+ "publish_minutes_p90_7d": 814,
+ "publish_within_30m_7d": 0.2,
+ "fires_per_day_7d": 64.9,
+ "fires_per_day_prev7d": 59.7,
  "misread_suspects": [],
  "news_reused_articles": [
   "山形県-山形市-印役町-2026-11-20",
   "東京都-墨田区-向島-2026-11-19"
  ],
- "sources_status_at": "2026-11-29T02:11:55.813Z",
+ "sources_status_at": "2026-11-30T02:41:31.068Z",
  "sources_total": 79,
  "sources_failing": [
-  "kyoto（HTTP 522・51回続けて）"
+  "kyoto（HTTP 522・55回続けて）"
  ],
- "fire_mail_senders": 66,
- "news_query_runs_7d": 139,
+ "fire_mail_senders": 69,
+ "news_query_runs_7d": 135,
  "news_saturated_last": [
   "火事 when:1d",
   "火災 when:1d"
  ],
- "news_failed_runs_7d": 44,
+ "news_failed_runs_7d": 45,
+ "pv_30d_projection": 3531,
+ "ad_revenue_est_month": {
+  "adsense_low": 353,
+  "adsense_high": 1059,
+  "admax": 71
+ },
+ "revenue_status": {
+  "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
+  "admax": "見送り（2026-11-29 運営者の判断。収益がほぼ見込めず、見苦しい広告で信用が下がる懸念）",
+  "affiliate": "2026-11-29 もしもアフィリエイト登録済み。楽天市場の7商品を読み物7本に、火災保険申請ドットコムを g-kasai-hoken にだけ掲載（2027-01-28 に申込0件なら外す・AdSense の再申請の前に外す）"
+ },
+ "revenue_last_month": {
+  "month": "2026-11",
+  "adsense": null,
+  "admax": null,
+  "affiliate_clicks": null,
+  "affiliate_orders": null,
+  "affiliate": null,
+  "note": "広告・アフィリエイトとも未掲載"
+ },
  "verify_ok": true,
  "verify_failed": [],
  "stage": 1,
