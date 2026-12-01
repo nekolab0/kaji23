@@ -97,9 +97,8 @@ m['rpm'] = None   # AdSense の数字はまだ取っていない
 
 # ---- 3b. 配信先ごとの来訪（docs/growth.md の C5）：utm つきのリンクから来た回数（受付サーバーの share_clicks）と、参照元のホスト（Web Analytics）
 SOCIAL_SRC = ['x', 'bsky', 'misskey', 'mastodon', 'threads', 'instagram', 'facebook', 'tiktok', 'youtube', 'note', 'hatena']
-REF_HOSTS = {'x': ['t.co', 'x.com', 'twitter.com'], 'bsky': ['bsky.app'], 'misskey': ['misskey.io'], 'threads': ['threads.com', 'threads.net', 'l.threads.com'],
-             'instagram': ['l.instagram.com', 'instagram.com'], 'facebook': ['l.facebook.com', 'm.facebook.com', 'facebook.com', 'lm.facebook.com'],
-             'tiktok': ['tiktok.com'], 'youtube': ['youtube.com', 'm.youtube.com'], 'note': ['note.com'], 'hatena': ['b.hatena.ne.jp', 'hatenablog.com']}
+# 参照元のホストは「そのドメインか、そのサブドメイン」で数える（go.bsky.app・www.threads.com・kajisoku.hatenadiary.jp・www.facebook.com などの漏れを防ぐ。2026-12-01・ops/refhosts.py）
+from refhosts import REF_DOMAINS as REF_HOSTS, ref_counts
 AI_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'www.perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'search.brave.com']
 def social_clicks():
     try:
@@ -128,7 +127,7 @@ m['social_visits_7d'] = None if sc is None else {k: 0 for k in SOCIAL_SRC}
 if sc is not None:
     for row in sc.get('byDay', []):
         m['social_visits_7d'][row['src']] = m['social_visits_7d'].get(row['src'], 0) + row['n']
-m['social_referer_pv_7d'] = None if an is None else {k: sum(refs.get(h, 0) for h in hs) for k, hs in REF_HOSTS.items()}
+m['social_referer_pv_7d'] = None if an is None else ref_counts(refs)
 m['ai_referer_pv_7d'] = None if an is None else {h: refs[h] for h in AI_HOSTS if refs.get(h)}
 
 # ---- D. 有事の速さ（情報源の時刻 → 火事のページが最初に生成されるまで）
