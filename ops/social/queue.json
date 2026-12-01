@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T10:04:37+00:00",
+ "generatedAt": "2026-12-01T10:47:58+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -9,5 +9,41 @@
   "instagram",
   "facebook"
  ],
- "items": []
+ "items": [
+  {
+   "id": "n-新潟県-新発田市-本町-2026-12-01",
+   "kind": "fire_post",
+   "first": "2026-12-01T09:45:00+00:00",
+   "expires": "2026-12-01T21:45:00+00:00",
+   "page": "https://kajisoku.jp/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.html",
+   "place": "新潟県新発田市本町",
+   "posts": {
+    "bsky": {
+     "text": "【火事】12月1日 18:45ごろ、新潟県新発田市本町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #新発田",
+     "url": "https://kajisoku.jp/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
+     "image": "https://kajisoku.jp/og/f/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.png",
+     "title": "新潟県新発田市本町の火事｜火事速",
+     "desc": "12月1日 18:45ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
+    },
+    "misskey": {
+     "text": "【火事】12月1日 18:45ごろ、新潟県新発田市本町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #新発田"
+    },
+    "mastodon": {
+     "text": "【火事】12月1日 18:45ごろ、新潟県新発田市本町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #新発田"
+    },
+    "threads": {
+     "text": "【火事】12月1日 18:45ごろ、新潟県新発田市本町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
+     "url": "https://kajisoku.jp/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
+    },
+    "instagram": {
+     "text": "【火事】12月1日 18:45ごろ、新潟県新発田市本町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #新発田",
+     "image": "https://kajisoku.jp/og/f/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.png"
+    },
+    "facebook": {
+     "text": "【火事】12月1日 18:45ごろ、新潟県新発田市本町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
+     "url": "https://kajisoku.jp/f-n-%E6%96%B0%E6%BD%9F%E7%9C%8C-%E6%96%B0%E7%99%BA%E7%94%B0%E5%B8%82-%E6%9C%AC%E7%94%BA-2026-12-01.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
+    }
+   }
+  }
+ ]
 }
