@@ -1,9 +1,9 @@
 {
- "date": "2026-11-30",
+ "date": "2026-12-01",
  "indexed": 1,
- "inspected": 5170,
- "sitemap_urls": 5170,
- "gsc_fetched_at": "2026-11-30T15:21+09:00",
+ "inspected": 5279,
+ "sitemap_urls": 5279,
+ "gsc_fetched_at": "2026-12-01T22:53+09:00",
  "index_by_kind": {
   "main": {
    "sitemap": 50,
@@ -27,25 +27,25 @@
    "known": 0
   },
   "city": {
-   "sitemap": 1566,
-   "inspected": 1566,
+   "sitemap": 1569,
+   "inspected": 1569,
    "indexed": 0,
    "crawled": 0,
    "known": 0
   },
   "town": {
-   "sitemap": 1275,
-   "inspected": 1275,
+   "sitemap": 1304,
+   "inspected": 1304,
    "indexed": 0,
    "crawled": 0,
    "known": 0
   },
   "fire": {
-   "sitemap": 2185,
-   "inspected": 2185,
+   "sitemap": 2262,
+   "inspected": 2262,
    "indexed": 0,
    "crawled": 0,
-   "known": 55
+   "known": 65
   }
  },
  "sitemap_children_downloaded": {},
@@ -54,21 +54,21 @@
  "clicks_7d": 0,
  "impressions_7d": 15,
  "clicks_per_day_7d": 0.0,
- "gsc_last_day": "2026-11-27",
- "pageviews_7d": 824,
- "visits_7d": 723,
- "pages_per_visit_7d": 1.14,
+ "gsc_last_day": "2026-11-29",
+ "pageviews_7d": 915,
+ "visits_7d": 791,
+ "pages_per_visit_7d": 1.16,
  "rpm": null,
- "threads_token_days_left": 58.9,
+ "threads_token_days_left": 57.6,
  "threads_token_expires": "2027-01-28T04:30:55.541Z",
  "threads_token_source": "d1",
  "social_status_ok": true,
  "social_visits_7d": {
-  "x": 614,
+  "x": 576,
   "bsky": 0,
   "misskey": 0,
   "mastodon": 0,
-  "threads": 5,
+  "threads": 23,
   "instagram": 5,
   "facebook": 0,
   "tiktok": 0,
@@ -77,48 +77,48 @@
   "hatena": 0
  },
  "social_referer_pv_7d": {
-  "x": 513,
+  "x": 573,
   "bsky": 0,
   "misskey": 0,
   "threads": 2,
   "instagram": 1,
-  "facebook": 4,
+  "facebook": 16,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0
  },
  "ai_referer_pv_7d": {},
- "publish_samples_7d": 424,
- "news_samples_7d": 303,
- "news_over_6h_7d": 0.22,
- "publish_minutes_median_7d": 66,
- "publish_minutes_p90_7d": 814,
+ "publish_samples_7d": 420,
+ "news_samples_7d": 296,
+ "news_over_6h_7d": 0.23,
+ "publish_minutes_median_7d": 67,
+ "publish_minutes_p90_7d": 821,
  "publish_within_30m_7d": 0.2,
- "fires_per_day_7d": 64.9,
- "fires_per_day_prev7d": 59.7,
+ "fires_per_day_7d": 64.3,
+ "fires_per_day_prev7d": 59.3,
  "misread_suspects": [],
  "news_reused_articles": [
   "山形県-山形市-印役町-2026-11-20",
   "東京都-墨田区-向島-2026-11-19"
  ],
- "sources_status_at": "2026-11-30T02:41:31.068Z",
+ "sources_status_at": "2026-12-01T10:28:08.894Z",
  "sources_total": 79,
  "sources_failing": [
-  "kyoto（HTTP 522・55回続けて）"
+  "kyoto（HTTP 522・60回続けて）"
  ],
  "fire_mail_senders": 69,
- "news_query_runs_7d": 135,
+ "news_query_runs_7d": 138,
  "news_saturated_last": [
   "火事 when:1d",
   "火災 when:1d"
  ],
- "news_failed_runs_7d": 45,
- "pv_30d_projection": 3531,
+ "news_failed_runs_7d": 51,
+ "pv_30d_projection": 3921,
  "ad_revenue_est_month": {
-  "adsense_low": 353,
-  "adsense_high": 1059,
-  "admax": 71
+  "adsense_low": 392,
+  "adsense_high": 1176,
+  "admax": 78
  },
  "revenue_status": {
   "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
