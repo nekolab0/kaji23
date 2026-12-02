@@ -34,6 +34,8 @@ jobs:
         run: node collector/run.mjs && cd site && python3 build.py && node verify_live.mjs
       - name: 報道から全国の火事を収集
         run: node collector/news_jp.test.mjs && node collector/news_run.mjs
+      - name: 気象庁の注意報・警報（乾燥・強風など。火事のページの「今日の火事に関わる気象」欄）
+        run: node collector/jma_warn.test.mjs && node collector/jma_warn.mjs
       - name: 消防本部の発表を記録に足す（受付サーバーから）
         run: node collector/official_run.mjs
       - name: 受付サーバーのテスト

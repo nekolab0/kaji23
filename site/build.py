@@ -759,6 +759,26 @@ NEAR_SECS = '''<section class="section f-push-sec" aria-labelledby="fpush" hidde
 </section>
 '''
 
+# 火事のページに来た人がすぐ帰る対策（2026-12-02 運営者の依頼）。中身は assets/site.js の fireExtras が入れる
+# ①場所の地図（町の代表点と、同じ都道府県の直近の火事）②これまでの経過（消防の発表・報告・報道の時刻）
+# ④今日の火事に関わる気象（気象庁の乾燥・強風などの注意報・警報）。③この場所の火事の記録・⑤次に見る は下のほう
+FIRE_TOP_SECS = '''<section class="section f-map-sec" aria-labelledby="fmap" hidden>
+  <h2 id="fmap">場所の地図</h2>
+  <div class="f-map"></div>
+  <p class="small muted f-map-note"></p>
+</section>
+<section class="section f-tl-sec" aria-labelledby="ftl" hidden>
+  <h2 id="ftl">これまでの経過</h2>
+  <p class="f-tl-state"></p>
+  <ol class="f-tl"></ol>
+  <p class="small muted f-tl-note"></p>
+</section>
+<section class="section f-risk-sec" aria-labelledby="frisk" hidden>
+  <h2 id="frisk">今日の火事に関わる気象</h2>
+  <div class="f-risk"></div>
+</section>
+'''
+
 def fire_page(pre=None):
     """pre を渡すと、報道された火事の固定ページ（中身をHTMLに書き込み済み。JSが報告・口コミを足す）"""
     pre = pre or {}
@@ -773,7 +793,7 @@ def fire_page(pre=None):
   <div class="f-stats stats"></div>
   {ALERT}
 </section>
-<section class="section f-share-sec" aria-labelledby="share" hidden>
+{FIRE_TOP_SECS}<section class="section f-share-sec" aria-labelledby="share" hidden>
   <h2 id="share">近所の人に知らせる</h2>
   <p class="small muted">このページを共有すると、見た人も報告や口コミを追加できます。<strong>現場には近づかないでください。</strong></p>
   <div class="share f-share"></div>
@@ -795,7 +815,15 @@ def fire_page(pre=None):
   <h2 id="src">報道</h2>
   <div class="f-news">{pre.get('news', '')}</div>
 </section>
-{'' if pre else NEAR_SECS}<section class="section" aria-labelledby="sns">
+<section class="section f-ctx-sec" aria-labelledby="fctx" hidden>
+  <h2 id="fctx" class="f-ctx-h">この場所の火事の記録</h2>
+  <div class="f-ctx"></div>
+</section>
+{'' if pre else NEAR_SECS}<section class="section f-next-sec" aria-labelledby="fnext" hidden>
+  <h2 id="fnext">次に見る</h2>
+  <div class="f-next next-grid"></div>
+</section>
+<section class="section" aria-labelledby="sns">
   <h2 id="sns">SNS・ニュースで確かめる</h2>
   <div class="f-sns"></div>
 </section>
@@ -1315,6 +1343,8 @@ def build(report=None):
     pages[TREND_METHOD] = trend_method_page()
     (DIST / 'data' / 'map.js').write_text('window.KAJI_MAP = ' + json.dumps(mapdata, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')   # ファイルのままでも読めるよう script で
     geo_files(DIST)
+    trend_files(DIST)   # 火事のページの「この場所の火事の記録」欄（2026-12-02）
+    (DIST / 'data' / 'risk.js').write_text(risk_js(), encoding='utf-8')   # 火事のページの「今日の火事に関わる気象」欄（2026-12-02）
     for fn, h in pages.items(): (DIST / fn).write_text(h, encoding='utf-8')
     (ROOT / 'ops' / 'x_drafts').mkdir(parents=True, exist_ok=True)
     (ROOT / 'ops' / 'x_drafts' / 'latest.md').write_text(x_drafts_md(), encoding='utf-8')   # X 用の投稿文（E014。daily が保存する）
