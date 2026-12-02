@@ -720,33 +720,39 @@
     };
 
     // ① 場所の地図：この火事（町の代表点の周り）と、同じ都道府県の直近の火事
+    // 中心は、固定ページなら HTML の data-lat/lng（座標のファイルを読まない）、fire.html?id= なら data/geo/NN.js。
+    // 周りの火事は data/map.js（消防の発表・報道。座標つき）と、fire.html?id= では直近24時間の報告
+    var loadMapData = function () { return loadScript('data/map.js').then(function () { return (window.KAJI_MAP || {}).fires || []; }, function () { return []; }); };
     var showMap = function (pref, ward, town) {
       var sec = $('.f-map-sec', fire); if (!sec) return;
-      loadGeo(pref).then(function (g) {
-        var me = ptOf(g, ward, town); if (!me) return;
+      var lat = parseFloat(fire.getAttribute('data-lat')), lng = parseFloat(fire.getAttribute('data-lng'));
+      var geoP = isNaN(lat) ? loadGeo(pref) : Promise.resolve(null);
+      geoP.then(function (g) {
+        var me = !isNaN(lat) ? { pt: [lat, lng], exact: fire.getAttribute('data-exact') === '1' } : ptOf(g, ward, town);
+        if (!me) return;
         sec.hidden = false;
-        var box = $('.f-map', fire);
-        $('.f-map-note', fire).innerHTML = '';
-        $('.f-map-note', fire).appendChild(document.createTextNode((me.exact ? '赤い円は' + baseTown(town) + 'のおおよその位置' : '赤い円は' + ward + 'の中心付近') + 'で、火事の正確な場所ではありません。ほかの丸は、' + pref + 'で直近に起きた火事です（押すとその火事のページへ）。'));
-        $('.f-map-note', fire).appendChild(el('br'));
-        $('.f-map-note', fire).appendChild(el('a', { href: 'map.html#p=' + encodeURIComponent(pref) }, '火事マップで広く見る →'));
+        var box = $('.f-map', fire), note = $('.f-map-note', fire);
+        note.innerHTML = '';
+        note.appendChild(document.createTextNode((me.exact ? '赤い円は' + baseTown(town) + 'のおおよその位置' : '赤い円は' + ward + 'の中心付近') + 'で、火事の正確な場所ではありません。ほかの丸は、' + pref + 'で直近3日に起きた火事です（押すとその火事のページへ）。'));
+        note.appendChild(el('br'));
+        note.appendChild(el('a', { href: 'map.html#p=' + encodeURIComponent(pref) }, '火事マップで広く見る →'));
         addCss('assets/vendor/leaflet.css');
-        var others = Promise.all([liveOnce(), loadNews()]).then(function (r) {
+        var here = decodeURIComponent(location.pathname.split('/').pop() || '');
+        var others = Promise.all([g ? liveOnce() : Promise.resolve([]), loadMapData()]).then(function (r) {
           var list = [];
           r[0].forEach(function (x) {
-            if (x.id === id || (x.pref || '東京都') !== pref) return;
-            var p = ptOf(g, x.ward, x.town); if (p) list.push({ pt: p.pt, href: fireHref(x.id), place: (x.ward || '') + (x.town || ''), at: x.last, tag: x.official ? '消防の発表' : '目撃報告', c: x.official ? '#c2341b' : '#2f6fb3' });
+            if (x.id === id || (x.pref || '東京都') !== pref || x.official) return;
+            var p = ptOf(g, x.ward, x.town); if (p) list.push({ pt: p.pt, href: fireHref(x.id), place: (x.ward || '') + (x.town || ''), at: x.last, tag: '目撃報告', c: '#2f6fb3' });
           });
-          Object.keys(r[1]).forEach(function (k) {
-            var x = r[1][k], at = x.first || x.last;
-            if (k === id || x.pref !== pref || !at || Date.now() - Date.parse(at) > 3 * 864e5) return;
-            var p = ptOf(g, x.city, x.town); if (p) list.push({ pt: p.pt, href: fireHref(k), place: (x.city || '') + (x.town || ''), at: at, tag: '報道', c: '#e8891c' });
+          r[1].forEach(function (f) {   // [緯度, 経度, o|n, 日時, 都道府県, 市区町村, 町, 種別, 火事のページ, 地域のページ, 町まで分かるか]
+            if (f[4] !== pref || !f[8] || f[8] === here || f[8] === fireHref(id) || Date.now() - Date.parse(f[3]) > 3 * 864e5) return;
+            list.push({ pt: [f[0], f[1]], href: f[8], place: f[5] + (f[6] || ''), at: f[3], tag: f[2] === 'o' ? '消防の発表' : '報道', c: f[2] === 'o' ? '#c2341b' : '#e8891c' });
           });
           return list.slice(0, 40);
         });
         (window.L ? Promise.resolve() : loadScript('assets/vendor/leaflet.js')).then(function () {
           var mobile = 'ontouchstart' in window;
-          // スマホでは1本指のドラッグで地図が動くとページを下に読み進められないので、地図の移動は2本指（拡大・縮小はボタン）
+          // スマホでは1本指のドラッグで地図が動くとページを下に読み進められないので、地図は動かさない（拡大・縮小はボタン）
           var map = L.map(box, { scrollWheelZoom: false, dragging: !mobile, tap: false, zoomSnap: 0.5 });
           L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
             maxZoom: 16, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'
@@ -819,7 +825,7 @@
     var showContext = function (pref, ward, town) {
       var sec = $('.f-ctx-sec', fire); if (!sec) return;
       var box = $('.f-ctx', fire), tn = town ? baseTown(town) : '';
-      Promise.all([loadTrend(pref), loadNews()]).then(function (r) {
+      Promise.all([loadTrend(pref), loadMapData()]).then(function (r) {
         var T = r[0], d = T && T.d && T.d[ward], cityName = ward;
         if (d && d.p) { cityName = d.p; d = T.d[d.p]; }
         box.innerHTML = '';
@@ -848,11 +854,10 @@
           box.appendChild(el('p', { class: 'small muted' }, '件数は火事速の収録分だけです（' + (T.m && T.m.asof || '') + '時点）。'));
           link.appendChild(el('a', { href: cityHref(pref, cityName) + '#trend' }, cityName + 'の火事の傾向を地図で見る →'));
         } else {
-          var N = r[1], c30 = 0;
-          Object.keys(N).forEach(function (k) { var x = N[k], at = x.first || x.last; if (x.pref === pref && x.city === ward && at && Date.now() - Date.parse(at) < 30 * 864e5) c30++; });
+          var c30 = r[1].filter(function (f) { return f[4] === pref && f[5] === ward && Date.now() - Date.parse(f[3]) < 30 * 864e5; }).length;
           if (c30 < 2) return;   // 数字が少ないと定型文だけになるので欄を出さない
-          var p2 = el('p'); p2.appendChild(document.createTextNode(ward + 'では、直近30日に'));
-          p2.appendChild(el('strong', null, c30 + '件')); p2.appendChild(document.createTextNode('の火事が報道されています（この火事を含む・火事速の収録分）。'));
+          var p2 = el('p'); p2.appendChild(document.createTextNode(ward + 'では、直近30日に火事速が'));
+          p2.appendChild(el('strong', null, c30 + '件')); p2.appendChild(document.createTextNode('の火事を記録しています（消防の発表・報道。この火事を含む）。'));
           box.appendChild(p2);
           if (codeOf(pref, ward) || is23(pref, ward)) link.appendChild(el('a', { href: cityHref(pref, ward) }, ward + 'の火事の記録を見る →'));
         }
@@ -905,9 +910,11 @@
     var extrasDone = false;
     var fireExtras = function (pref, ward, town) {
       if (extrasDone || !pref || !ward) return; extrasDone = true;
-      showMap(pref, ward, town);
-      showContext(pref, ward, town);
       showRisk(pref, ward).then(function (w) { showNext(pref, ward, w); }, function () { showNext(pref, ward, []); });
+      // 地図と記録は重いファイル（Leaflet・座標・data/map.js）を読むので、ページの表示が終わってから
+      var heavy = function () { showMap(pref, ward, town); showContext(pref, ward, town); };
+      var idle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 50); })(heavy); };
+      if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle);
     };
     // 目撃報告の火事（fire.html?id=）だけ：その町の通知と、同じ都道府県のほかの火事（直近24時間の報告・3日以内の報道）。
     // X から来た人の多くが1ページで帰るため（2026-11-24・E015）。固定ページ（data-pref あり）は HTML に同じ役の欄がある

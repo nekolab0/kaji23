@@ -782,7 +782,7 @@ FIRE_TOP_SECS = '''<section class="section f-map-sec" aria-labelledby="fmap" hid
 def fire_page(pre=None):
     """pre を渡すと、報道された火事の固定ページ（中身をHTMLに書き込み済み。JSが報告・口コミを足す）"""
     pre = pre or {}
-    attrs = ''.join(f' data-{k}="{esc(pre[k])}"' for k in ('id', 'pref', 'city', 'town') if pre.get(k))
+    attrs = ''.join(f' data-{k}="{esc(pre[k])}"' for k in ('id', 'pref', 'city', 'town', 'lat', 'lng', 'exact') if pre.get(k))
     body = f'''<div class="wrap">
 <nav class="crumbs" aria-label="パンくず"><a href="index.html">トップ</a> ／ <span class="f-crumb">{pre.get('crumb', '火事のページ')}</span></nav>
 <div data-fire{attrs}>
