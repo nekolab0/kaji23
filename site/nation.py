@@ -623,6 +623,15 @@ def fire_og(r, place, k, hurt=''):
                         'status': o.get('status') or '', 'hurt': hurt})
     return {'title': title, 'desc': desc, 'image': image}
 
+def _fire_pt(p, c, t):
+    """火事のページの地図の中心（町の代表点、なければ市区町村の代表点）。HTML に書いておき、ページで町の座標のファイルを読まずに済ませる（2026-12-02）"""
+    pt = town_pt(p, c, t) if t else None
+    exact = bool(pt)
+    if not pt:
+        try: pt = city_pt(p, c)
+        except Exception: pt = None
+    return {'lat': f'{pt[0]:.5f}', 'lng': f'{pt[1]:.5f}', 'exact': '1' if exact else '0'} if pt else {}
+
 def static_fire_page(r):
     p, c, t, day, x, o = r['pref'], r['city'], r['town'], r['day'], r['x'], r.get('official')
     chome = (x or {}).get('chome')
@@ -667,7 +676,8 @@ def static_fire_page(r):
     return fire_page({'name': fire_href(r['fid'])[:-5], 'title': title, 'desc': desc, 'kind': kind_label, 'h1': f'{place}の火事（{jmd(day)}）',
                       'og_title': og['title'], 'og_desc': og['desc'], 'og_image': og['image'],
                       'lead': lead, 'news': news_html, 'crumb': crumb_html, 'after': after, 'ld': ld,
-                      'id': r['fid'] if x else ('' if r['fid'].startswith('o-b-') else r['fid'][2:]), 'pref': p, 'city': c, 'town': t})   # さかのぼった分は受付サーバーに火事がない
+                      'id': r['fid'] if x else ('' if r['fid'].startswith('o-b-') else r['fid'][2:]), 'pref': p, 'city': c, 'town': t,
+                      **_fire_pt(p, c, t)})   # さかのぼった分は受付サーバーに火事がない
 
 def static_town_page(p, c, t):
     code = CODE_OF[(p, c)]

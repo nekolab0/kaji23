@@ -692,6 +692,230 @@
       $('.f-place', r).textContent = placeOf({ pref: pref, city: city, town: town });
       return r;
     };
+    // ---- 火事のページに来た人がすぐ帰る対策（2026-12-02 運営者の依頼）----
+    // ①場所の地図 ②これまでの経過 ③この場所の火事の記録 ④今日の火事に関わる気象 ⑤次に見る
+    var fireAt = '', fireHurt = false;
+    var liveP = null;
+    var liveOnce = function () {   // 直近24時間の報告（showNear と地図で1回だけ読む）
+      if (!liveP) liveP = API ? getJSON('/api/live?hours=24').then(function (j) { return j.incidents || []; }, function () { return []; }) : Promise.resolve([]);
+      return liveP;
+    };
+    var prefNo = function (pref) { var i = Object.keys(AREAS.prefs).indexOf(pref); return i < 0 ? 0 : i + 1; };
+    var pad2 = function (n) { return ('0' + n).slice(-2); };
+    var loadGeo = function (pref) {
+      var i = prefNo(pref); if (!i) return Promise.resolve(null);
+      return loadScript('data/geo/' + pad2(i) + '.js').then(function () { return (window.KAJI_GEO || {})[i] || null; }, function () { return null; });
+    };
+    var loadTrend = function (pref) {
+      var i = prefNo(pref); if (!i) return Promise.resolve(null);
+      return loadScript('data/trend/' + pad2(i) + '.js').then(function () { return (window.KAJI_TREND || {})[i] || null; }, function () { return null; });
+    };
+    var loadRisk = function () { return loadScript('data/risk.js').then(function () { return window.KAJI_RISK || null; }, function () { return null; }); };
+    var addCss = function (href) { if (document.querySelector('link[href="' + href + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); };
+    var ptOf = function (g, ward, town) {
+      var c = g && g[ward]; if (!c) return null;
+      var t = town ? baseTown(town) : '';
+      if (t && c[t]) return { pt: c[t], exact: true };
+      return c._ ? { pt: c._, exact: false } : null;
+    };
+
+    // ① 場所の地図：この火事（町の代表点の周り）と、同じ都道府県の直近の火事
+    // 中心は、固定ページなら HTML の data-lat/lng（座標のファイルを読まない）、fire.html?id= なら data/geo/NN.js。
+    // 周りの火事は data/map.js（消防の発表・報道。座標つき）と、fire.html?id= では直近24時間の報告
+    var loadMapData = function () { return loadScript('data/map.js').then(function () { return (window.KAJI_MAP || {}).fires || []; }, function () { return []; }); };
+    var showMap = function (pref, ward, town) {
+      var sec = $('.f-map-sec', fire); if (!sec) return;
+      var lat = parseFloat(fire.getAttribute('data-lat')), lng = parseFloat(fire.getAttribute('data-lng'));
+      var geoP = isNaN(lat) ? loadGeo(pref) : Promise.resolve(null);
+      geoP.then(function (g) {
+        var me = !isNaN(lat) ? { pt: [lat, lng], exact: fire.getAttribute('data-exact') === '1' } : ptOf(g, ward, town);
+        if (!me) return;
+        sec.hidden = false;
+        var box = $('.f-map', fire), note = $('.f-map-note', fire);
+        note.innerHTML = '';
+        note.appendChild(document.createTextNode((me.exact ? '赤い円は' + baseTown(town) + 'のおおよその位置' : '赤い円は' + ward + 'の中心付近') + 'で、火事の正確な場所ではありません。ほかの丸は、' + pref + 'で直近3日に起きた火事です（押すとその火事のページへ）。'));
+        note.appendChild(el('br'));
+        note.appendChild(el('a', { href: 'map.html#p=' + encodeURIComponent(pref) }, '火事マップで広く見る →'));
+        addCss('assets/vendor/leaflet.css');
+        var here = decodeURIComponent(location.pathname.split('/').pop() || '');
+        var others = Promise.all([g ? liveOnce() : Promise.resolve([]), loadMapData()]).then(function (r) {
+          var list = [];
+          r[0].forEach(function (x) {
+            if (x.id === id || (x.pref || '東京都') !== pref || x.official) return;
+            var p = ptOf(g, x.ward, x.town); if (p) list.push({ pt: p.pt, href: fireHref(x.id), place: (x.ward || '') + (x.town || ''), at: x.last, tag: '目撃報告', c: '#2f6fb3' });
+          });
+          r[1].forEach(function (f) {   // [緯度, 経度, o|n, 日時, 都道府県, 市区町村, 町, 種別, 火事のページ, 地域のページ, 町まで分かるか]
+            if (f[4] !== pref || !f[8] || f[8] === here || f[8] === fireHref(id) || Date.now() - Date.parse(f[3]) > 3 * 864e5) return;
+            list.push({ pt: [f[0], f[1]], href: f[8], place: f[5] + (f[6] || ''), at: f[3], tag: f[2] === 'o' ? '消防の発表' : '報道', c: f[2] === 'o' ? '#c2341b' : '#e8891c' });
+          });
+          return list.slice(0, 40);
+        });
+        (window.L ? Promise.resolve() : loadScript('assets/vendor/leaflet.js')).then(function () {
+          var mobile = 'ontouchstart' in window;
+          // スマホでは1本指のドラッグで地図が動くとページを下に読み進められないので、地図は動かさない（拡大・縮小はボタン）
+          var map = L.map(box, { scrollWheelZoom: false, dragging: !mobile, tap: false, zoomSnap: 0.5 });
+          L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+            maxZoom: 16, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'
+          }).addTo(map);
+          map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+          map.setView(me.pt, me.exact ? 14 : 12);
+          L.circle(me.pt, { radius: me.exact ? 350 : 1200, color: '#c2341b', weight: 2, fillColor: '#c2341b', fillOpacity: 0.18 })
+            .bindTooltip('この火事（おおよその場所）', { permanent: true, direction: 'top', className: 'f-map-tip' }).addTo(map);
+          others.then(function (list) {
+            var pts = [me.pt];
+            list.forEach(function (x) {
+              var pop = el('div', { class: 'map-pop' }); pop.appendChild(el('b', null, x.place));
+              pop.appendChild(el('br')); pop.appendChild(el('span', { class: 'small' }, x.tag + '・' + hm(x.at) + 'ごろ')); pop.appendChild(el('br'));
+              pop.appendChild(el('a', { href: x.href }, '火事のページ →'));
+              L.circleMarker(x.pt, { radius: 7, color: '#fff', weight: 1.5, fillColor: x.c, fillOpacity: 0.9 }).bindPopup(pop).addTo(map);
+              if (Math.abs(x.pt[0] - me.pt[0]) < 0.25 && Math.abs(x.pt[1] - me.pt[1]) < 0.3) pts.push(x.pt);   // 近くの火事だけ表示範囲に入れる
+            });
+            if (pts.length > 1) map.fitBounds(pts, { padding: [28, 28], maxZoom: me.exact ? 14 : 12 });
+          });
+        }, function () { sec.hidden = true; });
+      });
+    };
+
+    // ② これまでの経過（消防の発表・近所の人の報告・口コミ・報道の時刻を古い順に）
+    var showTimeline = function (ev, state, note) {
+      var sec = $('.f-tl-sec', fire); if (!sec) return;
+      ev = ev.filter(function (e) { return e.at && !isNaN(Date.parse(e.at)); }).sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+      if (ev.length < 2 && !state) return;
+      var ol = $('.f-tl', fire); ol.innerHTML = '';
+      var shown = ev.length > 10 ? ev.slice(0, 3).concat([null], ev.slice(-6)) : ev;
+      shown.forEach(function (e) {
+        if (!e) { ol.appendChild(el('li', { class: 'tl-gap small muted' }, '（途中 ' + (ev.length - 9) + '件を省略）')); return; }
+        var li = el('li', { class: 'tl-' + e.k });
+        li.appendChild(el('time', { datetime: e.at }, hm(e.at)));
+        li.appendChild(el('span', null, e.t));
+        ol.appendChild(li);
+      });
+      var st = $('.f-tl-state', fire); st.innerHTML = '';
+      if (state) { st.appendChild(el('span', { class: 'tl-pill ' + state[0] }, state[1])); if (state[2]) st.appendChild(el('span', { class: 'small muted' }, '　' + state[2])); }
+      $('.f-tl-note', fire).textContent = note || '';
+      sec.hidden = false;
+    };
+    var timelineUGC = function (j) {
+      var x = j.incident, ev = [], off = j.official || [];
+      off.forEach(function (o) { ev.push({ at: o.at, k: 'o', t: (o.name || '消防本部').replace(/（.*$/, '') + 'が' + (o.kind || '火災') + 'で出動と発表' + (o.status ? '（' + o.status + '）' : '') }); });
+      var rows = (j.timeline || []).slice().sort(function (a, b) { return a.m < b.m ? -1 : 1; }), sum = 0, marks = [3, 5, 10, 20, 50], mi = 0;
+      rows.forEach(function (r, i) {
+        var before = sum; sum += r.n;
+        if (i === 0) ev.push({ at: r.m, k: 'r', t: '近所の人から最初の報告（' + (KIND[r.kind] || r.kind) + '）' });
+        while (mi < marks.length && before < marks[mi] && sum >= marks[mi]) { if (i) ev.push({ at: r.m, k: 'r', t: '報告が' + marks[mi] + '件をこえる' }); mi++; }
+      });
+      if (rows.length > 1) { var lr = rows[rows.length - 1]; ev.push({ at: lr.m, k: 'r', t: '最新の報告（' + (KIND[lr.kind] || lr.kind) + '）' }); }
+      var cs = j.comments || [];
+      if (cs.length) ev.push({ at: cs[0].at, k: 'c', t: '最初の口コミ' + (cs.length > 1 ? '（ぜんぶで' + cs.length + '件）' : '') });
+      var calm = Date.now() - Date.parse(x.last) > 90 * 60000;
+      var out = off.some(function (o) { return o.status === '鎮火'; });
+      var state = out ? ['done', '鎮火（消防の発表）', ''] : calm ? ['calm', '落ち着いている可能性', '最後の情報から' + ago(x.last).replace('前', '') + 'たっています'] : ['live', '進行中の可能性', '最後の情報は' + ago(x.last)];
+      showTimeline(ev, state, '1分ごとに自動で更新しています（' + hm(new Date().toISOString()) + '時点）。消防の発表・近所の人の報告をまとめたもので、公式の発表ではないものを含みます。');
+    };
+    var timelineNews = function (x) {
+      var ev = [], src = (x.sources || []).slice().sort(function (a, b) { return Date.parse(a.pub) - Date.parse(b.pub); });
+      src.slice(0, 8).forEach(function (s, i) { ev.push({ at: s.pub, k: 'n', t: (i ? '' : '最初の報道：') + s.name + 'が報道' }); });
+      if (src.length > 8) ev.push({ at: src[src.length - 1].pub, k: 'n', t: 'ほか' + (src.length - 8) + '件の報道' });
+      var state = src.length > 1 ? ['news', src.length + '件の報道', '最新は' + ago(src[src.length - 1].pub)] : ['news', '報道あり', ''];
+      showTimeline(ev, ev.length ? state : null, '報道各社の記事の配信時刻です。火事の発生時刻とは違うことがあります。');
+    };
+
+    // ③ この場所の火事の記録（市区町村ページの「火事の傾向」と同じ数字。なければ直近30日の報道の件数）
+    var BANDS = ['0〜6時', '6〜12時', '12〜18時', '18〜24時'];
+    var showContext = function (pref, ward, town) {
+      var sec = $('.f-ctx-sec', fire); if (!sec) return;
+      var box = $('.f-ctx', fire), tn = town ? baseTown(town) : '';
+      Promise.all([loadTrend(pref), loadMapData()]).then(function (r) {
+        var T = r[0], d = T && T.d && T.d[ward], cityName = ward;
+        if (d && d.p) { cityName = d.p; d = T.d[d.p]; }
+        box.innerHTML = '';
+        var link = el('p', { class: 'small' });
+        if (d) {
+          var n = tn ? d.c[ward + '|' + tn] || 0 : 0, p1 = el('p');
+          if (n) {
+            var vals = Object.keys(d.c).map(function (k) { return d.c[k]; });
+            var rank = 1 + vals.filter(function (v) { return v > n; }).length;
+            p1.appendChild(document.createTextNode(tn + 'で火事速が直近1年に記録した火事は'));
+            p1.appendChild(el('strong', null, n + '件'));
+            p1.appendChild(document.createTextNode('。' + cityName + 'で記録がある町のうち' + rank + '番目に多い町です。'));
+          } else {
+            var top = Object.keys(d.c).sort(function (a, b) { return d.c[b] - d.c[a]; }).slice(0, 3)
+              .map(function (k) { var t = k.split('|'); return (t[0] !== cityName && t[0].indexOf(cityName) === 0 ? t[0].slice(cityName.length) : '') + t[1] + '（' + d.c[k] + '件）'; });
+            p1.appendChild(document.createTextNode(cityName + 'で火事速が直近1年に記録した火事は'));
+            p1.appendChild(el('strong', null, d.a + '件'));
+            p1.appendChild(document.createTextNode('。' + (top.length ? '記録が多い町は' + top.join('・') + 'です。' : '')));
+          }
+          box.appendChild(p1);
+          var hr = fireAt ? new Date(fireAt).getHours() : -1;
+          if (d.h && hr >= 0) {
+            var bi = Math.floor(hr / 6), all = d.h.reduce(function (a, b) { return a + b; }, 0);
+            if (all) box.appendChild(el('p', null, 'この火事と同じ' + BANDS[bi] + 'の火事は、' + cityName + 'の記録（消防の発表の出動時刻）のうち' + Math.round(d.h[bi] / all * 100) + '%です。'));
+          }
+          box.appendChild(el('p', { class: 'small muted' }, '件数は火事速の収録分だけです（' + (T.m && T.m.asof || '') + '時点）。'));
+          link.appendChild(el('a', { href: cityHref(pref, cityName) + '#trend' }, cityName + 'の火事の傾向を地図で見る →'));
+        } else {
+          var c30 = r[1].filter(function (f) { return f[4] === pref && f[5] === ward && Date.now() - Date.parse(f[3]) < 30 * 864e5; }).length;
+          if (c30 < 2) return;   // 数字が少ないと定型文だけになるので欄を出さない
+          var p2 = el('p'); p2.appendChild(document.createTextNode(ward + 'では、直近30日に火事速が'));
+          p2.appendChild(el('strong', null, c30 + '件')); p2.appendChild(document.createTextNode('の火事を記録しています（消防の発表・報道。この火事を含む）。'));
+          box.appendChild(p2);
+          if (codeOf(pref, ward) || is23(pref, ward)) link.appendChild(el('a', { href: cityHref(pref, ward) }, ward + 'の火事の記録を見る →'));
+        }
+        box.appendChild(link);
+        sec.hidden = false;
+      });
+    };
+
+    // ④ 今日の火事に関わる気象（気象庁の乾燥・強風・暴風などの注意報・警報。collector/jma_warn.mjs → data/risk.js）
+    var showRisk = function (pref, ward) {
+      var sec = $('.f-risk-sec', fire), code = codeOf(pref, ward); if (!sec || !code) return Promise.resolve([]);
+      return loadRisk().then(function (R) {
+        if (!R || !R.ok) return [];
+        var w = (R.a || {})[code] || [], box = $('.f-risk', fire); box.innerHTML = '';
+        var p1 = el('p', { class: 'risk-box' + (w.length ? ' hot' : '') });
+        if (w.length) {
+          p1.appendChild(el('strong', null, ward + 'に' + w.join('・') + 'が出ています。'));
+          p1.appendChild(document.createTextNode(/乾燥/.test(w.join()) && /風/.test(w.join()) ? '空気が乾き風も強いため、火が燃え広がりやすい状態です。' : /乾燥/.test(w.join()) ? '空気が乾いていて、火が付きやすい状態です。' : '風が強く、火の粉が飛んで燃え広がりやすい状態です。'));
+        } else p1.appendChild(document.createTextNode(ward + 'には、火事に関わる注意報・警報（乾燥・強風など）は出ていません。'));
+        box.appendChild(p1);
+        var mo = new Date().getMonth() + 1;
+        if (mo >= 11 || mo <= 4) box.appendChild(el('p', { class: 'small' }, '冬から春は空気が乾き、1年でいちばん火事が多い時期です。ストーブの近くに燃えやすい物を置かない、寝る前に火の元を確かめる、を心がけてください。'));
+        var src = el('p', { class: 'small muted' }, '気象庁の注意報・警報（' + R.asof + '取得）による。最新は ');
+        src.appendChild(el('a', { href: 'https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=' + code + '00', target: '_blank', rel: 'noopener' }, '気象庁のページ'));
+        src.appendChild(document.createTextNode(' でご確認ください。')); box.appendChild(src);
+        sec.hidden = false;
+        return w;
+      });
+    };
+
+    // ⑤ 次に見る（この火事に関係する移動先）
+    var showNext = function (pref, ward, warn) {
+      var sec = $('.f-next-sec', fire); if (!sec) return;
+      var box = $('.f-next', fire); box.innerHTML = '';
+      var mo = new Date().getMonth() + 1, dry = /乾燥|風/.test((warn || []).join()) || mo >= 11 || mo <= 4;
+      var items = [];
+      if (codeOf(pref, ward) || is23(pref, ward)) items.push([cityHref(pref, ward), ward + 'の火事情報', '直近の火事と、町ごとの火事の傾向']);
+      items.push(['map.html#p=' + encodeURIComponent(pref), '火事マップ', pref + 'で起きている火事を地図で']);
+      items.push(fireHurt ? ['g-kasai-hoken.html', '火事にあったら', '火災保険の請求のしかた・近所の家が燃えたとき']
+                 : dry ? ['g-jukeiki.html', '住宅用火災警報器', '10年たっていませんか？乾燥する時期の点検に']
+                 : ['g-shokaki.html', '家に消火器、ありますか？', '住宅用消火器の選び方']);
+      items.push(['g-cause.html', '火事の原因ランキング', '消防白書から、多い原因と防ぎ方']);
+      items.push(['quiz.html', '火事・防災クイズ', '1分でできる、もしものときの確認']);
+      items.forEach(function (x) {
+        var a = el('a', { class: 'next-card', href: x[0] });
+        a.appendChild(el('b', null, x[1])); a.appendChild(el('span', { class: 'small muted' }, x[2])); box.appendChild(a);
+      });
+      sec.hidden = false;
+    };
+    var extrasDone = false;
+    var fireExtras = function (pref, ward, town) {
+      if (extrasDone || !pref || !ward) return; extrasDone = true;
+      showRisk(pref, ward).then(function (w) { showNext(pref, ward, w); }, function () { showNext(pref, ward, []); });
+      // 地図と記録は重いファイル（Leaflet・座標・data/map.js）を読むので、ページの表示が終わってから
+      var heavy = function () { showMap(pref, ward, town); showContext(pref, ward, town); };
+      var idle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 50); })(heavy); };
+      if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle);
+    };
     // 目撃報告の火事（fire.html?id=）だけ：その町の通知と、同じ都道府県のほかの火事（直近24時間の報告・3日以内の報道）。
     // X から来た人の多くが1ページで帰るため（2026-11-24・E015）。固定ページ（data-pref あり）は HTML に同じ役の欄がある
     var showNear = function (pref, ward, town) {
@@ -707,8 +931,7 @@
       var ns = $('.f-near-sec', fire); if (!ns || !AREAS.prefs[pref]) return;
       $('.f-near-h', fire).textContent = pref + 'のほかの火事';
       var box = $('.f-near', fire);
-      var live = API ? getJSON('/api/live?hours=24').then(function (j) { return j.incidents || []; }, function () { return []; }) : Promise.resolve([]);
-      Promise.all([live, loadNews()]).then(function (r) {
+      Promise.all([liveOnce(), loadNews()]).then(function (r) {
         var list = [];
         r[0].forEach(function (x) {
           if (x.id === id || (x.pref || '東京都') !== pref) return;
@@ -740,6 +963,7 @@
     var setup = function (pref, ward, town, title) {
       if (shown) return; shown = true;
       showNear(pref, ward, town);
+      fireExtras(pref, ward, town);
       document.title = title + '｜火事速';
       var crumb = $('.f-crumb');
       if (crumb) {
@@ -806,6 +1030,7 @@
         });
       }
       st.appendChild(stat('口コミ', String(j.comments.length), '下に表示'));
+      fireAt = (o0 && o0.at) || x.first || ''; timelineUGC(j);
       setup(x.pref || '東京都', x.ward, x.town, fixedU ? document.title.replace(/｜火事速$/, '') : place + '付近の火事の目撃情報');
       var ss = $('.f-share-sec', fire); ss.hidden = false;
       var tags = ' #' + x.ward + (x.town ? ' #' + baseTown(x.town) : '') + ' #火事';
@@ -821,6 +1046,7 @@
       var st = $('.f-stats', fire); st.innerHTML = '';
       st.appendChild(stat('最初の報道', hm(x.first), ago(x.first), true));
       if (!x.sensitive && (x.dead || x.injured)) st.appendChild(stat('けが人など', x.dead ? '亡くなった方あり' : 'けが人あり', '報道による'));
+      fireAt = x.first || ''; fireHurt = !x.sensitive && !!(x.dead || x.injured); timelineNews(x);
       var ns = $('.f-news-sec', fire); ns.hidden = false;
       var ul = el('ul', { class: 'plain' });
       x.sources.forEach(function (s) { var li = el('li'); li.appendChild(el('a', { href: s.link, target: '_blank', rel: 'noopener nofollow' }, s.name + ' の記事')); li.appendChild(el('span', { class: 'small muted' }, '　' + hm(s.pub))); ul.appendChild(li); });

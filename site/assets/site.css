@@ -431,3 +431,27 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .aff{position:relative}
 .aff-has-img{display:flex;gap:12px;align-items:flex-start}
 .aff-img{flex:0 0 auto;width:96px;height:96px;object-fit:contain;border:1px solid var(--line,#efeae2);border-radius:8px;background:#fff}
+
+/* 火事のページ：地図・経過・気象・この場所の記録・次に見る（2026-12-02） */
+.f-map { height: 320px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+@media (max-width: 600px) { .f-map { height: 260px; } }
+.f-map-note { margin-top: 6px; }
+.f-map-tip { font-weight: 700; color: var(--fire-ink); }
+.f-tl { list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 8px; }
+.f-tl li { position: relative; display: flex; gap: 10px; align-items: baseline; }
+.f-tl li::before { content: ""; position: absolute; left: -20px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.f-tl li.tl-o::before { background: var(--fire); }
+.f-tl li.tl-r::before { background: #2f6fb3; }
+.f-tl li.tl-n::before { background: #e8891c; }
+.f-tl li.tl-gap::before { background: transparent; }
+.f-tl time { font-family: var(--f-num); font-size: 17px; font-variant-numeric: tabular-nums; min-width: 5.6em; white-space: nowrap; flex-shrink: 0; color: var(--muted); }
+.tl-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--panel); }
+.tl-pill.live { background: var(--fire-soft); color: var(--fire-ink); }
+.tl-pill.done { background: #e6f3ec; color: var(--down); }
+.tl-pill.news { background: #fdf0e1; color: #8a4b08; }
+.risk-box { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; background: var(--panel); }
+.risk-box.hot { border-color: var(--fire); background: var(--fire-soft); }
+.next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.next-card { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: var(--ink); }
+.next-card:hover { border-color: var(--ink); }
+.next-card b { font-size: 15px; }

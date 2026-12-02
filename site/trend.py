@@ -256,3 +256,58 @@ def trend_method_page():
     title = f'町ごとの火事の傾向の集計方法・対象期間｜{SITE_NAME}'
     desc = f'{SITE_NAME}の「町ごとの火事の傾向」の数え方。対象は直近{TREND_DAYS}日の消防の発表・報道の記録、記録1件の町はデータ不足として出さない、地図の丸は町の代表点。'
     return page('trend-method', title, desc, body, ld_extra=[bc_ld([('町ごとの火事の傾向の集計方法', None)])])
+
+def trend_files(out_dir):
+    """火事のページ（assets/site.js の「この場所の火事の記録」欄）が読む、都道府県ごとの傾向の数字（data/trend/NN.js）。
+    2026-12-02 運営者の依頼（火事のページに来た人がすぐ帰る対策の③）。市区町村ページの欄と同じ決まりで、
+    欄を出している市区町村（show）だけを書き、町は色分けした町（記録 TREND_MIN_TOWN 件以上）だけ書く。データ不足の町の件数は書かない。
+    {市区町村: {a: 件数, t: 町名つき件数, c: {"区|町": 件数}, h: [0-6時, 6-12時, 12-18時, 18-24時] or null}} と、
+    欄のない政令市の区には {p: 親の市}（親の欄を使う）"""
+    d = out_dir / 'data' / 'trend'
+    d.mkdir(parents=True, exist_ok=True)
+    for (p, c) in list(CODE_OF):
+        trend_of(p, c)
+    for p, lst in PARENTS.items():
+        for name, _ in lst: trend_of(p, name)
+    by_pref = {p: {} for p in PREFS}
+    for (p, c), t in list(_TREND_CACHE.items()):
+        if not t['show']: continue
+        hs = t['hours']
+        h = [sum(1 for x in hs if a <= x < b) for a, b, _ in TREND_HOURS] if len(hs) >= TREND_MIN_HOURS else None
+        by_pref[p][c] = {'a': t['all'], 't': t['town_total'], 'c': {f'{city}|{town}': n for (city, town), n in t['colored'].items()}, 'h': h}
+    for (p, w), par in WARD_PARENT.items():
+        if w not in by_pref[p] and par in by_pref[p]: by_pref[p][w] = {'p': par}
+    meta = {'since': TREND_SINCE.isoformat(), 'asof': TREND_ASOF}
+    for i, p in enumerate(PREFS, 1):
+        body = json.dumps({'m': meta, 'd': by_pref[p]}, ensure_ascii=False, separators=(',', ':'))
+        (d / f'{i:02d}.js').write_text(f'(window.KAJI_TREND = window.KAJI_TREND || {{}})[{i}] = {body};\n', encoding='utf-8')
+
+RISK_MAX_AGE_H = 6   # 気象庁の注意報・警報の取得からこれ以上たっていたら欄を出さない（古い「発表中」を見せない）
+
+def risk_js():
+    """火事のページの「今日の火事に関わる気象」欄（assets/site.js）が読む data/risk.js。
+    collector/jma_warn.mjs が書いた data/raw/jma_warn.json を、サイトの市区町村コード（5桁）ごとにする。
+    気象庁の区域は「市区町村コード5桁＋00」。政令市の区が区域にないときは、市（コードの下1桁を0にしたもの）の区域を使う。
+    ファイルがない・古いときは ok: false を書き、欄は出さない"""
+    f = RAW / 'jma_warn.json'
+    empty = 'window.KAJI_RISK = {"ok":false};\n'
+    if not f.exists(): return empty
+    try: j = json.loads(f.read_text(encoding='utf-8'))
+    except ValueError: return empty
+    try: got = datetime.datetime.fromisoformat(j['fetchedAt'].replace('Z', '+00:00'))
+    except (KeyError, ValueError): return empty
+    if datetime.datetime.now(datetime.timezone.utc) - got > datetime.timedelta(hours=RISK_MAX_AGE_H): return empty
+    jma = j.get('areas', {})
+    by_name = {}
+    for k, nm in (j.get('names') or {}).items(): by_name[(k[:2], nm)] = k
+    out = {}
+    for (p, c), code in CODE_OF.items():
+        w = jma.get(code + '00')
+        par = WARD_PARENT.get((p, c))
+        if w is None and par:   # 政令市の区：区の区域がなければ、市の区域（同じ都道府県・同じ名前）
+            k = by_name.get((code[:2], par))
+            w = jma.get(k) if k else jma.get(f'{int(code) // 10 * 10:05d}00')
+        if w: out[code] = w
+    asof = got.astimezone(JST)
+    data = {'ok': True, 'asof': f'{asof.month}月{asof.day}日 {asof.hour}:{asof.minute:02d}', 'a': out}
+    return 'window.KAJI_RISK = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'

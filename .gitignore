@@ -7,3 +7,6 @@ __pycache__/
 verify/monitor_fail.txt
 indexnow/
 websub/
+
+# 気象庁の注意報・警報（毎回取り直す。履歴は残さない）
+data/raw/jma_warn.json
