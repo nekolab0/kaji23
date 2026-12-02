@@ -995,14 +995,14 @@ def _trust_page(name, crumb, eyebrow, h1, lead, inner, title, desc, ld_extra=Non
 
 def policy_page():
     inner = f'''<section class="section" id="operator" aria-labelledby="op"><h2 id="op">運営者</h2>
-<ul class="plain"><li>サイト名：{esc(SITE_NAME)}（{esc(SITE_URL.split("//")[-1])}）</li><li>運営者：{esc(OPERATOR)}（個人で運営しています）</li><li>お問い合わせ：{_contact_link()}（くわしくは<a href="contact.html">お問い合わせ・訂正の依頼</a>）</li>
+<ul class="plain"><li>サイト名：{esc(SITE_NAME)}（{esc(SITE_URL.split("//")[-1])}）</li><li>運営者：{esc(OPERATOR)}</li><li>お問い合わせ：{_contact_link()}（くわしくは<a href="contact.html">お問い合わせ・訂正の依頼</a>）</li>
 <li>公式アカウント：{'／'.join(f'<a href="{u}" rel="me noopener" target="_blank">{esc(n)}</a>' for n, u in SOCIAL_ACCOUNTS)}</li>
 <li>本サイトは民間の非公式サイトです。消防機関・自治体・報道機関の公認や監修は受けていません。</li></ul></section>
 <section class="section" aria-labelledby="pur"><h2 id="pur">運営の目的</h2>
 <p>近くでサイレンが鳴ったり煙が見えたりしたときに、「どこで火事なのか」を町の単位ですぐ確かめられる場所をつくるために運営しています。消防本部の出動情報・報道・近所の人の目撃報告を、都道府県・市区町村・町名からまとめて探せるようにしています。</p>
 <p>火事にあった人や近所の人が傷つかないことを優先し、番地や人の名前は載せません。けがをした人については、報道に「けが人がいる」とあるかどうかだけを示します。載せる情報と載せない情報の線引きは<a href="editorial.html">編集方針</a>に書いています。</p></section>
 <section class="section" aria-labelledby="sys"><h2 id="sys">運営の体制</h2>
-<ul class="plain"><li>情報の取り込み・ページの作成・表示の検査は、プログラムで自動で行っています。消防本部の出動情報の読み取りはおよそ10分ごと、サイトの作り直しはおよそ30分ごとです。</li>
+<ul class="plain"><li>情報の取り込み・ページの作成・表示の検査は、プログラムで自動で行っています。消防本部の出動情報のページはくり返し自動で読み取り、サイトはおよそ30分ごとに作り直しています。</li>
 <li>作り直すたびに、データと表示を自動で検査しています（結果は<a href="about.html">データの出典と集め方</a>）。</li>
 <li>目撃報告・口コミは利用者の投稿です。不適切なものは通報で自動的に非表示になり、運営者も確認します（<a href="rules.html">投稿のルール</a>）。</li>
 <li>誤りのご指摘・掲載の停止のご依頼は、<a href="contact.html">お問い合わせ・訂正の依頼</a>のページの方法で受け付けています。</li></ul></section>
@@ -1016,7 +1016,7 @@ def editorial_page():
     inner = f'''<section class="section" aria-labelledby="ed1"><h2 id="ed1">載せる情報</h2>
 <ul class="plain"><li><strong>消防本部の発表</strong>：消防本部・市町村が公開している出動情報・火災情報メールのページから、火災の出動だけを取り出して載せます。出典のページへのリンクを付けます。</li>
 <li><strong>報道</strong>：火事の報道から、<strong>場所（町名まで）と日付などの事実だけ</strong>を使います。記事の見出しや本文は保存・転載せず、元の記事へのリンクを付けます。</li>
-<li><strong>近所の人の目撃報告・口コミ</strong>：利用者の投稿です。運営者が内容を確かめたものではないので、「報告」「口コミ（未確認）」と分けて表示します。</li>
+<li><strong>近所の人の目撃報告・口コミ</strong>：利用者の投稿です。運営者が内容を確かめたものではありません。X の公開投稿は「口コミ・未確認」として別の欄に出します。</li>
 <li><strong>件数のまとめ</strong>：上のデータを町・市区町村・都道府県ごとに数えたものです。数え方と期間はそれぞれのページに書いています。</li></ul></section>
 <section class="section" aria-labelledby="ed2"><h2 id="ed2">載せない情報</h2>
 <ul class="plain ngs"><li>番地・部屋番号・表札など、家や人が特定できる情報（場所は町名・丁目までにとどめます）</li>
@@ -1029,7 +1029,7 @@ def editorial_page():
 <li>情報は自動で取り出しているため、遅れや誤りがありえます。最新・正確な情報は、消防本部・自治体の発表でご確認ください。</li>
 <li>読み物（火事の調べ方・備え）は、公的機関の資料と、本サイトが集めたデータをもとに書き、出典をページの最後に載せます。</li></ul></section>
 <section class="section" aria-labelledby="ed4"><h2 id="ed4">誤りを見つけたとき</h2>
-<p>場所・日付・件数などの誤りは、<a href="contact.html">お問い合わせ・訂正の依頼</a>の方法でお知らせください。確かめたうえで直します。プログラムの読み誤りが原因のときは、同じ誤りがほかのページに出ていないかも確かめ、直したことを検査に加えます。</p>
+<p>場所・日付・件数などの誤りは、<a href="contact.html">お問い合わせ・訂正の依頼</a>の方法でお知らせください。確かめたうえで、直せるものから直します。プログラムの読み誤りが原因のときは、同じ誤りがほかのページに出ていないかも確かめます。</p>
 <p>データの出典と、読み取りのしくみは<a href="about.html">データの出典と集め方</a>にまとめています。</p></section>'''
     return _trust_page('editorial', '編集方針', '載せること・載せないこと', '編集方針',
                        f'{esc(SITE_NAME)}が、どんな情報を、どう選んで載せているかの方針です。', inner,
@@ -1042,7 +1042,7 @@ def contact_page():
 <section class="section" aria-labelledby="ct2"><h2 id="ct2">訂正のご依頼（場所・日付・件数の誤り）</h2>
 <p>次のことを書いて、上のメールアドレスへお送りください。</p>
 <ul class="plain"><li>誤りがあったページ（ページの名前か URL）</li><li>誤っている箇所と、正しい内容</li><li>正しい内容がわかる公開の情報（消防本部・自治体の発表など）があれば、そのページ</li></ul>
-<p>確かめたうえで直します。どんな情報を載せているかは<a href="editorial.html">編集方針</a>をご覧ください。</p></section>
+<p>確かめたうえで、直せるものから直します。どんな情報を載せているかは<a href="editorial.html">編集方針</a>をご覧ください。</p></section>
 <section class="section" aria-labelledby="ct3"><h2 id="ct3">目撃報告・口コミの削除のご依頼</h2>
 <p>まず、その口コミの「通報」を押してください。3人から通報があると自動で非表示になります。急ぐ場合は、<a href="rules.html">投稿のルール</a>のページの欄から削除のご依頼を送れます（返信はできない欄です）。メールでも受け付けます。</p></section>
 <section class="section" aria-labelledby="ct4"><h2 id="ct4">消防本部・自治体・報道機関の方へ</h2>

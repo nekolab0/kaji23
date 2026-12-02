@@ -87,7 +87,7 @@
 ## 3. 未完了の作業
 
 ### 開いたままの PR
-- **（この PR・自動・2026-12-02）** E023：信頼性ページを分けた（`site/build.py` の `policy_page`・`editorial_page`・`contact_page`・`privacy_page`・`terms_page`・`TRUST_PAGES`、フッター）。手元の生成で5ページが index・sitemap-main に載り、lastmod が動くのは新しい4ページと policy.html・about.html だけ（g-stats・map も動いたが、main のままの生成でも同じく動くので手元の環境の差）。`check` と検証役が合格ならマージし、`daily` の公開を待つ。残っていたら翌日の回の最初に片付ける
+- **（この PR・自動・2026-12-02）** E023：信頼性ページを分けた（`site/build.py` の `policy_page`・`editorial_page`・`contact_page`・`privacy_page`・`terms_page`・`TRUST_PAGES`、フッター）。手元の生成で5ページが index・sitemap-main に載り、lastmod が動くのは新しい4ページと policy.html・about.html だけ（g-stats・map も動いたが、main のままの生成でも同じく動くので手元の環境の差）。1回目の `check` は合格。検証役（Sonnet）の1回目は不合格（編集方針の「口コミ（未確認）と分けて表示」が実際の表示と違う：未確認と付くのは X の投稿の欄だけ）。その文と、根拠の弱い「個人で運営」「およそ10分ごと」「直します」の言い切りを直し、訂正を手で当てる仕組みがない件を backlog に足した。2回目の `check` と検証役が合格ならマージし、`daily` の公開を待つ。残っていたら翌日の回の最初に片付ける
 - **#93（自動・2026-12-01 マージ・公開済み）** E022：配信先ごとの参照元の PV の数え漏れを直した（`ops/refhosts.py`・`ops/refhosts_test.py`・`ops/metrics.py`・`.github/workflows/check.yml`）。`check` 合格（新しいステップ「数字のまとめのテスト」も合格）・検証役（Sonnet）合格のあと 00:52 UTC にマージ。`gate` は成功。同じコミット 0297914 の `daily`（run 46548769494）は、前の回の順番待ちで 01:32 UTC に始まり、マージから60分の時点（01:53 UTC）でまだ build 中だったが、12/2 の回で確かめると build・deploy とも成功（02:09 UTC）。検証役の指摘：他人のはてなブログ（`*.hatenablog.com`）・`blog.note.com` なども数えるので、hatena・note は「半分にする」が遅れる側に少し多めに出る。hatena は `kajisoku.` で始まるホストに絞る案を backlog に足した。PR #91 は中身を #93 に入れて閉じた
 - **（チャット・文書だけ・`chat/seo-search-plan`）** 検索流入の実行計画 `docs/seo-search-plan.md`、`docs/decisions.md`・`seo/decisions.md`・`seo/knowledge.md`・backlog に追記
 - 2026-11-30 の週次（`ops/reports/weekly-2026-11-30.md`・文書だけ・`auto/2026-11-30-weekly`）：外を見て backlog に6案。kaji.news はトップ・町ページ・写真のページの3枚を手で見た（`seo/knowledge.md` 15章）。配信先ごとの utm つきの来訪は、作業環境から受付サーバーを読めず**不明**
