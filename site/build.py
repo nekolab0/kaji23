@@ -367,7 +367,7 @@ ADS_PROVIDER = 'adsense' if (ADS_CLIENT and ADS_SLOT) else ('admax' if ADMAX_TAG
 # 広告は「区切りの間」にだけ置く（ポップアップ・画面下固定・全画面は使わない）。ボタンのすぐ近くには置かない
 AD_AFTER = ('recent', 'news', 'rg', 'cities', 'wl', 'tl', 'near', 'st')  # 報告・投稿ボタンのある「いまの火事」の直後は避ける（誤クリック防止）。1ページ2つまで
 AD_AFTER_FIRE = ('com',)                      # 火事のページは口コミの後だけ（報告・共有ボタンから離す）
-NO_AD_PAGES = ('policy', 'rules', 'about', 'dial')
+NO_AD_PAGES = ('policy', 'rules', 'about', 'dial', 'editorial', 'contact', 'privacy', 'terms')
 def ad_unit():
     if ADS_PROVIDER == 'admax':
         return (f'<aside class="ad ad-admax" aria-label="広告"><div class="ad-label">スポンサーリンク</div>'
@@ -449,11 +449,11 @@ def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=N
   <div><h3>さがす</h3><ul>
     <li><a href="index.html">いまの火事</a></li><li><a href="index.html#regions">地域から探す</a></li><li><a href="p-東京都.html#t23">東京23区</a></li><li><a href="ranking.html">23区の火災件数</a></li></ul></div>
   <div><h3>確かめる</h3><ul>
-    <li><a href="dial.html">サイレンが聞こえたら</a></li><li><a href="guide.html">火事の調べ方・備え</a></li><li><a href="quiz.html">火事・防災クイズ</a></li><li><a href="dial-list.html">案内ダイヤル一覧（全国）</a></li><li><a href="rules.html">投稿のルール・削除依頼</a></li><li><a href="policy.html">運営者情報・プライバシーポリシー・利用規約</a></li><li><a href="about.html">データの出典と集め方</a></li>
+    <li><a href="dial.html">サイレンが聞こえたら</a></li><li><a href="guide.html">火事の調べ方・備え</a></li><li><a href="quiz.html">火事・防災クイズ</a></li><li><a href="dial-list.html">案内ダイヤル一覧（全国）</a></li><li><a href="rules.html">投稿のルール・削除依頼</a></li><li><a href="about.html">データの出典と集め方</a></li>
     <li><a href="{TFD}/" rel="noopener" target="_blank">東京消防庁 ↗</a></li><li><a href="https://disaportal.gsi.go.jp/" rel="noopener" target="_blank">ハザードマップポータル ↗</a></li></ul></div>
   <div><h3>火事速の公式アカウント</h3><ul>
     {''.join(f'<li><a href="{u}" rel="me noopener" target="_blank">{esc(n)} ↗</a></li>' for n, u in SOCIAL_ACCOUNTS)}</ul></div>
-</div><div class="wrap small muted" style="padding-block:0 20px">市区町村：総務省 全国地方公共団体コード／町名と位置：Geolonia 住所データ（CC BY 4.0）／23区の火災件数：東京消防庁 各消防署ページ（{FETCHED_LABEL}取得）　© {THIS_YEAR} {SITE_NAME}</div></footer>
+</div><nav class="wrap small foot-trust" aria-label="運営について" style="padding-block:0 8px">運営について：{'｜'.join(f'<a href="{k}.html">{esc(v)}</a>' for k, v in TRUST_PAGES[:5])}</nav><div class="wrap small muted" style="padding-block:0 20px">市区町村：総務省 全国地方公共団体コード／町名と位置：Geolonia 住所データ（CC BY 4.0）／23区の火災件数：東京消防庁 各消防署ページ（{FETCHED_LABEL}取得）　© {THIS_YEAR} {SITE_NAME}</div></footer>
 <script src="assets/areas.js" defer></script>
 <script src="assets/site.js" defer></script>'''
     inner = f'{head}\n{header}\n<main>\n{body}\n</main>\n{footer}'
@@ -965,23 +965,94 @@ def about_page(report):
 {rep}
 <section class="section" aria-labelledby="note"><h2 id="note">ご利用にあたって</h2>
 <p>このサイトは民間が独自に運営する非公式サイトです。東京消防庁・東京都・各区の公認や監修は受けていません。各消防署のページは更新日がばらばらで、集計時点がそろっていません。数字が食い違う場合は公式発表を優先してください。目撃報告・口コミは利用者の投稿で、消防の出動情報は各消防本部の公開ページから自動で取り出したものです。最新・正確な情報は各消防本部の発表をご確認ください。火や煙を見たら119番へ通報してください。</p>
-<p class="muted small">運営者・お問い合わせ：<a href="policy.html#operator">運営者情報</a></p></section>
+<p class="muted small">運営者・お問い合わせ：<a href="policy.html">運営者情報</a>・<a href="contact.html">お問い合わせ・訂正の依頼</a></p></section>
 </div>'''
     return page('about', f'データの出典と集め方｜{SITE_NAME}', f'{SITE_NAME}の火災件数・管轄区域・人口データの出典と、各消防署ページからの読み取り方法、自動チェックの結果。', body)
 
 # ---------- 運営者情報・プライバシーポリシー・利用規約 ----------
 OPERATOR = os.environ.get('SITE_OPERATOR') or '火事速 運営事務局'
 CONTACT = os.environ.get('SITE_CONTACT') or 'contact@kajisoku.jp'
-def policy_page():
+# 信頼性のページ（AdSense の対応 P0-6・docs/adsense-remediation.md）。2026-12-02 に policy.html の1枚から分けた：
+# 運営者情報（policy.html。URL は変えない）・編集方針（editorial.html）・お問い合わせ（contact.html）・
+# プライバシーポリシー（privacy.html）・利用規約（terms.html）。全ページのフッターの「運営について」から行ける
+TRUST_PAGES = (('policy', '運営者情報'), ('editorial', '編集方針'), ('contact', 'お問い合わせ・訂正の依頼'),
+               ('privacy', 'プライバシーポリシー'), ('terms', '利用規約'), ('rules', '投稿のルール'), ('about', 'データの出典'))
+def _contact_link():
+    return f'<a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>' if '@' in CONTACT else esc(CONTACT)
+def trust_links(cur):
+    """信頼性のページどうしの行き来（ページの最後に置く）"""
+    return ('<section class="section" aria-labelledby="trust"><h2 id="trust">運営についてのページ</h2><ul class="plain">'
+            + ''.join(f'<li><a href="{k}.html">{esc(v)}</a></li>' for k, v in TRUST_PAGES if k != cur) + '</ul></section>')
+def _trust_page(name, crumb, eyebrow, h1, lead, inner, title, desc, ld_extra=None):
     body = f'''<div class="wrap">
-<nav class="crumbs" aria-label="パンくず"><a href="index.html">トップ</a> ／ 運営者情報・プライバシーポリシー・利用規約</nav>
-<section class="hero"><span class="eyebrow">{esc(SITE_NAME)}について</span><h1>運営者情報・プライバシーポリシー・利用規約</h1>
-<p class="lead">{esc(SITE_NAME)}（以下「本サイト」）の運営者と、情報の扱い、ご利用のルールをまとめています。</p></section>
-<section class="section" id="operator" aria-labelledby="op"><h2 id="op">運営者情報</h2>
-<ul class="plain"><li>サイト名：{esc(SITE_NAME)}</li><li>運営者：{esc(OPERATOR)}</li><li>お問い合わせ：{(f'<a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>' if '@' in CONTACT else esc(CONTACT))}（投稿の削除依頼は<a href="rules.html">投稿のルール</a>の欄からも送れます）</li>
+<nav class="crumbs" aria-label="パンくず"><a href="index.html">トップ</a> ／ {esc(crumb)}</nav>
+<section class="hero"><span class="eyebrow">{esc(eyebrow)}</span><h1>{esc(h1)}</h1>
+<p class="lead">{lead}</p></section>
+{inner}
+{trust_links(name)}
+</div>'''
+    return page(name, title, desc, body, ld_extra=ld_extra)
+
+def policy_page():
+    inner = f'''<section class="section" id="operator" aria-labelledby="op"><h2 id="op">運営者</h2>
+<ul class="plain"><li>サイト名：{esc(SITE_NAME)}（{esc(SITE_URL.split("//")[-1])}）</li><li>運営者：{esc(OPERATOR)}</li><li>お問い合わせ：{_contact_link()}（くわしくは<a href="contact.html">お問い合わせ・訂正の依頼</a>）</li>
 <li>公式アカウント：{'／'.join(f'<a href="{u}" rel="me noopener" target="_blank">{esc(n)}</a>' for n, u in SOCIAL_ACCOUNTS)}</li>
 <li>本サイトは民間の非公式サイトです。消防機関・自治体・報道機関の公認や監修は受けていません。</li></ul></section>
-<section class="section" id="privacy" aria-labelledby="pv"><h2 id="pv">プライバシーポリシー</h2>
+<section class="section" aria-labelledby="pur"><h2 id="pur">運営の目的</h2>
+<p>近くでサイレンが鳴ったり煙が見えたりしたときに、「どこで火事なのか」を町の単位ですぐ確かめられる場所をつくるために運営しています。消防本部の出動情報・報道・近所の人の目撃報告を、都道府県・市区町村・町名からまとめて探せるようにしています。</p>
+<p>火事にあった人や近所の人が傷つかないことを優先し、番地や人の名前は載せません。けがをした人については、報道に「けが人がいる」とあるかどうかだけを示します。載せる情報と載せない情報の線引きは<a href="editorial.html">編集方針</a>に書いています。</p></section>
+<section class="section" aria-labelledby="sys"><h2 id="sys">運営の体制</h2>
+<ul class="plain"><li>情報の取り込み・ページの作成・表示の検査は、プログラムで自動で行っています。消防本部の出動情報のページはくり返し自動で読み取り、サイトはおよそ30分ごとに作り直しています。</li>
+<li>作り直すたびに、データと表示を自動で検査しています（結果は<a href="about.html">データの出典と集め方</a>）。</li>
+<li>目撃報告・口コミは利用者の投稿です。不適切なものは通報で自動的に非表示になり、運営者も確認します（<a href="rules.html">投稿のルール</a>）。</li>
+<li>誤りのご指摘・掲載の停止のご依頼は、<a href="contact.html">お問い合わせ・訂正の依頼</a>のページの方法で受け付けています。</li></ul></section>
+<section class="section" aria-labelledby="moved"><h2 id="moved">プライバシーポリシーと利用規約</h2>
+<p>このページにあったプライバシーポリシーと利用規約は、それぞれ<a href="privacy.html">プライバシーポリシー</a>・<a href="terms.html">利用規約</a>のページに分けました（内容は同じです）。</p></section>'''
+    return _trust_page('policy', '運営者情報', f'{SITE_NAME}について', '運営者情報',
+                       f'{esc(SITE_NAME)}（以下「本サイト」）の運営者・運営の目的・運営の体制です。', inner,
+                       f'運営者情報｜{SITE_NAME}', f'{SITE_NAME}の運営者・運営の目的・運営の体制と、お問い合わせ先。', ld_extra=[org_ld()])
+
+def editorial_page():
+    inner = f'''<section class="section" aria-labelledby="ed1"><h2 id="ed1">載せる情報</h2>
+<ul class="plain"><li><strong>消防本部の発表</strong>：消防本部・市町村が公開している出動情報・火災情報メールのページから、火災の出動だけを取り出して載せます。出典のページへのリンクを付けます。</li>
+<li><strong>報道</strong>：火事の報道から、<strong>場所（町名まで）と日付などの事実だけ</strong>を使います。記事の見出しや本文は保存・転載せず、元の記事へのリンクを付けます。</li>
+<li><strong>近所の人の目撃報告・口コミ</strong>：利用者の投稿です。運営者が内容を確かめたものではありません。X の公開投稿は「口コミ・未確認」として別の欄に出します。</li>
+<li><strong>件数のまとめ</strong>：上のデータを町・市区町村・都道府県ごとに数えたものです。数え方と期間はそれぞれのページに書いています。</li></ul></section>
+<section class="section" aria-labelledby="ed2"><h2 id="ed2">載せない情報</h2>
+<ul class="plain ngs"><li>番地・部屋番号・表札など、家や人が特定できる情報（場所は町名・丁目までにとどめます）</li>
+<li>火事にあった人・けがをした人・亡くなった人の名前や様子（報道の火事には「けが人あり」「亡くなった方あり」の有無だけを示し、SNS に流す文面には書きません）</li>
+<li>火事の原因の推測や、誰かを責める内容</li>
+<li>実際の火事の現場や、被災した人が写った写真</li></ul></section>
+<section class="section" aria-labelledby="ed3"><h2 id="ed3">書き方</h2>
+<ul class="plain"><li>不安をあおる言葉は使いません。SNS に流す文面は、場所・時刻・情報源の種類・ページへのリンクだけにします。</li>
+<li>町名まで分かった火事だけを、町のページに載せます。町名が分からないものは市区町村までの表示にします。</li>
+<li>情報は自動で取り出しているため、遅れや誤りがありえます。最新・正確な情報は、消防本部・自治体の発表でご確認ください。</li>
+<li>読み物（火事の調べ方・備え）は、公的機関の資料と、本サイトが集めたデータをもとに書き、出典をページの最後に載せます。</li></ul></section>
+<section class="section" aria-labelledby="ed4"><h2 id="ed4">誤りを見つけたとき</h2>
+<p>場所・日付・件数などの誤りは、<a href="contact.html">お問い合わせ・訂正の依頼</a>の方法でお知らせください。確かめたうえで、直せるものから直します。プログラムの読み誤りが原因のときは、同じ誤りがほかのページに出ていないかも確かめます。</p>
+<p>データの出典と、読み取りのしくみは<a href="about.html">データの出典と集め方</a>にまとめています。</p></section>'''
+    return _trust_page('editorial', '編集方針', '載せること・載せないこと', '編集方針',
+                       f'{esc(SITE_NAME)}が、どんな情報を、どう選んで載せているかの方針です。', inner,
+                       f'編集方針｜{SITE_NAME}', f'{SITE_NAME}が載せる情報・載せない情報（番地や人の名前は載せない）、報道の使い方、誤りを見つけたときの直し方。')
+
+def contact_page():
+    inner = f'''<section class="section" aria-labelledby="ct1"><h2 id="ct1">連絡先</h2>
+<p>メール：{_contact_link()}</p>
+<p class="small muted">本サイトは火事の通報・問い合わせの窓口ではありません。火や煙が見えたら、すぐ119番に電話してください。火事の状況のお問い合わせには、お答えできません。</p></section>
+<section class="section" aria-labelledby="ct2"><h2 id="ct2">訂正のご依頼（場所・日付・件数の誤り）</h2>
+<p>次のことを書いて、上のメールアドレスへお送りください。</p>
+<ul class="plain"><li>誤りがあったページ（ページの名前か URL）</li><li>誤っている箇所と、正しい内容</li><li>正しい内容がわかる公開の情報（消防本部・自治体の発表など）があれば、そのページ</li></ul>
+<p>確かめたうえで、直せるものから直します。どんな情報を載せているかは<a href="editorial.html">編集方針</a>をご覧ください。</p></section>
+<section class="section" aria-labelledby="ct3"><h2 id="ct3">目撃報告・口コミの削除のご依頼</h2>
+<p>まず、その口コミの「通報」を押してください。3人から通報があると自動で非表示になります。急ぐ場合は、<a href="rules.html">投稿のルール</a>のページの欄から削除のご依頼を送れます（返信はできない欄です）。メールでも受け付けます。</p></section>
+<section class="section" aria-labelledby="ct4"><h2 id="ct4">消防本部・自治体・報道機関の方へ</h2>
+<p>出動情報・発表の掲載の停止や、表示のしかたについてのご要望は、上のメールアドレスへご連絡ください。どのページを読んでいるかは<a href="about.html">データの出典と集め方</a>に載せています。</p></section>'''
+    return _trust_page('contact', 'お問い合わせ・訂正の依頼', 'お問い合わせ', 'お問い合わせ・訂正の依頼',
+                       f'{esc(SITE_NAME)}へのご連絡は、メールで受け付けています。', inner,
+                       f'お問い合わせ・訂正の依頼｜{SITE_NAME}', f'{SITE_NAME}への連絡先と、火事の場所・日付の誤りの訂正、口コミの削除、掲載の停止のご依頼の送り方。')
+
+def privacy_page():
+    inner = f'''<section class="section" aria-labelledby="pv"><h2 id="pv">情報の扱い</h2>
 <h3>1. 集める情報</h3>
 <ul class="plain"><li><strong>目撃報告</strong>：選んだ場所（都道府県・市区町村・町名と丁目）、報告の種類（サイレン／煙・におい／火）、送信日時。</li>
 <li><strong>口コミ</strong>：本文（200文字まで）、場所、送信日時。会員登録はなく、名前やメールアドレスは集めません。</li>
@@ -998,18 +1069,26 @@ def policy_page():
 <h3>5. 外部サービス・広告</h3>
 <p>本サイトは{"" if ADS_CLIENT else "今後、"}第三者配信の広告サービス「Google AdSense」を利用{"しています" if ADS_CLIENT else "する予定です"}。Google などの第三者配信事業者は、Cookie を使って、利用者が本サイトや他のサイトに過去にアクセスした情報に基づいて広告を配信することがあります。Google が広告 Cookie を使うことで、Google やそのパートナーは本サイトや他のサイトへのアクセス情報に基づいて適切な広告を表示できます。利用者は <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Google の広告設定</a> でパーソナライズ広告を無効にできます。また <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">www.aboutads.info</a> で、第三者配信事業者の Cookie を無効にできます。詳しくは <a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener" target="_blank">Google の広告に関するポリシー</a> をご覧ください。{"あわせて、第三者配信の広告サービス「忍者AdMax」（株式会社サムライファクトリー）を利用しています。忍者AdMax も Cookie を使って広告を配信することがあります。" if ADS_PROVIDER == "admax" else ""}{"読み物の一部には、防災用品を紹介するアフィリエイト（成果報酬型の広告）のリンクがあり、「PR」と表示しています。リンクから商品が購入されると、本サイトに紹介料が入ることがあります。" if globals().get("AFF_ACTIVE") else ""}広告はページの区切りの間にだけ表示し、画面を覆うポップアップ型の広告は使いません。{"アクセス解析には Cloudflare Web Analytics を使っています。Cookie を使わず、個人を特定する情報は集めません。" if CF_BEACON else "アクセス解析は現在使っていません。"}</p>
 <h3>6. 外部サイトへのリンク</h3>
-<p>報道記事、消防本部の公開ページ、X・Yahoo!リアルタイム検索などへのリンクがあります。リンク先での情報の扱いは各サイトの方針によります。</p></section>
-<section class="section" id="terms" aria-labelledby="tm"><h2 id="tm">利用規約</h2>
+<p>報道記事、消防本部の公開ページ、X・Yahoo!リアルタイム検索などへのリンクがあります。リンク先での情報の扱いは各サイトの方針によります。</p>
+<p class="small muted">制定：2026年11月3日（2026年12月2日に運営者情報のページから分けました）</p></section>'''
+    return _trust_page('privacy', 'プライバシーポリシー', f'{SITE_NAME}について', 'プライバシーポリシー',
+                       f'{esc(SITE_NAME)}（以下「本サイト」）で集める情報と、その使い道です。', inner,
+                       f'プライバシーポリシー｜{SITE_NAME}', f'{SITE_NAME}の目撃報告・口コミで集める情報、使い道、保存期間、広告・アクセス解析の Cookie について。')
+
+def terms_page():
+    inner = f'''<section class="section" aria-labelledby="tm"><h2 id="tm">ご利用のルール</h2>
 <ol class="plain"><li><strong>情報の正確さ</strong>：目撃報告・口コミは利用者の投稿で、運営者が確認したものではありません。消防の出動情報・報道は各機関の公開情報から自動で取り出したもので、遅れや誤りがありえます。最新・正確な情報は各機関の発表をご確認ください。</li>
 <li><strong>緊急時</strong>：本サイトは119番通報の代わりにはなりません。火や煙を見たら119番へ。現場には近づかないでください。</li>
 <li><strong>投稿のルール</strong>：<a href="rules.html">投稿のルール</a>に反する投稿（個人や家の特定、誹謗中傷、原因や被害者についての憶測、宣伝など）はしないでください。運営者の判断で予告なく非表示・削除することがあります。</li>
 <li><strong>投稿の扱い</strong>：投稿の著作権は投稿者に残ります。投稿者は、本サイトでの表示、共有用の要約（件数・場所）への利用、表示に必要な範囲での改変を、運営者に無償で許可するものとします。</li>
 <li><strong>禁止事項</strong>：虚偽の報告、大量・自動の送信、サイトの運営を妨げる行為、法令や公序良俗に反する行為。</li>
 <li><strong>免責</strong>：本サイトの情報を利用して生じた損害について、運営者は故意または重大な過失がある場合を除き責任を負いません。</li>
-<li><strong>変更</strong>：本規約とプライバシーポリシーは、必要に応じて変更することがあります。変更後の内容はこのページに掲載した時点から有効とします。</li></ol>
-<p class="small muted">制定：2026年11月3日</p></section>
-</div>'''
-    return page('policy', f'運営者情報・プライバシーポリシー・利用規約｜{SITE_NAME}', f'{SITE_NAME}の運営者情報、目撃報告・口コミの情報の扱い（プライバシーポリシー）と利用規約。', body, ld_extra=[org_ld()])
+<li><strong>変更</strong>：本規約とプライバシーポリシーは、必要に応じて変更することがあります。変更後の内容は各ページに掲載した時点から有効とします。</li></ol>
+<p class="small muted">制定：2026年11月3日（2026年12月2日に運営者情報のページから分けました）</p>
+</section>'''
+    return _trust_page('terms', '利用規約', f'{SITE_NAME}について', '利用規約',
+                       f'{esc(SITE_NAME)}（以下「本サイト」）をご利用いただくときのルールです。', inner,
+                       f'利用規約｜{SITE_NAME}', f'{SITE_NAME}の利用規約（情報の正確さ・緊急時・投稿の扱い・禁止事項・免責）。')
 
 # 受付サーバーが読む消防本部の出動情報ページ（worker/src/official.js の一覧から）
 _off = (ROOT / 'worker' / 'src' / 'official.js').read_text(encoding='utf-8')
@@ -1223,7 +1302,8 @@ def build(report=None):
     (DIST / 'assets' / 'areas.js').write_text(areas_js(sizes), encoding='utf-8')
     town_files(DIST)
     pages = {'index.html': index_page(), 'ranking.html': ranking_page(), 'towns.html': towns_page(),
-             'dial.html': dial_page(), 'about.html': about_page(report), 'fire.html': fire_page(), 'rules.html': rules_page(), 'policy.html': policy_page()}
+             'dial.html': dial_page(), 'about.html': about_page(report), 'fire.html': fire_page(), 'rules.html': rules_page(), 'policy.html': policy_page(),
+             'editorial.html': editorial_page(), 'contact.html': contact_page(), 'privacy.html': privacy_page(), 'terms.html': terms_page()}
     for w in wards: pages[w['slug'] + '.html'] = ward_page(w)
     for t in TOWN_LIST: pages[t['file']] = machi_page(t)
     pages.update(national_pages())
