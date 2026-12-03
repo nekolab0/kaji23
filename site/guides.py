@@ -6,7 +6,7 @@ exec((SITE / 'guide_art.py').read_text(encoding='utf-8'))   # 図・イラスト
 
 GUIDE_UPDATED = '2026-11-05'   # 一覧ページ用
 # 記事ごとの公開日・更新日（記事を足しても、ほかの記事の更新日は変わらないように）
-GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-11-29'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-11-29')}
+GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-12-03'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-11-29')}
 GUIDE_OG = []   # og.js で記事ごとの OG 画像を作るための情報
 
 # 外部のフリー素材（写真AC・イラストAC）。1200×675 に整えて site/assets/img/ に置き、dist/assets/img/ へコピーする
@@ -98,6 +98,33 @@ def aff_box(slug):
             f'このリンクから商品が購入されると、{SITE_NAME}に紹介料が入ることがあります。価格・在庫はリンク先でご確認ください。')
     return (f'<aside class="aff" aria-label="広告（PR）"><p class="aff-h"><span class="aff-pr">PR</span>{head}</p>'
             f'<ul class="plain aff-list">{"".join(lis)}</ul><p class="small muted">{note}</p>{imp}</aside>')
+
+def jukeiki_checker():
+    """g-jukeiki の「製造年月から交換の目安を調べる」（2026-12-03・backlog 6.0）。計算はブラウザで、入力はどこにも送らない"""
+    y0 = _dt.date.today().year
+    ys = ''.join(f'<option value="{y}">{y}年</option>' for y in range(y0, y0 - 26, -1))
+    ms = ''.join(f'<option value="{m}">{m}月</option>' for m in range(1, 13))
+    return f'''<div class="g-tool" id="jk-tool">
+<p class="g-tool-h">製造年月から、交換の目安を調べる</p>
+<p class="small">本体（ふたの内側や裏）に書かれた<strong>製造年月</strong>を選んでください。目安は「設置から10年」です。いつ付けたか分からないときは、製造年月で数えます。</p>
+<form id="jk-form" class="g-tool-f"><label>製造年 <select id="jk-y" required><option value="">選ぶ</option>{ys}<option value="old">{y0 - 25}年より前</option></select></label>
+<label>月 <select id="jk-m"><option value="">分からない</option>{ms}</select></label>
+<button type="submit" class="btn">調べる</button></form>
+<p id="jk-out" class="g-tool-out" role="status" aria-live="polite"></p>
+<noscript><p class="small">この道具は JavaScript で動きます。製造年に10を足した年が、交換の目安の年です。</p></noscript>
+<p class="small muted">選んだ年月は、このページの中で計算するだけで、どこにも送りません。</p>
+</div>
+<script>(function(){{var f=document.getElementById('jk-form');if(!f)return;f.addEventListener('submit',function(e){{e.preventDefault();
+var o=document.getElementById('jk-out'),yv=document.getElementById('jk-y').value,mv=document.getElementById('jk-m').value;if(!yv){{o.textContent='製造年を選んでください。';return;}}
+if(yv==='old'){{o.className='g-tool-out over';o.textContent='製造から25年以上たっています。交換の目安（10年）を大きく過ぎているので、鳴るかどうかにかかわらず、本体ごとの交換をおすすめします。';return;}}
+var n=new Date(),y=+yv,m=mv?+mv:6,el=(n.getFullYear()-y)*12+(n.getMonth()+1-m),ey=y+10,lim=ey+'年'+(mv?m+'月':'')+'ごろ';
+if(el<0){{o.className='g-tool-out';o.textContent='まだ来ていない年月です。選び直してください。';return;}}
+var age=el<12?'1年未満':'約'+Math.floor(el/12)+'年',left=120-el;
+if(left<=0){{o.className='g-tool-out over';o.textContent='製造から'+age+'。交換の目安（'+lim+'）'+(left<0?'を過ぎています':'になりました')+'。ボタンを押して鳴っても、部品の劣化で火事に気づかないおそれがあります。本体ごとの交換をおすすめします。';}}
+else if(left<=24){{o.className='g-tool-out soon';o.textContent='製造から'+age+'。交換の目安は'+lim+'（あと'+(left<12?left+'か月':'約'+Math.floor(left/12)+'年')+'）です。そろそろ交換の準備を。それまでは年1〜2回、ボタンで点検してください。';}}
+else{{o.className='g-tool-out ok';o.textContent='製造から'+age+'。交換の目安は'+lim+'です。それまでは年1〜2回、ボタンで点検してください。';}}
+}});}})();</script>'''
+
 
 def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None):
     """読み物のページ。art: {'hero': SVG, 'points': [要点], 'figs': {見出しの一部: 図のHTML}, 'warn': [見出しの一部], 'tip': [見出しの一部]}"""
@@ -360,6 +387,7 @@ def guide_pages():
 <li><strong>鳴らなければ</strong>、電池がきちんと入っているかを確かめる。それでも鳴らなければ故障です</li>
 <li><strong>いつ付けたか分からなければ</strong>、本体（ふたの内側や裏）に書かれた<strong>製造年月</strong>を見る。10年たっていれば交換します</li>
 </ol>
+''' + jukeiki_checker() + '''
 <p>点検は、春と秋の火災予防運動のころなど、年に1〜2回決めておくと忘れません。高い場所の作業なので、脚立から落ちないよう気をつけてください。</p></section>
 <section class="section"><h2>煙式と熱式、どちらを付ける？</h2>
 <ul>

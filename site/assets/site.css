@@ -370,6 +370,15 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .g-warn h2::before{content:"⚠ ";color:#c2341b}
 .g-tip{background:#f1f6fa;border-radius:10px;padding:4px 18px 10px}
 .g-tip h2::before{content:"💡 "}
+.g-tool{background:#fff;border:2px solid #c2341b;border-radius:10px;padding:12px 16px;margin:14px 0}
+.g-tool-h{font-weight:700;margin:0 0 6px}
+.g-tool-f{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
+.g-tool-f select{font-size:16px;padding:6px 8px;max-width:100%}
+.g-tool-out{margin:8px 0;font-weight:700}
+.g-tool-out:empty{display:none}
+.g-tool-out.over{color:#c2341b}
+.g-tool-out.soon{color:#8a5a00}
+.g-tool-out.ok{color:#1d6b3a}
 .g-data summary{cursor:pointer;color:#6b6560;font-size:14px;margin:4px 0}
 .g-cta{border:2px solid #c2341b;border-radius:12px;padding:14px 18px;margin:24px 0}
 .g-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
