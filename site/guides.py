@@ -17,6 +17,7 @@ PHOTOS = {
     'cause': ('g-cause.png', 'こんろの鍋から火が上がるイラスト', 'イラストAC'),
     'stats': ('g-stats.png', '「火の用心」のイラスト', 'イラストAC No.643950'),
     'taika-itoigawa': ('g-taika-itoigawa.jpg', '糸魚川駅の駅舎と赤れんがの建物', '写真AC'),
+    'jukeiki': ('g-jukeiki.jpg', '天井に付いた白い住宅用火災警報器と「火災警報器、10年たっていませんか？」の文字', 'Canva（デザイン DAHcuLCAcG0 を書き出し）'),
 }
 
 def photo(slug):
