@@ -1,34 +1,34 @@
 {
- "fetchedAt": "2026-12-04T09:27+09:00",
+ "fetchedAt": "2026-12-04T21:07+09:00",
  "property": "sc-domain:kajisoku.jp",
  "range28d": [
   "2026-11-05",
   "2026-12-02"
  ],
- "sitemapUrls": 5438,
+ "sitemapUrls": 5494,
  "sitemapUrlsByKind": {
   "main": 54,
   "dial": 47,
   "pref": 47,
-  "city": 1570,
-  "town": 1336,
-  "fire": 2384
+  "city": 1572,
+  "town": 1347,
+  "fire": 2427
  },
- "inspectedUrls": 5438,
+ "inspectedUrls": 5494,
  "coverage": {
   "送信して登録されました": 1,
-  "URL が Google に認識されていません": 5364,
-  "検出 - インデックス未登録": 73
+  "URL が Google に認識されていません": 5416,
+  "検出 - インデックス未登録": 77
  },
  "submittedSitemaps": [
   {
    "path": "https://kajisoku.jp/feed.xml",
    "lastSubmitted": "2026-11-25T13:14:54.337Z",
-   "lastDownloaded": "2026-12-03T19:04:09.973Z",
+   "lastDownloaded": "2026-12-04T10:29:23.800Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
-   "submittedUrls": 70
+   "submittedUrls": 65
   },
   {
    "path": "https://kajisoku.jp/sitemap-fire.xml",
@@ -95,6 +95,6 @@
    "children": []
   }
  ],
- "inspectedToday": 1500,
+ "inspectedToday": 501,
  "inspectionStopped": null
 }
