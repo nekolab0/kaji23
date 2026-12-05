@@ -41,6 +41,10 @@ def main():
             if ng in t: errs.append(f'weekly/{w}: 書かない言葉「{ng}」')
         for u in re.findall(r'https?://\S+', t):
             if '/w-' in u and not re.search(r'utm_source=(youtube|note|hatena)&utm_medium=social&utm_campaign=weekly', u): errs.append(f'weekly/{w}: utm がない・違う（{u[:60]}…）')
+            elif '/w-' not in u and u.startswith('https://kajisoku.jp/'):   # 「あわせて見る」の下層ページ（E027）：utm なし・ページがあること
+                pg = unquote(urlparse(u).path.lstrip('/'))
+                if 'utm_' in u: errs.append(f'weekly/{w}: 「あわせて見る」に utm が付いている（{u[:60]}…）')
+                if (ROOT / 'dist').exists() and not (ROOT / 'dist' / pg).exists(): errs.append(f'weekly/{w}: リンク先のページがない（{pg}）')
         n = len(list(md.parent.glob('slide-*.png')))
         if n and not 5 <= n <= 8: errs.append(f'weekly/{w}: 画像が{n}枚（5〜8枚にする）')
     print(f'投稿キュー：{len(q["items"])}件・問題 {len(errs)}件')
