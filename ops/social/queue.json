@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T17:12:53+00:00",
+ "generatedAt": "2026-12-05T17:54:23+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -10,41 +10,6 @@
   "facebook"
  ],
  "items": [
-  {
-   "id": "n-鳥取県-北栄町-大谷-2026-12-05",
-   "kind": "fire_post",
-   "first": "2026-12-05T05:42:00+00:00",
-   "expires": "2026-12-05T17:42:00+00:00",
-   "page": "https://kajisoku.jp/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.html",
-   "place": "鳥取県北栄町大谷",
-   "posts": {
-    "bsky": {
-     "text": "【火事】12月5日 14:42ごろ、鳥取県北栄町大谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #北栄",
-     "url": "https://kajisoku.jp/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
-     "image": "https://kajisoku.jp/og/f/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.png",
-     "title": "鳥取県北栄町大谷の火事｜火事速",
-     "desc": "12月5日 14:42ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
-    },
-    "misskey": {
-     "text": "【火事】12月5日 14:42ごろ、鳥取県北栄町大谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #北栄"
-    },
-    "mastodon": {
-     "text": "【火事】12月5日 14:42ごろ、鳥取県北栄町大谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #北栄"
-    },
-    "threads": {
-     "text": "【火事】12月5日 14:42ごろ、鳥取県北栄町大谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
-     "url": "https://kajisoku.jp/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
-    },
-    "instagram": {
-     "text": "【火事】12月5日 14:42ごろ、鳥取県北栄町大谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #北栄",
-     "image": "https://kajisoku.jp/og/f/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.png"
-    },
-    "facebook": {
-     "text": "【火事】12月5日 14:42ごろ、鳥取県北栄町大谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
-     "url": "https://kajisoku.jp/f-n-%E9%B3%A5%E5%8F%96%E7%9C%8C-%E5%8C%97%E6%A0%84%E7%94%BA-%E5%A4%A7%E8%B0%B7-2026-12-05.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
-    }
-   }
-  },
   {
    "id": "n-東京都-江戸川区-江戸川-2026-12-05",
    "kind": "fire_post",
