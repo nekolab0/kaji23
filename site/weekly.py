@@ -154,6 +154,26 @@ def weekly_pages(today=None):
 # 遅れて入る報道があるので、週が終わってから2日目（火曜）以降に1回だけ作り、できたら書き換えない（毎回の保存で画像が変わらないように）。
 # 文のきまり（docs/growth.md 2章）：煽らない・けが人や番地を書かない・町名まで分かった火事だけ。check_social.py が確かめる。
 WEEKLY_SOCIAL_DESTS = ('tiktok', 'youtube', 'note', 'hatena')
+# note・はてなブログの本文から、下層ページへの普通のリンク（docs/seo-search-plan.md の T5・2026-12-05 E027）。
+# Google が下層ページを見つける入口を増やすため。市区町村ページは主な火事の市区町村（記録があるので noindex にならない）を2つまで、読み物は季節ごとに1本。
+WEEK_GUIDE = {12: 'jukeiki', 1: 'jukeiki', 2: 'jukeiki', 3: 'cause', 4: 'cause', 5: 'cause',
+              6: 'shokaki', 7: 'shokaki', 8: 'shokaki', 9: 'stats', 10: 'stats', 11: 'stats'}
+WEEK_GUIDE_TITLE = {'jukeiki': '住宅用火災警報器の交換は10年が目安', 'cause': '火事の原因ランキング',
+                    'shokaki': '住宅用消火器の選び方', 'stats': '火事が多い月・時間帯・曜日は？'}
+
+def _week_links(s, m):
+    """[(名前, URL)]：主な火事の市区町村ページ2つまで＋季節の読み物1本"""
+    out, seen = [], set()
+    for r in s['notable']:
+        if not r['town']: continue
+        p, c = r['pref'], r['city']
+        if (p, c) in seen: continue
+        seen.add((p, c))
+        out.append((p + c, f'{SITE_URL}/{quote(city_file(p, c))}'))
+        if len(out) >= 2: break
+    g = WEEK_GUIDE[m]
+    out.append((WEEK_GUIDE_TITLE[g], f'{SITE_URL}/g-{g}.html'))
+    return out
 
 def weekly_social_data(today=None):
     today = today or datetime.datetime.now(JST).date()
@@ -170,17 +190,21 @@ def weekly_social_data(today=None):
             'url': f'{SITE_URL}/{week_file(mon)}', 'n': s['n'], 'n_town': s['n_town'],
             'days': [[wd[i], s['days'][i]] for i in range(7)], 'prefs': s['prefs'].most_common(5),
             'kinds': [kv for kv in s['kinds'].most_common(5) if kv[0] != '種類不明'][:4], 'notable': nb,
-            'month': m, 'nat_month': NAT_MONTH[m - 1], 'tip': WEEK_TIPS[m]}
+            'month': m, 'nat_month': NAT_MONTH[m - 1], 'tip': WEEK_TIPS[m], 'links': _week_links(s, m)}
 
 def weekly_social_md(d):
     u = lambda dest: social_utm(d['url'], dest, 'weekly')
     top = '・'.join(f'{p} {v:,}件' for p, v in d['prefs'][:3])
     nb = '\n'.join(f'- {x["day"]} {x["place"]}' + (f'（{x["kind"]}）' if x['kind'] else '') for x in d['notable'])
     tags = '#火事 #防災 #火事速'
+    ls = d.get('links') or []   # 2026-12-05 より前に作った data.json にはない
+    links = ('\nあわせて見る：\n'
+             + ''.join(f'- {n}：{u_}\n' for n, u_ in ls)) if ls else ''
     return f'''# 週の火事まとめ {d["range"]}（SNS 用の素材）
 
 自動で作った素材です（`site/weekly.py` の `weekly_social_data`）。画像は同じフォルダの `slide-1.png`〜。投稿は Muse が手で行う。
 件数は火事速が記録した分だけです（すべての火事ではありません）。前の週と比べて「増えた・減った」とは書かないでください（収録元が増え続けているため）。
+note・はてなブログの「あわせて見る」のリンク（市区町村のページ・読み物）は utm を付けずにそのまま載せてください（Google が下層のページを見つける入口にするため）。
 
 ## TikTok（写真の投稿・画像をすべて選ぶ）
 {d["short"]}に火事速が記録した全国の火事は{d["n"]:,}件。多かったのは{top}。
@@ -203,7 +227,7 @@ def weekly_social_md(d):
 週のまとめの全体（曜日・都道府県・建物の種類）：
 - note 用：{u("note")}
 - はてなブログ用：{u("hatena")}
-'''
+{links}'''
 
 def write_weekly_social(root, today=None):
     """ops/social/weekly/<月曜>/ に data.json と post.md を書く（まだないときだけ）。書いたフォルダを返す"""
