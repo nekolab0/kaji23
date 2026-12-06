@@ -62,6 +62,10 @@
 - SEO 担当の決定事項は `seo/decisions.md` に残す
 
 ## 引き継ぎの決まり（どのチャットでも守る）
+- **正本は GitHub の `nekolab0/kaji23` の main だけ。** 手元に clone した写しは自動では同期されない（2026-12-06）。パソコンの Claude Code など、手元の写しで作業するときは次を守る
+  - 作業を始める前に `git switch main && git pull` で最新にする（自動改善のボットが毎日 main を更新しているため）
+  - 作業の最後は、ブランチを作って push し、PR を出す。main に直接 push しない。push できない（GitHub にログインしていない・`gh` がない）ときは、変更を捨てずに運営者に伝える
+  - 手元にリポジトリがなければ、`git clone https://github.com/nekolab0/kaji23` してから、そのフォルダを作業フォルダにして開き直してもらう（`.claude/agents/` はセッション開始時の作業フォルダからしか読まれない）
 - **作業を始める前に `docs/STATUS.md` を読む**（今動いている仕組み・未完了の作業・運営者の手作業待ち）。手順は `docs/runbook.md`
 - **作業の最後に、同じ PR で `docs/STATUS.md` を更新する**（終わったこと・新しく残ったこと・運営者にお願いしたこと）。確認できていないことは推測せず「不明」と書く
 - **決めたことは `docs/decisions.md` に、日付と理由をつけて追記する**。SEO の細かい決定はこれまでどおり `seo/decisions.md` に書き、大きなものは `docs/decisions.md` にも要点を書く
