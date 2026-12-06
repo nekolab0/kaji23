@@ -55,6 +55,10 @@
 
 ## 担当の分け方
 - SEO の判断は `.claude/agents/seo.md` の SEO 担当に任せる。ページの追加・タイトルや説明文の変更・URL 構造の変更をするときは、SEO 担当に確認させる
+- **SEO 担当への確認は、作業中のエージェントが自分で呼ぶ。運営者に「SEO 担当への質問」を書いて転送を頼まない**（2026-12-06）。呼び方：
+  1. Agent ツールで `subagent_type: "seo"` を呼ぶ（判断に要る背景・選択肢・関係するファイルを渡す）
+  2. エージェントの一覧に `seo` がない（作業ディレクトリがリポジトリ直下でない・途中で clone したなど）ときは、`subagent_type: "general-purpose"`・`model: "opus"` で呼び、最初に「`.claude/agents/seo.md` を読み、その SEO 担当として判断する」と書く
+  3. 返ってきた判断に従って進め、決定は SEO 担当が `seo/decisions.md` に書く。運営者の承認が要る範囲（`docs/autopilot.md` の表）だけ運営者に聞く
 - SEO 担当の決定事項は `seo/decisions.md` に残す
 
 ## 引き継ぎの決まり（どのチャットでも守る）
