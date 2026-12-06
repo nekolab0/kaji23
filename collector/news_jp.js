@@ -145,8 +145,12 @@ function assignNewsIds(fresh, prev, used = []) {
     if (x.id !== x.key) continue;
     let id = byKey.get(x.key) || mine.get(x.key);
     if (!id) {
+      // newsLinkKey は ? から後ろを捨てるので、重なりを避ける番号 s を先頭に置く（後ろに置くと番号が効かず止まらない）
       const link = ((x.sources || [])[0] || {}).link || '';
-      for (let s = 0; ; s++) { id = newsLinkKey(`${x.key}|${link}|${s}`).slice(0, 7); if (/^[0-9a-z]{7}$/.test(id) && !taken.has(id)) break; }
+      for (let s = 0; ; s++) {
+        if (s > 1000) throw new Error(`報道の火事の id が作れない: ${x.key}`);
+        id = newsLinkKey(`${s}|${x.key}|${link}`).slice(0, 7); if (/^[0-9a-z]{7}$/.test(id) && !taken.has(id)) break;
+      }
       taken.add(id); n++;
     }
     mine.set(x.key, id); x.id = id;
