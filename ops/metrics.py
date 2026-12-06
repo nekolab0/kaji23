@@ -200,6 +200,29 @@ m['news_query_runs_7d'] = len(_nr) or None
 m['news_saturated_last'] = _nq.get('saturated')
 m['news_failed_runs_7d'] = sum(1 for r in _nr if r.get('failed')) if _nr else None
 
+# ---- 改修 B の物差し（2026-12-06・seo/decisions.md の PR1）。B の前後でこの3つが減ったかを見る
+# ①公式件のページ（f-o-{7文字}）が、あとから来た報道件にまとめられて移動ページになった数（moved_pages.json の記録日で数える）
+_d7 = set(days_back(7))
+_fo = Counter(d for fn, d in ((load('data/raw/moved_pages.json', {}) or {}).items())
+              if isinstance(d, str) and re.fullmatch(r'f-o-[0-9a-z]{7}\.html', fn))
+m['fo_moved_7d'] = sum(_fo[d] for d in _d7)
+m['fo_moved_total'] = sum(_fo.values())
+# ②町名なしの報道件（id が -x-）で、前の回と用途（建物）が食い違った数＝別の火事が混ざった疑い（collector/news_run.mjs が記録）
+_nw = load('data/raw/news_watch.json')
+m['news_x_use_changed_7d'] = None if _nw is None else sum(1 for c in _nw.get('useChanged', []) if (c.get('at') or '')[:10] in _d7)
+# ③町名なしの報道件で、最初と最後の記事が6時間を超えて離れているもの＝別の火事をまとめすぎた疑い（分母は町名なしの件数）
+_nx = _nx6 = 0
+for x in (load('data/raw/news.json', {}) or {}).get('incidents', []):
+    if x.get('town') or not x.get('first') or x['first'][:10] not in _d7: continue
+    _nx += 1
+    try:
+        span = (datetime.datetime.fromisoformat(x['last'].replace('Z', '+00:00')) - datetime.datetime.fromisoformat(x['first'].replace('Z', '+00:00'))).total_seconds()
+    except Exception:
+        continue
+    _nx6 += span > 6 * 3600
+m['news_x_7d'] = _nx
+m['news_x_span_over_6h_7d'] = _nx6
+
 
 # ---- 収益（ops/revenue.json・収益担当が週1回更新。docs/revenue.md）
 _rv = load('ops/revenue.json', {}) or {}
@@ -266,6 +289,8 @@ md = f"""# 今日の数字（{m['date']}）
 | 掲載件数（7日平均） | {m['fires_per_day_7d']}件/日（前の7日 {m['fires_per_day_prev7d']}） |
 | 報道の検索の取りこぼし | {'不明（data/raw/news_queries.json がまだない）' if m['news_saturated_last'] is None else f"直近の回で100件の頭打ち {len(m['news_saturated_last'])}本{'（' + '・'.join(m['news_saturated_last'][:6]) + '）' if m['news_saturated_last'] else ''}・7日で取得失敗のあった回 {f(m['news_failed_runs_7d'])}/{f(m['news_query_runs_7d'])}"} |
 | Threads のトークンの残り | {'不明（受付サーバーの状況を読めない）' if not m['social_status_ok'] else 'Threads は未設定' if m['threads_token_days_left'] is None else f"{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} まで・{'D1 で更新済み' if m['threads_token_source'] == 'd1' else 'Secret のまま'}。14日を切ると警告）"} |
+| 公式件のページが移動ページになった数（7日） | {m['fo_moved_7d']}件（これまで {m['fo_moved_total']}件。改修 B の PR3 で0に近づける） |
+| 町名なしの報道件：用途が変わった・6時間超でまとめた（7日） | {f(m['news_x_use_changed_7d'], '件')}・{m['news_x_span_over_6h_7d']}件（町名なしの件 {m['news_x_7d']}件。別の火事が混ざった疑い） |
 | 検査 | {'合格' if m['verify_ok'] else '不合格' if m['verify_ok'] is False else '不明'} |
 | 出動情報ページの読み取り | {f'{m["sources_total"] - len(m["sources_failing"])}/{m["sources_total"]} ページが読めている（{m["sources_status_at"]}）' if m['sources_total'] else '不明（verify/sources_status.json がまだない）'} |
 
@@ -303,7 +328,7 @@ md += f"\n索引（sitemap.xml）を Google が読んだ日：{m['sitemap_index_
 
 # 1日1行（同じ日は上書き）
 cols = ['date', 'stage', 'indexed', 'inspected', 'clicks_7d', 'impressions_7d', 'pageviews_7d', 'visits_7d', 'pages_per_visit_7d',
-        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection']
+        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d']
 hp = OUT / 'history.csv'
 hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
 hist = [r for r in hist if r['date'] != m['date']] + [{c: ('' if m.get(c) is None else m.get(c)) for c in cols}]
