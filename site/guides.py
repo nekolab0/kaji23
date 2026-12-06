@@ -115,15 +115,18 @@ def jukeiki_checker():
 <noscript><p class="small">この道具は JavaScript で動きます。製造年に10を足した年が、交換の目安の年です。</p></noscript>
 <p class="small muted">選んだ年月は、このページの中で計算するだけで、どこにも送りません。</p>
 </div>
-<script>(function(){{var f=document.getElementById('jk-form');if(!f)return;f.addEventListener('submit',function(e){{e.preventDefault();
-var o=document.getElementById('jk-out'),yv=document.getElementById('jk-y').value,mv=document.getElementById('jk-m').value;if(!yv){{o.textContent='製造年を選んでください。';return;}}
-if(yv==='old'){{o.className='g-tool-out over';o.textContent='製造から25年以上たっています。交換の目安（10年）を大きく過ぎているので、鳴るかどうかにかかわらず、本体ごとの交換をおすすめします。';return;}}
-var n=new Date(),y=+yv,m=mv?+mv:6,el=(n.getFullYear()-y)*12+(n.getMonth()+1-m),ey=y+10,lim=ey+'年'+(mv?m+'月':'')+'ごろ';
-if(el<0){{o.className='g-tool-out';o.textContent='まだ来ていない年月です。選び直してください。';return;}}
+<script>(function(){{
+/*jk-calc*/function jkCalc(yv,mv,n){{if(!yv)return['','製造年を選んでください。'];
+if(yv==='old')return['over','製造から25年以上たっています。交換の目安（10年）を大きく過ぎているので、鳴るかどうかにかかわらず、本体ごとの交換をおすすめします。'];
+var y=+yv,ny=n.getFullYear(),nm=n.getMonth()+1,m=mv?+mv:(y===ny?nm:6),el=(ny-y)*12+(nm-m),ey=y+10,lim=ey+'年'+(mv?m+'月':'')+'ごろ';
+if(el<0)return['','まだ来ていない年月です。選び直してください。'];
 var age=el<12?'1年未満':'約'+Math.floor(el/12)+'年',left=120-el;
-if(left<=0){{o.className='g-tool-out over';o.textContent='製造から'+age+'。交換の目安（'+lim+'）'+(left<0?'を過ぎています':'になりました')+'。ボタンを押して鳴っても、部品の劣化で火事に気づかないおそれがあります。本体ごとの交換をおすすめします。';}}
-else if(left<=24){{o.className='g-tool-out soon';o.textContent='製造から'+age+'。交換の目安は'+lim+'（あと'+(left<12?left+'か月':'約'+Math.floor(left/12)+'年')+'）です。そろそろ交換の準備を。それまでは年1〜2回、ボタンで点検してください。';}}
-else{{o.className='g-tool-out ok';o.textContent='製造から'+age+'。交換の目安は'+lim+'です。それまでは年1〜2回、ボタンで点検してください。';}}
+if(left<=0)return['over','製造から'+age+'。交換の目安（'+lim+'）'+(left<0?'を過ぎています':'になりました')+'。ボタンを押して鳴っても、部品の劣化で火事に気づかないおそれがあります。本体ごとの交換をおすすめします。'];
+if(left<=24)return['soon','製造から'+age+'。交換の目安は'+lim+'（あと'+(left<12?left+'か月':'約'+Math.floor(left/12)+'年')+'）です。そろそろ交換の準備を。それまでは年1〜2回、ボタンで点検してください。'];
+return['ok','製造から'+age+'。交換の目安は'+lim+'です。それまでは年1〜2回、ボタンで点検してください。'];}}/*jk-end*/
+var f=document.getElementById('jk-form');if(!f)return;f.addEventListener('submit',function(e){{e.preventDefault();
+var o=document.getElementById('jk-out'),r=jkCalc(document.getElementById('jk-y').value,document.getElementById('jk-m').value,new Date());
+o.className='g-tool-out'+(r[0]?' '+r[0]:'');o.textContent=r[1];
 }});}})();</script>'''
 
 
