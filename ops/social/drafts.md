@@ -6,42 +6,42 @@
 
 Muse の手で投稿する TikTok・YouTube ショート・note・はてなブログの週の素材は、週のまとめ（G8）ができたら `ops/social/weekly/` に出る。
 
-## 北海道札幌市北区篠路町上篠路（12月6日 12:56・期限 12月7日 0:56）
+## 北海道釧路市芦野（12月6日 23:13・期限 12月7日 11:13）
 
-**bsky**（リンク：https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%8C%97%E5%8C%BA-%E7%AF%A0%E8%B7%AF%E7%94%BA%E4%B8%8A%E7%AF%A0%E8%B7%AF-2026-12-06.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+**bsky**（リンク：https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E9%87%A7%E8%B7%AF%E5%B8%82-%E8%8A%A6%E9%87%8E-2026-12-06.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
 ```
-【火事】12月6日 12:56ごろ、北海道札幌市北区篠路町上篠路で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
-#火事 #札幌
+【火事】12月6日 23:13ごろ、北海道釧路市芦野で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #釧路
 ```
 
 **misskey**
 ```
-【火事】12月6日 12:56ごろ、北海道札幌市北区篠路町上篠路で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%8C%97%E5%8C%BA-%E7%AF%A0%E8%B7%AF%E7%94%BA%E4%B8%8A%E7%AF%A0%E8%B7%AF-2026-12-06.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
-#火事 #札幌
+【火事】12月6日 23:13ごろ、北海道釧路市芦野で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E9%87%A7%E8%B7%AF%E5%B8%82-%E8%8A%A6%E9%87%8E-2026-12-06.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #釧路
 ```
 
 **mastodon**
 ```
-【火事】12月6日 12:56ごろ、北海道札幌市北区篠路町上篠路で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%8C%97%E5%8C%BA-%E7%AF%A0%E8%B7%AF%E7%94%BA%E4%B8%8A%E7%AF%A0%E8%B7%AF-2026-12-06.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
-#火事 #札幌
+【火事】12月6日 23:13ごろ、北海道釧路市芦野で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E9%87%A7%E8%B7%AF%E5%B8%82-%E8%8A%A6%E9%87%8E-2026-12-06.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #釧路
 ```
 
-**threads**（リンク：https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%8C%97%E5%8C%BA-%E7%AF%A0%E8%B7%AF%E7%94%BA%E4%B8%8A%E7%AF%A0%E8%B7%AF-2026-12-06.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+**threads**（リンク：https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E9%87%A7%E8%B7%AF%E5%B8%82-%E8%8A%A6%E9%87%8E-2026-12-06.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
 ```
-【火事】12月6日 12:56ごろ、北海道札幌市北区篠路町上篠路で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+【火事】12月6日 23:13ごろ、北海道釧路市芦野で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
 ```
 
 **instagram**（画像あり）
 ```
-【火事】12月6日 12:56ごろ、北海道札幌市北区篠路町上篠路で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
-#火事 #札幌
+【火事】12月6日 23:13ごろ、北海道釧路市芦野で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #釧路
 ```
 
-**facebook**（リンク：https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%8C%97%E5%8C%BA-%E7%AF%A0%E8%B7%AF%E7%94%BA%E4%B8%8A%E7%AF%A0%E8%B7%AF-2026-12-06.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+**facebook**（リンク：https://kajisoku.jp/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E9%87%A7%E8%B7%AF%E5%B8%82-%E8%8A%A6%E9%87%8E-2026-12-06.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
 ```
-【火事】12月6日 12:56ごろ、北海道札幌市北区篠路町上篠路で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+【火事】12月6日 23:13ごろ、北海道釧路市芦野で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
 
 ## 北海道釧路市芦野（12月6日 23:13・期限 12月7日 11:13）
