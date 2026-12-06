@@ -77,7 +77,7 @@ Claude Fable は追加のクレジットがないと使えなくなり、11/18 �
    ```
    「完了の条件」が書けないものは、まだ作らない（backlog に戻して点数を下げる）。
 5. **小さく作る。** ブランチは `auto/YYYY-MM-DD-<短い名前>`。差分は300行くらいまで。
-   - ページの追加・タイトルの変更・URL の変更は、`.claude/agents/seo.md` の判断ルールに照らす（SEO 担当のサブエージェントが使えれば呼ぶ）。
+   - ページの追加・タイトルの変更・URL の変更は、`.claude/agents/seo.md` の判断ルールに照らす。SEO 担当のサブエージェントを必ず呼ぶ（呼び方は `CLAUDE.md` の「担当の分け方」。一覧に `seo` がなくても general-purpose で代わりに呼べる）。
    - 手元の検査：`worker/` を触ったら `worker/*.test.mjs`。サイトを触ったら `cd site && python3 build.py`（生成）が通ることを確かめる。作業環境ではブラウザの検査（`verify.js`）が動かないことがあるので、ブラウザの検査は次の GitHub の `check` に任せる。
    - GitHub の検査：PR を作ると `check` ワークフロー（`.github/workflows/check.yml`。生成＋`verify.js`）が動く。1回20〜30分。結果は `gh api repos/nekolab0/kaji23/commits/<ブランチの最新コミット>/check-runs` で見る。不合格なら直す（上限は「使用量の上限」の表）。直せなければ PR を閉じ、backlog にわけを書く。`.md`・`docs/`・`ops/`・`data/`・`verify/`・`seo/` だけの変更でも `check` は動くが、重い検査は飛ばして1分ほどで合格になる。
 6. **作った人とは別の目で確かめる（検証役）。** `check` が合格した自動の PR は、マージの前に、Agent ツールのサブエージェントを `model: "sonnet"` で1回呼び、次の文を渡す（文書・データだけの PR は飛ばしてよい）。自分で書いた変更を自分で見直すと、同じ思い込みのまま「よさそう」と判断しがちなので、役を分ける。
