@@ -1,7 +1,7 @@
 // 全国の報道抽出のテスト（見出しは検査用に作った架空のもの）
 import { createRequire } from 'node:module'; import fs from 'node:fs';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds } = require('./news_jp.js');
 const areas = JSON.parse(fs.readFileSync(new URL('../data/raw/areas.json', import.meta.url)));
 const towns = JSON.parse(fs.readFileSync(new URL('../data/raw/towns_jp.json', import.meta.url))).towns;
 const geo = buildGeo(areas, towns);
@@ -135,6 +135,32 @@ let extra = 0;
   extra++;
   if (n5 === 1 && r5.length === 1 && r5[0].id === id5 && r5[0].town === '向島' && !r5[0].dead && r5[0].sources.map(s => s.name).join() === 'F') ok++;
   else fails.push('前の火事の更新は id を変えない ' + n5 + ' ' + JSON.stringify(r5));
+}
+// 報道の火事の固定の id（2026-12-07・seo/decisions.md の改修 B の PR2）
+{
+  const LS = 'https://news.google.com/rss/articles/SAPPORO6?oc=5';
+  const its6 = [{ title: '札幌市北区で住宅火災', link: LS, pubDate: t(1), source: 'HBC' }];
+  const K = '北海道-札幌市北区-x-2026-11-03';
+  const mk = () => extractFireNewsJP(its6, geo, { now, maxAgeHours: 48 });
+  // 新しい火事は英小文字＋数字7文字。key は場所と日付のまま。2回目の呼び出しでは変えない
+  const a = mk(); const na = assignNewsIds(a, [], []); const ida = a[0] && a[0].id; const na2 = assignNewsIds(a, [], []);
+  extra++;
+  if (na === 1 && /^[0-9a-z]{7}$/.test(ida) && a[0].key === K && na2 === 0 && a[0].id === ida) ok++; else fails.push('新しい id ' + na + ' ' + na2 + ' ' + JSON.stringify(a.map(x => [x.id, x.key])));
+  // 同じ材料なら同じ id、使用済みの id とは重ならない
+  const b = mk(); assignNewsIds(b, [], []);
+  const c = mk(); assignNewsIds(c, [], [ida]);
+  extra++;
+  if (b[0].id === ida && /^[0-9a-z]{7}$/.test(c[0].id) && c[0].id !== ida) ok++; else fails.push('id の重なり ' + b[0].id + ' ' + c[0].id);
+  // 前の回に同じ場所・日付の火事があれば、その id を使う（今までの「地名-日付」の id も、新しい形式の id も）
+  const d = mk(); assignNewsIds(d, [{ id: K, sources: [] }], []);
+  const e = mk(); assignNewsIds(e, [{ id: 'abc1234', key: K, sources: [] }], []);
+  extra++;
+  if (d[0].id === K && e[0].id === 'abc1234') ok++; else fails.push('前の id を使う ' + d[0].id + ' ' + e[0].id);
+  // 新しい形式の id の火事の続きの回でも、前の回の記事を外さない（dropReattributed の前に id を付ける）
+  const f = mk(); const prevF = [{ id: 'abc1234', key: K, sources: [{ name: 'HBC', link: LS }] }];
+  assignNewsIds(f, prevF, []); const nf = dropReattributed(f, prevF); assignNewsIds(f, prevF, []);
+  extra++;
+  if (nf === 0 && f.length === 1 && f[0].id === 'abc1234') ok++; else fails.push('新しい形式の id の続き ' + nf + ' ' + JSON.stringify(f.map(x => x.id)));
 }
 console.log(`${ok}/${cases.length + 1 + HARM_CASES.length + extra} 合格`); fails.forEach(f => console.log('FAIL ' + f));
 process.exit(fails.length ? 1 : 0);

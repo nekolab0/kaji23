@@ -125,8 +125,33 @@ function summarizeIncident(x, final = false) {
   if (!final) return x;
   x.sources.sort((a, b) => (PRI.test(b.name) ? 1 : 0) - (PRI.test(a.name) ? 1 : 0)); x.sources = x.sources.slice(0, 3);
   x.confidence = x.sources.length >= 2 || x.town ? 'high' : 'low';
-  x.id = `${x.pref}-${x.city}-${x.town || 'x'}-${x.first.slice(0, 10)}`;
+  // key は場所と日付から作る「同じ火事か」の目印。id はページの URL（f-n-{id}.html）に使う固定の名前で、assignNewsIds が付け直す（2026-12-07・改修 B の PR2）
+  x.key = `${x.pref}-${x.city}-${x.town || 'x'}-${x.first.slice(0, 10)}`;
+  x.id = x.key;
   return x;
+}
+// 報道の火事に固定の id を付ける（2026-12-07・seo/decisions.md の改修 B の PR2）。
+// 前の回に同じ key（場所と日付）の火事があればその id（今までの「地名-日付」の id もそのまま）を使い、なければ英小文字＋数字7文字の新しい id を作る。
+// まとめ方（どの記事を同じ火事にするか）は変えない：前の回の id と同じ key なら同じ火事、という今までの扱いのまま、名前だけを固定する。
+// id を付け終えた火事（x.id が x.key と違う）は付け直さないので、dropReattributed の前と後の2回呼んでよい。used は過去に使った id（news_archive.json の全件）
+function assignNewsIds(fresh, prev, used = []) {
+  const byKey = new Map();
+  for (const p of prev) { if (!p.key) p.key = p.id; if (!byKey.has(p.key)) byKey.set(p.key, p.id); }
+  const taken = new Set([...used, ...prev.map(p => p.id), ...fresh.map(x => x.id)]);
+  const mine = new Map();
+  let n = 0;
+  for (const x of fresh) {
+    if (!x.key) x.key = x.id;
+    if (x.id !== x.key) continue;
+    let id = byKey.get(x.key) || mine.get(x.key);
+    if (!id) {
+      const link = ((x.sources || [])[0] || {}).link || '';
+      for (let s = 0; ; s++) { id = newsLinkKey(`${x.key}|${link}|${s}`).slice(0, 7); if (/^[0-9a-z]{7}$/.test(id) && !taken.has(id)) break; }
+      taken.add(id); n++;
+    }
+    mine.set(x.key, id); x.id = id;
+  }
+  return n;
 }
 function extractFireNewsJP(items, geo, opts = {}) {
   const now = opts.now ? new Date(opts.now) : new Date();
@@ -292,4 +317,4 @@ function dropReattributed(fresh, prev) {
   }
   return n;
 }
-if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed };
+if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds };
