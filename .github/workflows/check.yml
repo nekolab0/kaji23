@@ -42,6 +42,9 @@ jobs:
       - name: 報道の読み取りのテスト（daily でも報道の取り直しの前に動く。落ちると取り直しが止まるので、PR の段階で止める。2026-11-27〜）
         if: steps.scope.outputs.heavy == 'true'
         run: node collector/news_jp.test.mjs && node collector/jma_warn.test.mjs
+      - name: 報道の取り直しの文法と、数字のまとめが最後まで動くか（daily・gsc でしか動かないので、壊れたら PR で止める。2026-12-06〜）
+        if: steps.scope.outputs.heavy == 'true'
+        run: node --check collector/news_run.mjs && python3 ops/metrics.py > /dev/null && grep -q '"fo_moved_7d"' ops/metrics/latest.json && git checkout -- ops/metrics
       - name: 生成・検査
         if: steps.scope.outputs.heavy == 'true'
         env: { SITE_URL: '${{ vars.SITE_URL }}', SITE_OPERATOR: '${{ vars.SITE_OPERATOR }}', SITE_CONTACT: '${{ vars.SITE_CONTACT }}', CF_BEACON_TOKEN: '${{ vars.CF_BEACON_TOKEN }}' }
