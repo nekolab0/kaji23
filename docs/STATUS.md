@@ -87,6 +87,7 @@
 ## 3. 未完了の作業
 
 ### 開いたままの PR
+- **（この PR・2026-12-07 チャット・文書だけ）** ブランチ `b-limit-decision`：運営者の判断「改修 B（PR2〜PR5）に限り、自動マージの1日1件の上限を外す。前の PR のマージ後の `daily` の公開が成功したら次をマージしてよい」を `docs/decisions.md`・`seo/decisions.md`・`docs/autopilot.md` に書いた。PR2 は #109
 - **（この PR・週次・2026-12-07・文書だけ）** 週次レポート `ops/reports/weekly-2026-12-07.md`・`ops/reports/latest.json`、backlog に6案、`seo/knowledge.md` 17章、`docs/experiments.md` のふり返り3行、`docs/autopilot.md` のコアアップデート中の判定の決まり、`docs/adsense-remediation.md` 7章の印1つ。`check` の合格後にマージ
 - **（この PR・自動・2026-12-07）** E016 の判定で不採用→元に戻す：`site/nation.py` の `x_drafts_md` を A だけにし、`x_week_form` を外した（`x_post_text` の B 用の形は残っているが使っていない）。手元の生成で `ops/x_drafts/latest.md` が A の形になり、`check_social.py` は問題0件。`check` と検証役が合格ならマージし、`daily` の公開を待つ。残っていたら翌日の回の最初に片付ける
 - **#109（チャット・2026-12-06 22:59 UTC〜）** 改修 B の PR2（新しい報道件に固定の id）。チャットで進行中。**チャットでマージするときは `check` の合格を待つ**（#108 は `check` の途中でマージして `gate` が失敗した）
