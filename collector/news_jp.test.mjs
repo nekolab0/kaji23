@@ -1,7 +1,7 @@
 // 全国の報道抽出のテスト（見出しは検査用に作った架空のもの）
 import { createRequire } from 'node:module'; import fs from 'node:fs';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds } = require('./news_jp.js');
 const areas = JSON.parse(fs.readFileSync(new URL('../data/raw/areas.json', import.meta.url)));
 const towns = JSON.parse(fs.readFileSync(new URL('../data/raw/towns_jp.json', import.meta.url))).towns;
 const geo = buildGeo(areas, towns);
@@ -135,6 +135,42 @@ let extra = 0;
   extra++;
   if (n5 === 1 && r5.length === 1 && r5[0].id === id5 && r5[0].town === '向島' && !r5[0].dead && r5[0].sources.map(s => s.name).join() === 'F') ok++;
   else fails.push('前の火事の更新は id を変えない ' + n5 + ' ' + JSON.stringify(r5));
+}
+// 報道の火事の固定の id（2026-12-07・seo/decisions.md の改修 B の PR2）
+{
+  const LS = 'https://news.google.com/rss/articles/SAPPORO6?oc=5';
+  const its6 = [{ title: '札幌市北区で住宅火災', link: LS, pubDate: t(1), source: 'HBC' }];
+  const K = '北海道-札幌市北区-x-2026-11-03';
+  const mk = () => extractFireNewsJP(its6, geo, { now, maxAgeHours: 48 });
+  // 新しい火事は英小文字＋数字7文字。key は場所と日付のまま。2回目の呼び出しでは変えない
+  const a = mk(); const na = assignNewsIds(a, [], []); const ida = a[0] && a[0].id; const na2 = assignNewsIds(a, [], []);
+  extra++;
+  if (na === 1 && /^[0-9a-z]{7}$/.test(ida) && a[0].key === K && na2 === 0 && a[0].id === ida) ok++; else fails.push('新しい id ' + na + ' ' + na2 + ' ' + JSON.stringify(a.map(x => [x.id, x.key])));
+  // 同じ材料なら同じ id、使用済みの id とは重ならない
+  const b = mk(); assignNewsIds(b, [], []);
+  const c = mk(); assignNewsIds(c, [], [ida]);
+  extra++;
+  if (b[0].id === ida && /^[0-9a-z]{7}$/.test(c[0].id) && c[0].id !== ida) ok++; else fails.push('id の重なり ' + b[0].id + ' ' + c[0].id);
+  // 前の回に同じ場所・日付の火事があれば、その id を使う（今までの「地名-日付」の id も、新しい形式の id も）
+  const d = mk(); assignNewsIds(d, [{ id: K, sources: [] }], []);
+  const e = mk(); assignNewsIds(e, [{ id: 'abc1234', key: K, sources: [] }], []);
+  extra++;
+  if (d[0].id === K && e[0].id === 'abc1234') ok++; else fails.push('前の id を使う ' + d[0].id + ' ' + e[0].id);
+  // 新しい形式の id の火事の続きの回でも、前の回の記事を外さない（dropReattributed の前に id を付ける）
+  const f = mk(); const prevF = [{ id: 'abc1234', key: K, sources: [{ name: 'HBC', link: LS }] }];
+  assignNewsIds(f, prevF, []); const nf = dropReattributed(f, prevF); assignNewsIds(f, prevF, []);
+  extra++;
+  if (nf === 0 && f.length === 1 && f[0].id === 'abc1234') ok++; else fails.push('新しい形式の id の続き ' + nf + ' ' + JSON.stringify(f.map(x => x.id)));
+  // 別の火事の記事を外して日付が変わっても、前の回の続きなら id と key は前の回のまま（次の回も同じ id に当たる。PR #109 の検証役の指摘）
+  const LD7 = 'https://news.google.com/rss/articles/DEAD7?oc=5', LK7 = 'https://news.google.com/rss/articles/KEEP7?oc=5';
+  const g = extractFireNewsJP([{ title: '墨田区向島で住宅火災 1人死亡', link: LD7, pubDate: t(40), source: 'B' },
+    { title: '墨田区向島で住宅火災 けが人', link: LK7, pubDate: t(6), source: 'F' }], geo, { now, maxAgeHours: 48 });
+  const kg = g[0] && g[0].key;
+  const prevG = [{ id: 'old7777', key: '東京都-墨田区-向島-2026-10-31', sources: [{ name: 'B', link: LD7 }] }, { id: 'abc7777', key: kg, sources: [{ name: 'F', link: LK7 }] }];
+  assignNewsIds(g, prevG, []); const ng = dropReattributed(g, prevG); const ng2 = assignNewsIds(g, prevG, []);
+  extra++;
+  if (ng === 1 && ng2 === 0 && g.length === 1 && g[0].id === 'abc7777' && g[0].key === kg && g[0].first === new Date(t(6)).toISOString()) ok++;
+  else fails.push('前の回の続きは key も変えない ' + ng + ' ' + ng2 + ' ' + kg + ' ' + JSON.stringify(g.map(x => [x.id, x.key, x.first])));
 }
 console.log(`${ok}/${cases.length + 1 + HARM_CASES.length + extra} 合格`); fails.forEach(f => console.log('FAIL ' + f));
 process.exit(fails.length ? 1 : 0);

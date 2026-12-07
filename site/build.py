@@ -1181,7 +1181,8 @@ def _first_seen_inherit(seen, pages):
     groups = {}
     for fn, v in seen.items():
         if fn.startswith('f-n-') and len(v) == 3 and v[0] and v[1] and v[2] >= since:
-            groups.setdefault(('-'.join(fn.split('-')[:4]), v[1], v[2]), []).append(fn)
+            pl = news_page_place(fn)   # 新しい形式 f-n-{7文字} も場所で組にする（2026-12-07・PR #109 の検証役の指摘）
+            groups.setdefault(((pl[0], pl[1]) if pl else fn, v[1], v[2]), []).append(fn)
     for fns in groups.values():
         fns.sort(key=lambda f: (seen[f][0], f))
         for later in fns[1:]:
@@ -1209,15 +1210,42 @@ def fire_first_seen(pages):
 # 報道の火事のページ（f-…）は、あとから町名がわかる・同じ火事の記事がまとまるなどで ID が変わり、前の URL が消える。
 # 町のページ（m-…）も記録がなくなると消える。一度公開した URL は data/raw/moved_pages.json に残し、
 # 同じ市区町村・同じ日の火事のページ（なければ町・市区町村のページ）へ自動で移る小さなページを置く（サイトマップには載せない）
+# 報道の火事のページの場所 (都道府県, 市区町村, 町名, 日付)。町名なしは ''、わからないときは None。
+# 今までの形式 f-n-{都道府県}-{市区町村}-{町名|x}-{日付}.html はファイル名から、新しい形式 f-n-{英小文字＋数字7文字}.html は
+# 記録（news_archive.json・nation.py の ARCHIVE）から引く（2026-12-07・seo/decisions.md の改修 B の PR2）
+_NEWS_PLACE = {}
+def news_page_place(fn):
+    if fn in _NEWS_PLACE: return _NEWS_PLACE[fn]
+    out = None
+    stem = fn[:-5] if fn.endswith('.html') else fn
+    if stem.startswith('f-n-'):
+        nid = stem[4:]
+        if re.fullmatch(r'[0-9a-z]{7}', nid):
+            v = ARCHIVE.get(nid)
+            x = NEWS_BY_ID.get(nid)
+            if v: out = (v[0], v[1], v[2] or '', v[3])
+            elif x: out = (x.get('pref') or '東京都', x.get('city') or x.get('ward'), x.get('town') or '', x['first'][:10])
+        else:
+            parts = nid.split('-')
+            if len(parts) >= 6:
+                t = '-'.join(parts[2:-3])
+                out = (parts[0], parts[1], '' if t == 'x' else t, '-'.join(parts[-3:]))
+            elif len(parts) >= 4:
+                out = (parts[0], parts[1], None, parts[-1])
+    _NEWS_PLACE[fn] = out
+    return out
+
+def _news_pages_on(pages, p, c, day):
+    return [f for f in pages if f.startswith('f-n-') and (q := news_page_place(f)) and q[0] == p and q[1] == c and q[3] == day]
+
 def moved_target(fn, pages):
     stem = fn[:-5]
     if stem.startswith('f-n-'):
-        parts = stem[4:].split('-')
-        if len(parts) >= 4:
-            p, c, day = parts[0], parts[1], '-'.join(parts[-3:]) if len(parts) >= 6 else parts[-1]
-            t = '-'.join(parts[2:-3]) if len(parts) >= 6 else ''
-            same = [f for f in pages if f.startswith(f'f-n-{p}-{c}-') and f.endswith(f'-{day}.html')]
-            best = [f for f in same if f.startswith(f'f-n-{p}-{c}-{t}-')] or same
+        pl = news_page_place(fn)
+        if pl:
+            p, c, t, day = pl
+            same = _news_pages_on(pages, p, c, day)
+            best = [f for f in same if t is not None and news_page_place(f)[2] == t] or same
             if best: return sorted(best)[0]
             cf = city_file(p, c)
             if cf in pages: return cf
@@ -1227,8 +1255,8 @@ def moved_target(fn, pages):
         if v:
             p, c, t, day = (list(v) + [''] * 4)[:4]
             t = norm_town(p, c, t)
-            same = [f for f in pages if f.startswith(f'f-n-{p}-{c}-') and f.endswith(f'-{day}.html')]
-            best = [f for f in same if t and f.startswith(f'f-n-{p}-{c}-{t}-')] or same
+            same = _news_pages_on(pages, p, c, day)
+            best = [f for f in same if t and news_page_place(f)[2] == t] or same
             if best: return sorted(best)[0]
             for cand in (city_file(p, c), pref_file(p)):
                 if cand in pages: return cand
