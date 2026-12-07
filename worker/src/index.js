@@ -7,7 +7,7 @@
 // POST /api/report   {pref, city, town?, kind}      → {ok, incident}   （東京23区は {ward} だけでも可）
 // POST /api/comment  {inc? | pref+city+town?, body} → {ok, id, inc}   （火事を指定しなければ、同じ場所の進行中の火事に付く）
 // POST /api/flag     {id}                           → {ok}
-// GET  /api/live?hours=6                            → いま報告が上がっている火事
+// GET  /api/live?hours=6                            → いま報告が上がっている火事（各火事に url・urlReady。&include=news で報道の火事も。改修 B の PR4）
 // GET  /api/incident?id=                            → 火事1件（件数・口コミ）
 // GET  /api/town?pref=&city=&town=                 → 町の火事（30日）と口コミ掲示板
 // GET  /api/counts                                  → 場所ごとの火事の件数（365日）
@@ -92,6 +92,38 @@ async function sha256(text) {
 }
 const newId = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint8Array(7))].map(b => a[b % a.length]).join(''); };
 const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---- 火事のページの対応（サイトの生成が出す data/live_pages.json。改修 B の PR4・seo/decisions.md 2026-12-06） ----
+// /api/live の各火事に、送り先にできる静的なページの URL（url）と、そのページがもう公開されているか（urlReady）を付ける。
+// ?include=news のときは、消防の発表がまだない報道の火事も同じ一覧に入れる（Muse が都内の火事を X に流せるように）。
+// 取れないとき（サイトが落ちている・生成前）は null。そのときは url を fire.html?id= にし、報道の火事は入れない
+let livePagesCache = null;
+export async function livePages(env, now = new Date()) {
+  const c = livePagesCache;
+  if (c && c.env === env && now - c.at >= 0 && now - c.at < 60e3) return c.data;
+  let data = null;
+  try {
+    const site = (env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
+    const r = await (env.__fetch || fetch)(site + '/data/live_pages.json', { cf: { cacheTtl: 60 }, signal: AbortSignal.timeout(3000) });
+    if (r.ok) { const j = await r.json(); if (j && j.official && typeof j.official === 'object' && Array.isArray(j.news)) data = j; }
+  } catch (e) {}
+  livePagesCache = { env, at: +now, data };
+  return data;
+}
+const PAGE_RE = /^f-[on]-[^/?#\\<>"']+\.html$/;
+export function liveUrl(site, pages, id) {
+  const fn = pages && Object.prototype.hasOwnProperty.call(pages.official, id) ? pages.official[id] : null;
+  return typeof fn === 'string' && PAGE_RE.test(fn) ? { url: `${site}/${encodeURI(fn)}`, urlReady: true } : { url: `${site}/fire.html?id=${encodeURIComponent(id)}`, urlReady: false };
+}
+export function liveNews(site, pages, since) {
+  if (!pages) return [];
+  return pages.news.filter(n => n && typeof n.id === 'string' && typeof n.url === 'string' && n.url.startsWith('f-n-') && PAGE_RE.test(n.url)
+      && typeof n.last === 'string' && n.last > since && AREAS[n.pref] && AREAS[n.pref].includes(n.city))
+    .map(n => { const town = typeof n.town === 'string' ? n.town : '';
+      return { id: n.id, source: 'news', pref: n.pref, city: n.city, ward: n.city, town, place: placeName(n.pref, n.city, town), first: n.first, last: n.last,
+        counts: null, comments: 0, official: null, news: { building: String(n.building || ''), sources: Number(n.sources) || 0 }, latest: [],
+        url: `${site}/${encodeURI(n.url)}`, urlReady: true }; });
+}
 
 // 初回アクセス時に表を作り、ハッシュ用の塩をランダムに作って保存する（手作業の設定を不要にする）
 let ready = null;
@@ -339,12 +371,17 @@ export async function handle(request, env, now = new Date()) {
   if (P === '/api/live' && request.method === 'GET') {
     const hours = Math.min(72, Math.max(1, parseInt(url.searchParams.get('hours') || '6', 10) || 6));
     const { results } = await DB.prepare('SELECT * FROM incidents WHERE last_at > ? ORDER BY last_at DESC LIMIT 40').bind(ago(hours * 3600e3)).all();
-    const out = [];
+    const site = (env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
+    const pages = await livePages(env, now);
+    let out = [];
     for (const r of results) {
       const c = await DB.prepare('SELECT * FROM comments WHERE inc = ? AND hidden = 0 ORDER BY at DESC LIMIT 2').bind(r.id).all();
-      out.push({ ...incOut(r), latest: c.results.map(comOut) });
+      out.push({ ...incOut(r), latest: c.results.map(comOut), ...liveUrl(site, pages, r.id) });
     }
-    return json(env, { generatedAt: iso, hours, incidents: out }, 200, { 'Cache-Control': 'public, max-age=30' });
+    // 報道の火事は ?include=news のときだけ（既定に含めるのは site.js の確認のあと。seo/decisions.md 2026-12-06）
+    const withNews = (url.searchParams.get('include') || '').split(',').includes('news');
+    if (withNews) out = out.concat(liveNews(site, pages, ago(hours * 3600e3))).sort((a, b) => (a.last < b.last) - (a.last > b.last));
+    return json(env, { generatedAt: iso, hours, ...(withNews ? { pagesAt: pages ? pages.generatedAt || null : null } : {}), incidents: out }, 200, { 'Cache-Control': 'public, max-age=30' });
   }
 
   if (P === '/api/incident' && request.method === 'GET') {

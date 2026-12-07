@@ -1,14 +1,15 @@
 // D1 を Node の組み込み SQLite で代用して、受付サーバーの動作を確認する
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
-import worker, { handle, incCard, rewriteFirePage, shareClickOf, cleanTown, baseTown, checkBody, pollSources, receiveMail, isLoop, kickBuild, sourceDue, sourceWaitMs } from './src/index.js';
+import worker, { handle, incCard, rewriteFirePage, shareClickOf, cleanTown, baseTown, checkBody, pollSources, receiveMail, isLoop, kickBuild, sourceDue, sourceWaitMs, liveUrl } from './src/index.js';
 export function makeEnv() {
   const db = new DatabaseSync(':memory:');
   const D1 = { prepare: sql => { const st = db.prepare(sql); let args = []; const o = {
     bind: (...a) => { args = a; return o; }, first: async () => st.get(...args),
     run: async () => { const r = st.run(...args); return { meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; },
     all: async () => ({ results: st.all(...args) }) }; return o; } };
-  return { env: { DB: D1, ALLOW_ORIGIN: 'https://example.jp', SITE_URL: 'https://example.jp/kaji23' }, db };
+  // __fetch: サイトの data/live_pages.json などの外部への取得。既定は「ない」（テストから外に出ない）
+  return { env: { DB: D1, ALLOW_ORIGIN: 'https://example.jp', SITE_URL: 'https://example.jp/kaji23', __fetch: async () => new Response('not found', { status: 404 }) }, db };
 }
 const isMain = import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
@@ -76,6 +77,28 @@ if (isMain) {
   ok('いまの火事の一覧（新しい順・最新口コミ付き・全国）', live.incidents.length === 5 && tk.length === 3 && live.incidents[0].id === e.incident && la && la.latest.length === 1, live.incidents.map(x => x.id).join(','));
   r = await handle(req('GET', '/api/live?hours=1'), env, at(600)); 
   ok('時間の範囲外は出さない', (await J(r)).incidents.length === 0);
+  // 火事のページの対応（サイトの data/live_pages.json）と ?include=news（改修 B の PR4）
+  ok('対応表がないとき: url は fire.html?id=・urlReady は false', live.incidents.every(x => x.urlReady === false && x.url === 'https://example.jp/kaji23/fire.html?id=' + encodeURIComponent(x.id)));
+  { const pj = { generatedAt: '2026-11-02T13:00:00Z', official: { [a.incident]: 'f-o-' + a.incident + '.html', [d.incident]: 'https://evil.example/x.html' }, news: [
+      { id: 'n-abc1234', pref: '東京都', city: '港区', town: '白金', first: at(100).toISOString(), last: at(150).toISOString(), building: '住宅', sources: 2, url: 'f-n-abc1234.html' },
+      { id: 'n-old0001', pref: '東京都', city: '港区', town: '', first: at(-2000).toISOString(), last: at(-2000).toISOString(), url: 'f-n-old0001.html' },
+      { id: 'n-bad0001', pref: '東京都', city: '港区', town: '', first: at(100).toISOString(), last: at(150).toISOString(), url: 'https://evil.example/f-n-x.html' },
+      { id: 'n-bad0002', pref: '東京都', city: 'どこか市', town: '', first: at(100).toISOString(), last: at(150).toISOString(), url: 'f-n-bad0002.html' }] };
+    const calls = []; const env2 = { ...env, __fetch: async u => { calls.push(u); return new Response(JSON.stringify(pj), { headers: { 'Content-Type': 'application/json' } }); } };
+    let l = await J(await handle(req('GET', '/api/live?hours=6'), env2, at(210)));
+    const la2 = l.incidents.find(x => x.id === a.incident), ld2 = l.incidents.find(x => x.id === d.incident);
+    ok('url: ページを公開済みの火事は静的なページ・urlReady', la2.url === 'https://example.jp/kaji23/f-o-' + a.incident + '.html' && la2.urlReady === true && calls[0] === 'https://example.jp/kaji23/data/live_pages.json', JSON.stringify(la2.url));
+    ok('url: ページのファイル名でないものは使わない（fire.html?id=・urlReady false）', ld2.url === 'https://example.jp/kaji23/fire.html?id=' + d.incident && ld2.urlReady === false);
+    ok('報道の火事は既定では入れない', l.incidents.length === 5 && l.incidents.every(x => x.source !== 'news') && !('pagesAt' in l));
+    l = await J(await handle(req('GET', '/api/live?hours=6&include=news'), env2, at(210.5)));
+    const nw = l.incidents.filter(x => x.source === 'news');
+    ok('include=news: 範囲内・正しい場所・ページのファイル名の報道だけ', nw.length === 1 && nw[0].id === 'n-abc1234' && nw[0].url === 'https://example.jp/kaji23/f-n-abc1234.html' && nw[0].urlReady === true && nw[0].place === '港区白金' && nw[0].news.building === '住宅' && l.incidents.length === 6 && l.pagesAt === pj.generatedAt, JSON.stringify(nw));
+    ok('include=news: 発表と報道を合わせて新しい順', l.incidents.every((x, i, arr) => i === 0 || arr[i - 1].last >= x.last), l.incidents.map(x => x.last).join(','));
+    ok('サイトの対応表は1分間使い回す', calls.length === 1);
+    const env3 = { ...env, __fetch: async () => { throw new Error('down'); } };
+    l = await J(await handle(req('GET', '/api/live?hours=6&include=news'), env3, at(212)));
+    ok('対応表が取れなくても一覧は返す（url は fire.html?id=・報道なし）', l.incidents.length === 5 && l.incidents.every(x => x.urlReady === false && /fire\.html\?id=/.test(x.url)) && l.pagesAt === null);
+    ok('liveUrl: 対応表がなければ fire.html?id=', liveUrl('https://s', null, 'x y').url === 'https://s/fire.html?id=x%20y'); }
   r = await handle(req('GET', '/api/town?ward=北区&town=赤羽西'), env, at(300)); const town = await J(r);
   ok('町ページ: その町の火事と掲示板', town.incidents.length === 2 && town.comments.length === 2, `火事${town.incidents.length} 口コミ${town.comments.length}`);
   r = await handle(req('GET', '/api/town?ward=北区&town=赤羽'), env, at(300)); const akabane = await J(r);

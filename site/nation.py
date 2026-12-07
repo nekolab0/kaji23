@@ -69,6 +69,7 @@ _ab_path = RAW / 'news_absorbed.json'
 NEWS_ABSORBED = json.load(open(_ab_path, encoding='utf-8')).get('absorbed', {}) if _ab_path.exists() else {}
 from absorb import should_absorb, prune_absorbed   # 添えるかの判定（absorb_test.py で確かめる）
 NEWS_ALIAS = {}   # この回に実際に添えた分（報道の id → 発表の id）。build.py の fire_href がリンク先に使う
+OFFICIAL_PAGE = {}   # 発表の id → その火事が載るページの fid（build.py の live_pages。受付サーバーの /api/live が url・urlReady に使う。改修 B の PR4）
 for oid, v in sorted(OFFICIAL.items(), key=lambda kv: (kv[0].startswith('o-b-'), kv[0])):   # 受付サーバーの分（火事のページがある）を先に
     pref, city, town, day, kind, at, sname, surl, status = (list(v) + [''] * 9)[:9]
     if status == '誤報' or v[2] in NOT_A_FIRE_TOWN: continue
@@ -81,16 +82,17 @@ for oid, v in sorted(OFFICIAL.items(), key=lambda kv: (kv[0].startswith('o-b-'),
     if hit is None:   # 町名のない報道と同じ日・同じ市区町村
         hit = next((r for r in _news_city_day.get((pref, city, day), []) if not r['town'] or not town), None)
     if hit is not None:
-        if hit.get('absorbed'): continue   # 別の発表のページに添えた報道
+        if hit.get('absorbed'): OFFICIAL_PAGE[oid] = hit['absorbed']; continue   # 別の発表のページに添えた報道
         if 'official' not in hit and (pref, city) in CODE_OF and should_absorb(hit['aid'], oid, NEWS_ABSORBED, _FIRST_SEEN):   # site/absorb.py
-            hit['absorbed'] = oid; NEWS_ABSORBED[hit['aid']] = oid; NEWS_ALIAS[hit['aid']] = oid
+            hit['absorbed'] = oid; NEWS_ABSORBED[hit['aid']] = oid; NEWS_ALIAS[hit['aid']] = oid; OFFICIAL_PAGE[oid] = oid
             RECORDS.append({'aid': oid, 'fid': oid, 'pref': pref, 'city': city, 'town': hit['town'] or town, 'day': day, 'x': hit['x'], 'official': o})
             continue
-        hit.setdefault('official', o)
+        hit.setdefault('official', o); OFFICIAL_PAGE[oid] = hit['fid']
         if not hit['town'] and town: hit['town'] = town
         continue
     if (pref, city) not in CODE_OF: continue
     RECORDS.append({'aid': oid, 'fid': oid, 'pref': pref, 'city': city, 'town': town, 'day': day, 'x': None, 'official': o})
+    OFFICIAL_PAGE[oid] = oid
 _n_drop = prune_absorbed(NEWS_ABSORBED, {r['aid'] for r in RECORDS if r['fid'].startswith('n-')}, NEWS_ALIAS)   # site/absorb.py
 print(f'報道を発表のページに添えた：{len(NEWS_ALIAS)}件（記録 {len(NEWS_ABSORBED)}組・この回に外した組 {len(_n_drop)}）')
 RECORDS[:] = [r for r in RECORDS if not r.get('absorbed')]

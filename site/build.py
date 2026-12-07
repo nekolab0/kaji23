@@ -1298,6 +1298,30 @@ def moved_pages(pages):
         n += 1
     return n
 
+def live_pages(pages, days=3):
+    """受付サーバーの /api/live が読む、直近の火事とそのページの対応（改修 B の PR4・seo/decisions.md 2026-12-06）。
+    official … 受付サーバーの火事の id → ページのファイル名（発表のページ f-o- か、まとまった先の報道のページ f-n-）
+    news …… 消防の発表がまだない報道の火事（自殺などに関わる記事は出さない）
+    この回に中身のあるページとして出したものだけを載せる（移動ページ・まだないページは載せない。受付サーバーは urlReady: false にする）"""
+    since = (datetime.datetime.now(JST).date() - datetime.timedelta(days=days)).isoformat()
+    official = {}
+    for oid, fid in OFFICIAL_PAGE.items():
+        if oid.startswith('o-b-') or not oid.startswith('o-'): continue   # さかのぼって取り込んだ分は受付サーバーの火事ではない
+        v = OFFICIAL.get(oid) or []
+        if len(v) < 4 or (v[3] or '') < since: continue
+        href = fire_href(fid)
+        if href in pages: official[oid[2:]] = href
+    news = []
+    for r in RECORDS:
+        x = r.get('x')
+        if not x or not r['fid'].startswith('n-') or r.get('official') or x.get('sensitive') or (r['day'] or '') < since: continue
+        href = fire_href(r['fid'])
+        if href not in pages: continue
+        news.append({'id': r['fid'], 'pref': r['pref'], 'city': r['city'], 'town': r['town'] or '', 'first': x.get('first') or r['day'],
+                     'last': x.get('last') or x.get('first') or r['day'], 'building': x.get('building') or '', 'sources': len(x.get('sources') or []), 'url': href})
+    news.sort(key=lambda n: n['last'], reverse=True)
+    return {'generatedAt': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'site': SITE_URL, 'official': official, 'news': news}
+
 def not_found_page():
     """GitHub Pages が、ないページのかわりに出すページ（404.html）"""
     body = '''<div class="wrap"><section class="hero"><h1>ページが見つかりません</h1>
@@ -1404,6 +1428,7 @@ def build(report=None):
     # 検索エンジン向け: サイトマップと robots.txt（独自ドメインに移すと robots.txt がドメインの直下に置かれて有効になる）
     skip = {'fire.html', 'town.html', '404.html'}   # 中身が URL のパラメータで変わるページは載せない
     n_moved = moved_pages(pages)   # page_lastmod が前回のページ一覧を上書きする前に呼ぶ
+    (DIST / 'data' / 'live_pages.json').write_text(json.dumps(live_pages(pages), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')   # 受付サーバーの /api/live 用（改修 B の PR4）
     lastmod = page_lastmod({fn: h for fn, h in pages.items() if fn not in skip})
     fire_first_seen(pages)
     # 90日より前の火事のページは定型文が中心なので、サイトマップからは外す（ページは残し、町・市区町村のページからたどれる）。
