@@ -8,7 +8,7 @@ Muse の手で投稿する TikTok・YouTube ショート・note・はてなブ�
 
 ## 練馬区石神井台（12月7日 14:24・期限 12月8日 2:24）
 
-**bsky**（リンク：https://kajisoku.jp/f-n-7aehk61.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+**bsky**（リンク：https://kajisoku.jp/f-n-1bpi2vj.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
 ```
 【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
 #火事 #練馬
@@ -17,18 +17,18 @@ Muse の手で投稿する TikTok・YouTube ショート・note・はてなブ�
 **misskey**
 ```
 【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-7aehk61.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+https://kajisoku.jp/f-n-1bpi2vj.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
 #火事 #練馬
 ```
 
 **mastodon**
 ```
 【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-7aehk61.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+https://kajisoku.jp/f-n-1bpi2vj.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
 #火事 #練馬
 ```
 
-**threads**（リンク：https://kajisoku.jp/f-n-7aehk61.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+**threads**（リンク：https://kajisoku.jp/f-n-1bpi2vj.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
 ```
 【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
 ```
@@ -39,7 +39,7 @@ https://kajisoku.jp/f-n-7aehk61.html?utm_source=mastodon&utm_medium=social&utm_c
 #火事 #練馬
 ```
 
-**facebook**（リンク：https://kajisoku.jp/f-n-7aehk61.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+**facebook**（リンク：https://kajisoku.jp/f-n-1bpi2vj.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
 ```
 【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
