@@ -6,6 +6,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const RAW = path.join(ROOT, 'data', 'raw');
+// 消防の発表のページ（f-o-）に添えた報道（報道の id → 発表の id。site/nation.py・改修 B の PR3）。リンクは発表のページを指す
+const ABSORBED = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAW, 'news_absorbed.json'), 'utf8')).absorbed || {}; } catch { return {}; } })();
 const OUT = path.join(ROOT, 'verify');
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -261,7 +263,7 @@ const valOf = src => { const m = z2h(String(src).split('＝').pop()).replace(/,/
     const t = model.towns.find(t => t.ward === (x.city || x.ward) && t.base === x.town);
     if (!t) { newsBad.push(`${x.id}:町ページなし`); continue; }
     const h = fs.readFileSync(path.join(DIST, t.file), 'utf8');
-    if (!h.includes(encodeURIComponent('n-' + x.id).replace(/%2D/g, '-')) && !h.includes('n-' + x.id)) newsBad.push(`${t.file}:報道が出ていない`);
+    if (!h.includes(encodeURIComponent('n-' + x.id).replace(/%2D/g, '-')) && !h.includes('n-' + x.id) && !(ABSORBED[x.id] && h.includes('f-' + ABSORBED[x.id] + '.html'))) newsBad.push(`${t.file}:報道が出ていない`);
   }
   await page.goto('file://' + path.join(DIST, 'index.html'));
   // 「最近報道された火事」は12件。その上の「直近24時間の主な火事」（E014）は別に数える：3件まで・配慮の要る記事は出さない
@@ -269,7 +271,7 @@ const valOf = src => { const m = z2h(String(src).split('＝').pop()).replace(/,/
   if (topNews !== Math.min(12, news.incidents.length)) newsBad.push(`トップ:表示${topNews}`);
   const feat = await page.$$eval('section[aria-labelledby="feat"] .news-item a.place', as => as.map(a => decodeURIComponent(a.getAttribute('href'))));
   if (feat.length > 3) newsBad.push(`トップの主な火事:${feat.length}件（3件まで）`);
-  const sensIds = new Set(news.incidents.filter(x => x.sensitive).map(x => `f-n-${x.id}.html`));
+  const sensIds = new Set(news.incidents.filter(x => x.sensitive).flatMap(x => [`f-n-${x.id}.html`, ...(ABSORBED[x.id] ? [`f-${ABSORBED[x.id]}.html`] : [])]));
   feat.forEach(h => { if (sensIds.has(h)) newsBad.push(`トップの主な火事:配慮の要る記事 ${h}`); });
   const featAll = await page.$$eval('.news-item', els => els.length);
   if (featAll !== topNews + feat.length) newsBad.push(`トップ:一覧の外に報道 ${featAll - topNews - feat.length}件`);
