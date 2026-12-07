@@ -6,8 +6,21 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const RAW = path.join(ROOT, 'data', 'raw');
-// 消防の発表のページ（f-o-）に添えた報道（報道の id → 発表の id。site/nation.py・改修 B の PR3）。リンクは発表のページを指す
-const ABSORBED = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAW, 'news_absorbed.json'), 'utf8')).absorbed || {}; } catch { return {}; } })();
+// 消防の発表のページ（f-o-）に添えた報道（報道の id → 発表の id。site/nation.py・改修 B の PR3）。リンクは発表のページを指す。
+// 記録（news_absorbed.json）にあるだけでは認めない：この回の生成で f-n-{id}.html が、その発表のページへの移動ページになっている組だけ
+// （検証役の指摘：古い組を認めると、町ページの「報道が出ていない」の漏れを、同じ町の発表のリンクで見逃す）
+const ABSORBED = (() => {
+  let all = {};
+  try { all = JSON.parse(fs.readFileSync(path.join(RAW, 'news_absorbed.json'), 'utf8')).absorbed || {}; } catch { return {}; }
+  const ok = {};
+  for (const [id, oid] of Object.entries(all)) {
+    try {
+      const h = fs.readFileSync(path.join(DIST, `f-n-${id}.html`), 'utf8');
+      if (h.includes(`content="0;url=f-${oid}.html"`)) ok[id] = oid;
+    } catch {}
+  }
+  return ok;
+})();
 const OUT = path.join(ROOT, 'verify');
 fs.mkdirSync(OUT, { recursive: true });
 

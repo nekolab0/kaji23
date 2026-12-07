@@ -67,6 +67,7 @@ _fs_path = RAW / 'fire_first_seen.json'
 _FIRST_SEEN = json.load(open(_fs_path, encoding='utf-8')) if _fs_path.exists() else {}
 _ab_path = RAW / 'news_absorbed.json'
 NEWS_ABSORBED = json.load(open(_ab_path, encoding='utf-8')).get('absorbed', {}) if _ab_path.exists() else {}
+from absorb import should_absorb, prune_absorbed   # 添えるかの判定（absorb_test.py で確かめる）
 NEWS_ALIAS = {}   # この回に実際に添えた分（報道の id → 発表の id）。build.py の fire_href がリンク先に使う
 for oid, v in sorted(OFFICIAL.items(), key=lambda kv: (kv[0].startswith('o-b-'), kv[0])):   # 受付サーバーの分（火事のページがある）を先に
     pref, city, town, day, kind, at, sname, surl, status = (list(v) + [''] * 9)[:9]
@@ -81,8 +82,7 @@ for oid, v in sorted(OFFICIAL.items(), key=lambda kv: (kv[0].startswith('o-b-'),
         hit = next((r for r in _news_city_day.get((pref, city, day), []) if not r['town'] or not town), None)
     if hit is not None:
         if hit.get('absorbed'): continue   # 別の発表のページに添えた報道
-        if ('official' not in hit and (pref, city) in CODE_OF
-                and (NEWS_ABSORBED.get(hit['aid']) == oid or (f'f-{oid}.html' in _FIRST_SEEN and f'f-n-{hit["aid"]}.html' not in _FIRST_SEEN))):
+        if 'official' not in hit and (pref, city) in CODE_OF and should_absorb(hit['aid'], oid, NEWS_ABSORBED, _FIRST_SEEN):   # site/absorb.py
             hit['absorbed'] = oid; NEWS_ABSORBED[hit['aid']] = oid; NEWS_ALIAS[hit['aid']] = oid
             RECORDS.append({'aid': oid, 'fid': oid, 'pref': pref, 'city': city, 'town': hit['town'] or town, 'day': day, 'x': hit['x'], 'official': o})
             continue
@@ -91,6 +91,8 @@ for oid, v in sorted(OFFICIAL.items(), key=lambda kv: (kv[0].startswith('o-b-'),
         continue
     if (pref, city) not in CODE_OF: continue
     RECORDS.append({'aid': oid, 'fid': oid, 'pref': pref, 'city': city, 'town': town, 'day': day, 'x': None, 'official': o})
+_n_drop = prune_absorbed(NEWS_ABSORBED, {r['aid'] for r in RECORDS if r['fid'].startswith('n-')}, NEWS_ALIAS)   # site/absorb.py
+print(f'報道を発表のページに添えた：{len(NEWS_ALIAS)}件（記録 {len(NEWS_ABSORBED)}組・この回に外した組 {len(_n_drop)}）')
 RECORDS[:] = [r for r in RECORDS if not r.get('absorbed')]
 _ab_path.write_text(json.dumps({'note': '消防の発表のページ（f-o-）に添えた報道（報道の id → 発表の id）。site/nation.py・build.py の moved_target', 'absorbed': dict(sorted(NEWS_ABSORBED.items()))}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 RECORDS.sort(key=lambda r: (r['day'], (r['x'] or {}).get('first', '') or (r.get('official') or {}).get('at', '')), reverse=True)
