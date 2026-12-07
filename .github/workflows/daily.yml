@@ -40,8 +40,8 @@ jobs:
         run: node collector/official_run.mjs
       - name: 受付サーバーのテスト
         run: node --no-warnings worker/test.mjs && node --no-warnings worker/official.test.mjs && node --no-warnings worker/mail.test.mjs && node --no-warnings worker/xposts.test.mjs && node --no-warnings worker/phone.test.mjs && node --no-warnings worker/push.test.mjs
-      - name: 生成・検査
-        env: { SITE_URL: '${{ vars.SITE_URL }}', SITE_OPERATOR: '${{ vars.SITE_OPERATOR }}', SITE_CONTACT: '${{ vars.SITE_CONTACT }}', CF_BEACON_TOKEN: '${{ vars.CF_BEACON_TOKEN }}' }
+      - name: 生成・検査（生成と検査を1回ずつ。新しい火事のページを早く出す。改修 B の PR5）
+        env: { ONE_PASS: '1', SITE_URL: '${{ vars.SITE_URL }}', SITE_OPERATOR: '${{ vars.SITE_OPERATOR }}', SITE_CONTACT: '${{ vars.SITE_CONTACT }}', CF_BEACON_TOKEN: '${{ vars.CF_BEACON_TOKEN }}' }
         run: cd site && NODE_PATH=$(npm root -g) ./run_all.sh
       - name: 失敗したときに検査結果を残す（どの検査で落ちたかを Artifacts の verify-report で見られる）
         if: failure()
