@@ -25,7 +25,7 @@ jobs:
           if echo "$files" | grep -Ev '^(data|verify|seo|ops)/|\.md$' | grep -q .; then echo "heavy=true" >> "$GITHUB_OUTPUT"; else echo "heavy=false" >> "$GITHUB_OUTPUT"; echo "文書・データだけの変更なので、重い検査は飛ばします"; fi
       - uses: actions/checkout@v5
       - name: 数字のまとめのテスト（ops/。軽いので文書・データだけの PR でも動かす。2026-12-01〜）
-        run: python3 ops/refhosts_test.py
+        run: python3 ops/refhosts_test.py && python3 site/absorb_test.py
       - uses: actions/setup-node@v5
         if: steps.scope.outputs.heavy == 'true'
         with: { node-version: 22 }

@@ -176,6 +176,8 @@ def jtime(iso):
 def news_fire_id(x): return 'n-' + x['id']
 def fire_href(fid):
     """報道された火事は、検索エンジンにも載る固定ページ（f-<ID>.html）。目撃報告の火事は fire.html?id= のまま"""
+    if fid.startswith('n-'):   # 消防の発表のページに添えた報道は、そのページへ（nation.py の NEWS_ALIAS・改修 B の PR3）
+        fid = globals().get('NEWS_ALIAS', {}).get(fid[2:], fid)
     return f'f-{fid}.html' if fid.startswith(('n-', 'o-')) else f'fire.html?id={quote(fid)}'
 def town_link(ward, town):
     """町名から町ページへのリンク先（なければ区ページ）"""
@@ -1241,6 +1243,8 @@ def _news_pages_on(pages, p, c, day):
 def moved_target(fn, pages):
     stem = fn[:-5]
     if stem.startswith('f-n-'):
+        oid = NEWS_ABSORBED.get(stem[4:])   # 消防の発表のページに添えた報道（nation.py・改修 B の PR3）は、その発表のページへ
+        if oid and f'f-{oid}.html' in pages: return f'f-{oid}.html'
         pl = news_page_place(fn)
         if pl:
             p, c, t, day = pl
@@ -1279,6 +1283,7 @@ def moved_pages(pages):
     if old.exists():
         for fn in json.loads(old.read_text(encoding='utf-8')):
             if fn.startswith(('f-', 'm-')): moved.setdefault(fn, today)
+    for aid in NEWS_ABSORBED: moved.setdefault(f'f-n-{aid}.html', today)   # 発表のページに添えた報道の URL も移動ページにする（改修 B の PR3）
     limit = (datetime.datetime.now(JST).date() - datetime.timedelta(days=365)).isoformat()
     moved = {fn: d for fn, d in moved.items() if fn not in pages and d >= limit}
     path.write_text(json.dumps(dict(sorted(moved.items())), ensure_ascii=False, indent=0), encoding='utf-8')
