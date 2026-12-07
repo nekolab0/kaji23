@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T06:27:04+00:00",
+ "generatedAt": "2026-12-07T07:21:08+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -10,6 +10,41 @@
   "facebook"
  ],
  "items": [
+  {
+   "id": "n-7aehk61",
+   "kind": "fire_post",
+   "first": "2026-12-07T05:24:00+00:00",
+   "expires": "2026-12-07T17:24:00+00:00",
+   "page": "https://kajisoku.jp/f-n-7aehk61.html",
+   "place": "練馬区石神井台",
+   "posts": {
+    "bsky": {
+     "text": "【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #練馬",
+     "url": "https://kajisoku.jp/f-n-7aehk61.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
+     "image": "https://kajisoku.jp/og/f/f-n-7aehk61.png",
+     "title": "練馬区石神井台の火事｜火事速",
+     "desc": "12月7日 14:24ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
+    },
+    "misskey": {
+     "text": "【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-7aehk61.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #練馬"
+    },
+    "mastodon": {
+     "text": "【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-7aehk61.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #練馬"
+    },
+    "threads": {
+     "text": "【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
+     "url": "https://kajisoku.jp/f-n-7aehk61.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
+    },
+    "instagram": {
+     "text": "【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #練馬",
+     "image": "https://kajisoku.jp/og/f/f-n-7aehk61.png"
+    },
+    "facebook": {
+     "text": "【火事】12月7日 14:24ごろ、練馬区石神井台で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
+     "url": "https://kajisoku.jp/f-n-7aehk61.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
+    }
+   }
+  },
   {
    "id": "n-東京都-江戸川区-江戸川-2026-12-06",
    "kind": "fire_post",
