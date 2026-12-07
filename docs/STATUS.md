@@ -87,7 +87,7 @@
 ## 3. 未完了の作業
 
 ### 開いたままの PR
-- **（この PR・自動・2026-12-07）** E016 の判定で不採用→元に戻す：`site/nation.py` の `x_drafts_md` を A だけにし、`x_week_form` を外した（`x_post_text` の B 用の形は残っているが使っていない）。手元の生成で `ops/x_drafts/latest.md` が A の形になり、`check_social.py` は問題0件。`check` と検証役が合格ならマージし、`daily` の公開を待つ。残っていたら翌日の回の最初に片付ける
+- **#110（自動・2026-12-07 01:07 UTC マージ）** `check` は約46分で合格（00:20→01:06 UTC）、検証役（Sonnet）合格のあとマージ。`gate` は成功。同じコミット cb26eaa の `daily`（push の回・run 47726953325）は前の回の順番待ちのあと 02:06 UTC（マージから60分）でまだ build 中。**公開の結果は不明**。翌日の回の最初に確かめる。E016 の判定で不採用→元に戻す：`site/nation.py` の `x_drafts_md` を A だけにし、`x_week_form` を外した（`x_post_text` の B 用の形は残っているが使っていない）。手元の生成で `ops/x_drafts/latest.md` が A の形になり、`check_social.py` は問題0件。`check` と検証役が合格ならマージし、`daily` の公開を待つ。残っていたら翌日の回の最初に片付ける
 - **#109（チャット・2026-12-06 22:59 UTC〜）** 改修 B の PR2（新しい報道件に固定の id）。チャットで進行中。**チャットでマージするときは `check` の合格を待つ**（#108 は `check` の途中でマージして `gate` が失敗した）
 - **（チャット・`chat/fire-page-stay`・2026-12-02）** E024：火事のページの5欄（地図・経過・気象・この場所の記録・次に見る）。`site/assets/site.js` の `fireExtras`・`site/build.py` の `FIRE_TOP_SECS`・`site/trend.py` の `trend_files`・`risk_js`・`collector/jma_warn.mjs`（とテスト）・`daily.yml`・`check.yml`。マージ後の `daily` で `data/risk.js` が `ok:true` になるか（気象庁の JSON を Actions から読めるか）は**不明**。読めなければ気象の欄は出ないだけで、ほかは動く
 - **（この PR・自動・2026-12-06）** E028：`g-jukeiki` の交換時期の道具の月不明の直し（`site/guides.py` の `jukeiki_checker`・`site/jukeiki_test.mjs`・`site/run_all.sh`）。手元の生成でテスト合格、直す前の式では10件不合格、Chromium（375px）で 2026年・月不明／2018年6月／「2001年より前」の表示とスクリプトエラーなしを確かめた。`check` と検証役が合格ならマージし、`daily` の公開を待つ。残っていたら翌日の回の最初に片付ける
