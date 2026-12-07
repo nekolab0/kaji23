@@ -1,42 +1,71 @@
 {
   "_note": "週次レポートの要点（docs/autopilot.md 3章の6）。運営者のダッシュボードが GitHub から直接読む。数字は書かない（ops/metrics/ から読む）。毎週の回で上書きする。",
-  "date": "2026-11-30",
-  "report": "ops/reports/weekly-2026-11-30.md",
-  "headline": "Google の登録は3週続けてトップの1件のまま。PV は X からの共有で増えたが、投稿のない日は 30 前後に戻る。",
+  "date": "2026-12-07",
+  "report": "ops/reports/weekly-2026-12-07.md",
+  "headline": "Google の登録は4週続けてトップの1件のまま。PV は X の共有で 1.5倍になったが、掲載までの分数が悪くなった。",
   "did": [
-    "トップの主な火事と X 用の投稿文（E014）、fire.html の近くの火事と通知（E015）、X の投稿の A/B（E016）",
-    "週の火事まとめ weekly.html（E017）、報道の作り直し（E018）、週のまとめの SNS 素材（E019）、報告欄の静的 HTML（E020）、件数の不一致の検査（E021）",
-    "チャット：Bluesky・Threads の自動投稿、公式アカウントの sameAs、AdSense 不承認の対応方針、アフィリエイト"
+    "配信先の参照元の数え漏れの直し（E022）、信頼性ページを分けた（E023）、火事のページに地図・経過・気象・この場所の記録（E024）",
+    "交換時期チェッカー（E025・E028）、g-jukeiki のアイキャッチ（E026）、週のまとめの note・はてなの文面に下層への入口（E027）",
+    "チャット：SEO 担当を直接呼べるように、X に都内の火事が流れない件の判断と改修 B の PR1、手元の写しの同期と PR の説明の決まり"
   ],
   "learned": [
-    "PV を動かしているのは今も X の投稿だけ。投稿のない日は 30 前後に戻る",
-    "Google の登録が進まないのは品質の見え方の問題。ページを減らすより、残すページの固有の中身を増やす方を優先する",
-    "検索から来ているのは Bing だけ（7日で 47 PV）"
+    "PV を動かしているのは今も X の共有。12/4 の1日で7日分の約3割",
+    "サイトの中に置くだけの読み物・まとめは読まれない（クイズ・週のまとめ・交換時期チェッカー）。外で案内するまでを1つの作業にする",
+    "X の投稿の形の実験（E016）は Muse が x_drafts を使っておらず測れなかった。実験の前に投稿する人の手順に入っているかを確かめる",
+    "Bluesky は2週続けて来訪0"
   ],
   "findings": [
-    {"text": "kaji.news は「70自治体のオープンデータ活用事例に掲載」と書いている。デジタル庁の応募は代表者名が必須で、本名を出さない決まりと食い違う恐れ", "url": "https://kaji.news/about/#media"},
-    {"text": "Mueller：ホームだけ登録されるのは一般的な品質の問題。サイトを小さくしても品質はあまり上がらない", "url": "https://www.seroundtable.com/google-crawled-discovered-currently-not-indexed-42507.html"},
-    {"text": "Bing Webmaster Tools に、AI 回答での引用数と検索語が見られる「AI パフォーマンス」が入った", "url": "https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview"},
-    {"text": "配信先ごとの来訪で、Bluesky（go.bsky.app）・はてなブログ・www.threads.com の参照元を数えていない穴（backlog 7.0）", "url": ""}
+    {
+      "text": "Google が12月のコアアップデートを予告（開始日は未定）。展開中に判定日が来た SEO の実験は、終わって7日後に判定する",
+      "url": "https://www.seroundtable.com/google-december-2026-core-update-42615.html"
+    },
+    {
+      "text": "「優先するソース」と Discover のフォローが Google の Favorites に統合。ボタンの属性は google-favorites-btn",
+      "url": "https://seroundtable.com/google-updates-favorites-button-documentation-42685.html"
+    },
+    {
+      "text": "e-Stat ビッグデータ・ポータルに kaji.news のデータが掲載（運営者の欄は個人名なし）。本名を出さずに公的サイトからのリンクを得られる見込み",
+      "url": "https://www.e-stat.go.jp/bigdataportal/dataintro/359"
+    },
+    {
+      "text": "米国の地域ニュースは、事件ログの週ごとのまとめ・件数の記録・自治体の発表で流入を伸ばした。自社の配信から来た読者の滞在は検索の約8倍",
+      "url": "https://www.niemanlab.org/2026/11/newsletters-obits-and-the-worlds-longest-yard-sale-how-some-local-news-sites-saw-their-traffic-spike/"
+    },
+    {
+      "text": "深夜の地震速報では地域の LINE オープンチャットが X より早かった（地域のオープンチャットは数万以上）",
+      "url": "https://www.businessinsider.jp/article/2609-reiwa-bosai-newsletter/"
+    }
   ],
   "approvals": [],
   "asks": [
-    {"title": "Search Console で feed.xml をサイトマップとして送信", "detail": "サイトマップ → 新しいサイトマップの追加に feed.xml と入れて送信（5分）", "since": "2026-11-25"},
-    {"title": "Bing Webmaster Tools のスクリーンショット2枚", "detail": "「検索のパフォーマンス」（直近28日・検索語つき）と「AI パフォーマンス」", "since": "2026-11-30"},
-    {"title": "X で週のまとめを告知（Muse・今週は B の形）", "detail": "本文はリンクなし、自分の返信に https://kajisoku.jp/weekly.html?utm_source=x 。文面は週次レポートに", "since": "2026-11-30"}
+    {
+      "title": "Muse の X 投稿のルールを切り替える",
+      "detail": "Desktop/Claude/kajisoku/muse_rule_update_2026-12-06_v2.md を Muse に渡す。あわせて交換時期チェッカーの告知を1本（文面は週次レポート）",
+      "since": "2026-12-06"
+    },
+    {
+      "title": "e-Stat ビッグデータ・ポータルの申し込みフォームで、実名が必須かを見る",
+      "detail": "https://www.e-stat.go.jp/bigdataportal/application 。実名が要らなければ申し込みの文面を Claude が用意する",
+      "since": "2026-12-07"
+    },
+    {
+      "title": "本番の robots.txt とクロールの確認（10分）",
+      "detail": "robots.txt に Cloudflare が足した Disallow がないか、Search Console のクロールの統計で 11/23 前後にエラーが増えていないか",
+      "since": "2026-11-30"
+    }
   ],
   "muse": [
-    "12/1（火）以降：ops/social/weekly/2026-11-23/ の post.md と画像を note・はてなブログに投稿",
+    "12/8（火）以降：ops/social/weekly/2026-11-30/ の post.md と画像を note・はてなブログに投稿（「あわせて見る」の3行を残す）",
     "YouTube のチャンネル作成（アカウント作成の一覧の残りはこれだけ）"
   ],
   "next": [
-    "登録：残すページの固有の中身を増やす（fire.html の固有の情報、火事発生マップ #81）",
-    "PV：X の A/B（E016・12/7 判定）を続け、fire.html から読み物・週のまとめへの入口を足す",
-    "計測：配信先の参照元の数え漏れを直し、Bluesky・Threads の来訪を2週見てから投稿の上限を判断する"
+    "D：掲載までの中央値が 66→82分に悪化した原因を見る",
+    "PV：Bluesky の上限を半分にし、通知の欄に「家族の町も通知できます」を足す",
+    "登録：12月のコアアップデートの展開中は、同じ型の SEO の変更を重ねない"
   ],
   "revenue": {
-    "bottleneck": "枠のある読み物が読まれていない（7日で g-taika-itoigawa の 2 PV だけ）。PV の 74% を占める fire.html から読み物への入口がない",
-    "action": "backlog 5.0「fire.html の下に季節の備えの読み物を1本だけ案内する（商品は出さない）」を足した",
-    "note": "AdSense は 11/28 不承認（再申請は条件がそろってから）。忍者AdMax は見送り。アフィリエイトのクリック・注文は不明"
+    "bottleneck": "枠のある読み物が読まれていない（7日で /g- は g-kajidoko の 4 PV だけ）。AdSense の再申請の条件は残り6つ",
+    "action": "再申請の条件の「件数の不一致の検査」に印を付けた（E021 の採用）。交換時期チェッカーの X での告知を運営者へのお願いに入れた",
+    "note": "AdSense は 11/28 不承認。忍者AdMax は見送り。アフィリエイトのクリック・注文は不明"
   }
 }
