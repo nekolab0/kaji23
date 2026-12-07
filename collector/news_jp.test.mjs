@@ -161,6 +161,16 @@ let extra = 0;
   assignNewsIds(f, prevF, []); const nf = dropReattributed(f, prevF); assignNewsIds(f, prevF, []);
   extra++;
   if (nf === 0 && f.length === 1 && f[0].id === 'abc1234') ok++; else fails.push('新しい形式の id の続き ' + nf + ' ' + JSON.stringify(f.map(x => x.id)));
+  // 別の火事の記事を外して日付が変わっても、前の回の続きなら id と key は前の回のまま（次の回も同じ id に当たる。PR #109 の検証役の指摘）
+  const LD7 = 'https://news.google.com/rss/articles/DEAD7?oc=5', LK7 = 'https://news.google.com/rss/articles/KEEP7?oc=5';
+  const g = extractFireNewsJP([{ title: '墨田区向島で住宅火災 1人死亡', link: LD7, pubDate: t(40), source: 'B' },
+    { title: '墨田区向島で住宅火災 けが人', link: LK7, pubDate: t(6), source: 'F' }], geo, { now, maxAgeHours: 48 });
+  const kg = g[0] && g[0].key;
+  const prevG = [{ id: 'old7777', key: '東京都-墨田区-向島-2026-10-31', sources: [{ name: 'B', link: LD7 }] }, { id: 'abc7777', key: kg, sources: [{ name: 'F', link: LK7 }] }];
+  assignNewsIds(g, prevG, []); const ng = dropReattributed(g, prevG); const ng2 = assignNewsIds(g, prevG, []);
+  extra++;
+  if (ng === 1 && ng2 === 0 && g.length === 1 && g[0].id === 'abc7777' && g[0].key === kg && g[0].first === new Date(t(6)).toISOString()) ok++;
+  else fails.push('前の回の続きは key も変えない ' + ng + ' ' + ng2 + ' ' + kg + ' ' + JSON.stringify(g.map(x => [x.id, x.key, x.first])));
 }
 console.log(`${ok}/${cases.length + 1 + HARM_CASES.length + extra} 合格`); fails.forEach(f => console.log('FAIL ' + f));
 process.exit(fails.length ? 1 : 0);

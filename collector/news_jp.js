@@ -314,10 +314,11 @@ function dropReattributed(fresh, prev) {
     if (!keep.length) { fresh.splice(i, 1); continue; }
     if (!x.members) { x.sources = keep; continue; }
     // 外した記事の時刻・町名・「死亡」などを残さないよう、残った記事から作り直す（2026-11-27。PR #49 の検証役の指摘）
-    const oldId = x.id, same = keep.some(m => (own(m) || new Set()).has(oldId)), town = x.town, chome = x.chome;
+    const oldId = x.id, oldKey = x.key, same = keep.some(m => (own(m) || new Set()).has(oldId)), town = x.town, chome = x.chome;
     x.members = keep; summarizeIncident(x, true);
     // 残った記事が前の回のこの火事のものなら、前の火事の更新として id（と町名）を変えない（変えると同じ火事が別の id で二重になる）
-    if (same) { x.id = oldId; x.town = town; x.chome = chome; x.confidence = x.sources.length >= 2 || x.town ? 'high' : 'low'; }
+    // key も前の回のまま戻す（戻さないと次の回に前の id の key と合わず、新しい id が付いてしまう。2026-12-07・PR #109 の検証役の指摘）
+    if (same) { x.id = oldId; x.key = oldKey; x.town = town; x.chome = chome; x.confidence = x.sources.length >= 2 || x.town ? 'high' : 'low'; }
   }
   return n;
 }

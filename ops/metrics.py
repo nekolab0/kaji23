@@ -178,11 +178,12 @@ m['misread_suspects'] = sorted(f"{k[0]}{k[1]} {k[2] or '（町名なし）'} 毎
 # ---- 守る数字：同じ記事が別の日の火事になっている（2026-11-18 に直した型。collector/news_jp.js の pinKnownPubDates）
 # Google ニュースの RSS は、更新された記事の公開時刻を新しくして返すことがあり、数日前の火事が「今日の火事」として二重に載っていた。
 # 直した日（11/19）より後の日付の火事で、同じ記事（link）が別の日の火事にも使われていたら警告に出す
+# 日付は火事の first から取る（2026-12-07：報道の id が7文字の固定の名前になり、id の末尾から日付を読めなくなったため）
 _by_link = defaultdict(set)
 for x in (load('data/raw/news.json', {}) or {}).get('incidents', []):
-    for s_ in x.get('sources', []): _by_link[s_['link']].add(x['id'])
-m['news_reused_articles'] = sorted({max(ids) for ids in _by_link.values()
-    if len({i[-10:] for i in ids}) > 1 and max(i[-10:] for i in ids) >= '2026-11-19'})
+    for s_ in x.get('sources', []): _by_link[s_['link']].add((x['id'], (x.get('first') or '')[:10]))
+m['news_reused_articles'] = sorted({max(p, key=lambda t: (t[1], t[0]))[0] for p in _by_link.values()
+    if len({d for _, d in p}) > 1 and max(d for _, d in p) >= '2026-11-19'})
 
 # ---- 収集元の読み取り状況（verify/sources_status.json。collector/official_run.mjs が毎回の生成で記録）
 _ss = load('verify/sources_status.json', {}) or {}

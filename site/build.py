@@ -1181,7 +1181,8 @@ def _first_seen_inherit(seen, pages):
     groups = {}
     for fn, v in seen.items():
         if fn.startswith('f-n-') and len(v) == 3 and v[0] and v[1] and v[2] >= since:
-            groups.setdefault(('-'.join(fn.split('-')[:4]), v[1], v[2]), []).append(fn)
+            pl = news_page_place(fn)   # 新しい形式 f-n-{7文字} も場所で組にする（2026-12-07・PR #109 の検証役の指摘）
+            groups.setdefault(((pl[0], pl[1]) if pl else fn, v[1], v[2]), []).append(fn)
     for fns in groups.values():
         fns.sort(key=lambda f: (seen[f][0], f))
         for later in fns[1:]:
