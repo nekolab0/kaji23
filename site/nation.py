@@ -290,26 +290,19 @@ def x_post_text(x, form='one'):
     if form == 'reply': return f'町名ごとの情報・目撃の共有はこちら\n{url}'
     if form == 'body': return f'{head}町名ごとの情報は返信のリンクから\n#火事 #{tag}'
     return f'{head}町名ごとの情報・目撃の共有はこちら\n{url}\n#火事 #{tag}'
-# リンクつきの1投稿（A）と、本文はリンクなし・URL は返信（B）を、日本時間の ISO 週で1週ずつ交互に試す（backlog 2026-11-23 週次）。
-# 偶数週＝A、奇数週＝B。比べる数字は、その週の t.co からの PV（ops/analytics/latest.json の top_referers）。
-def x_week_form(now=None):
-    now = now or datetime.datetime.now(datetime.timezone.utc)
-    w = now.astimezone(JST).isocalendar()[1]
-    return ('A', w) if w % 2 == 0 else ('B', w)
+# X 用の投稿文はリンクつきの1投稿（A）だけにする。
+# 2026-11-25〜12-06 に A と「本文はリンクなし・URL は返信」（B）を1週ずつ交互に試した（E016）が、
+# t.co からの PV は A の週 513・B の週 514 で差がなく（基準は1.2倍）、Muse は x_drafts を使っていない見込みのため（2026-12-07 判定）。
 def x_drafts_md(now=None):
     xs = featured_fires(n=5, now=now)
-    form, week = x_week_form(now)
     lines = ['# X 用の投稿文（自動で毎回作り直す・直近24時間の主な火事）', '',
              '`site/nation.py` の `x_post_text` が作る。投稿する前に、リンク先のページと報道で場所を確かめる。',
              'けが人・亡くなった方のことは書かない（煽らない・二次被害を避ける）。', '',
-             f'**今週（ISO 第{week}週）の形：{form}**　'
-             + ('A＝リンクつきの1投稿。' if form == 'A' else 'B＝本文はリンクなしで投稿し、すぐ自分の投稿への返信で URL を送る。')
-             + 'A と B を1週ずつ交互に試し、週ごとの t.co からの PV で比べる。今週の形だけを使う。', '']
+             '形：リンクつきの1投稿（2026-12-07 に「本文はリンクなし・URL は返信」との交互の試しを終えた・E016）。', '']
     if not xs: lines.append('いま出す火事はありません。')
     for x in xs:
         lines += [f'## {x.get("pref", "")}{x.get("city", x["ward"])}{x.get("town") or ""}（{jtime(x["first"])}）', '']
-        if form == 'A': lines += ['```', x_post_text(x), '```', '']
-        else: lines += ['本文：', '```', x_post_text(x, 'body'), '```', '', '返信：', '```', x_post_text(x, 'reply'), '```', '']
+        lines += ['```', x_post_text(x), '```', '']
     return '\n'.join(lines)
 
 # ---------- X 以外の SNS への投稿キュー（docs/growth.md の C1・backlog G1） ----------
