@@ -239,3 +239,15 @@
 ## 16. llms.txt（2026-11-30 確認）
 - Google は AI 検索の最適化ガイドで、llms.txt や Markdown の版は Google 検索では使わず、置いても順位に良くも悪くも影響しないと明言している（https://searchengineland.com/google-says-llms-txt-files-wont-harm-or-help-your-search-rankings-480264 ）。AI 検索のクローラーもほとんど取りに来ていないという調査が複数ある（https://www.optimizely.com/field-notes/articles/does-llms-txt-work/ ）。火事速では作らない
 - 日本語の検索語はスペースで区切られないので、「8語以上」を数える正規表現 `^(?:\S+\s+){7,}\S+$` は使えない。長い検索語は文字数（`^.{15,}$`）で絞る
+
+## 17. 週次の「外を見る」で確かめたこと（2026-12-07）
+- **2026-11-10〜11-29**：11月のコアアップデートが完了。あわせて Google は **12月のコアアップデートを事前に告知**した（長く複雑な質問への関連性と、パーソナライズの改善。全地域・全言語。開始日は未定）（https://www.seroundtable.com/google-december-2026-core-update-42615.html ・ https://www.optimixed.com/article/google-completes-november-2026-core-update-previews-december-update-14b62d ）。展開中は登録・表示の数字が揺れるので、同じ時期に SEO の変更を重ねると効果を切り分けられない
+- **2026-12-01**：「優先するソース」と Discover の「フォロー」が **Google の「Favorites」に統合**された（検索の AI による概要・AI モード・Discover・ニュース・トップニュース）。Google の説明では今年この機能の利用は7倍超、指定したサイトは2倍の率でクリックされる（https://techcrunch.com/2026/12/01/google-expands-its-tools-for-publishers-as-search-traffic-dries-up/ ）。2026-12-04 のドキュメント更新で、ボタンの新しい属性は `google-favorites-btn`（旧 `google-add-preferred-source-btn` も動く）、`data-label` で「source／creator」の文言を選べる（https://seroundtable.com/google-updates-favorites-button-documentation-42685.html ）。パブリッシャーの「検索プロフィール」も全世界に広がった
+- **2026-12-01**：Search Console の「生成 AI 機能」のレポートに、AI による概要・AI モードからの**クリック数と CTR**、話題ごとの「クエリグループ」、AI 回答に自サイトのリンクが入った割合（AI impression share）が加わった（https://seroundtable.com/google-search-console-generative-ai-data-42650.html ）。火事速は表示がほぼ0なので、段階2に入ってから見る
+- **e-Stat ビッグデータ・ポータル**（総務省）の「データ紹介」に、kaji.news（火事どこ速報）のデータが 2026-09-15 から載っている。運営者の欄は「火事どこ速報運営者」で、個人名はない。タグ「火災」はこの1件だけ。掲載の申し込みは Microsoft Forms（https://www.e-stat.go.jp/bigdataportal/dataintro/359 ・ https://www.e-stat.go.jp/bigdataportal/application ）。申し込みのページには実名・法人の条件は書かれていない（フォームの中身は未確認）。kaji.news の「70自治体の活用事例」に続く、公的サイトからのリンクの例
+- **地域ニュースの伸び方**（Nieman Lab 2026-11-23。Similarweb の推計）：警察の事件ログを週ごとにまとめた記事がトップ以外で最も読まれる（Philomath News）、件数を記録し続けた・自治体の発表を載せた（Oklahoma City Free Press）、山火事の報道で前月比71%増（This Is Reno）。検索から来た読者の滞在は平均26秒、自社のニュースレターから来た読者は3分30秒超（W42ST）（https://www.niemanlab.org/2026/11/newsletters-obits-and-the-worlds-longest-yard-sale-how-some-local-news-sites-saw-their-traffic-spike/ ）
+- **Patch** の「PatchAM」は、郵便番号を入れると地域ごとの AI ニュースレターが届く。購読者1人から生成を始め、2026-03 時点で 14,000 地域・購読者約100万。課題は「別の Springfield」のような地名の取り違え（https://www.cjr.org/feature/hyperlocal-ai-patch-newsletter-million-subscribers.php ）
+- **防災アプリ**：LA・PITA の「ソナエリスト for Life」（2026-11-25）は、地震・津波の警報で家族の安否確認が自動で始まり、備蓄の期限を通知する（https://www.bcnretail.com/news/detail/20261130_682191.html ）。BI Japan のコラム（2026-09-01）は、深夜の緊急地震速報のとき、X の検索より地域の LINE オープンチャット（約700人）のほうが早く反応が得られたと書く。LINE ヤフーによると地域のオープンチャットは数万以上（https://www.businessinsider.jp/article/2609-reiwa-bosai-newsletter/ ）
+- PulsePoint の「What's New」は 2025-06 から更新がなく、新しい機能は確かめられなかった（https://www.pulsepoint.org/whats-new ）
+
+**kaji.news**：今週はページを開かず、検索結果（上の e-Stat）だけで確かめた。
