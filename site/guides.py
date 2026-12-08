@@ -17,6 +17,7 @@ PHOTOS = {
     'cause': ('g-cause.png', 'こんろの鍋から火が上がるイラスト', 'イラストAC'),
     'stats': ('g-stats.png', '「火の用心」のイラスト', 'イラストAC No.643950'),
     'taika-itoigawa': ('g-taika-itoigawa.jpg', '糸魚川駅の駅舎と赤れんがの建物', '写真AC'),
+    'kasai-hoken': ('g-kasai-hoken.jpg', '家と保険の書類と、電話をかける人のイラストと「火災保険の請求は、自分でできる」の文字', 'Canva（デザイン DAHdGukuB9E を書き出し）'),
     'coverage': ('g-coverage.jpg', '日本地図と虫めがねのイラストと「印が少ない＝火事が少ない？」の文字', 'Canva（デザイン DAHdGWhXqr0 を書き出し）'),
     'jukeiki': ('g-jukeiki.jpg', '天井に付いた白い住宅用火災警報器と「火災警報器、10年たっていませんか？」の文字', 'Canva（デザイン DAHcuLCAcG0 を書き出し）'),
 }
@@ -593,6 +594,8 @@ def guide_pages():
         'points': ['大きな地震の火事は、<strong>電気が原因のものが半数以上</strong>', '感震ブレーカーの設置率は<strong>5.2％</strong>（2022年）', '工事の要らない<strong>簡易タイプ</strong>なら自分で付けられる。<strong>認定マーク</strong>を目安に'],
         'tip': ['自治体の補助'], 'warn': ['付けたあとに']},
       'kasai-hoken': {'hero': photo('kasai-hoken'),
+        'figs': {'申請代行': fig(art_daikou_compare(), '自分で請求すれば、手数料はかかりません'),
+                 '請求の流れ': '<figure class="g-fig"><img src="assets/img/g-kasai-hoken-flow.jpg" width="1200" height="600" alt="保険会社に電話、消防署でり災証明書、書類と写真をそろえる、保険金が支払われる、の4つの手順のイラスト" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px"></figure>'},
         'points': ['火災保険の請求は、保険会社に<strong>自分で連絡</strong>すればできる。<strong>申請代行はいらない</strong>（自分でするなら手数料はかからない）', '消防署の<strong>り災証明書</strong>が必要になることがある', 'もらい火でも相手に賠償は求めにくい。<strong>請求の期限は3年</strong>'],
         'warn': ['申請代行', '勧誘に注意'], 'tip': ['請求の流れ']},
       'jukeiki': {'hero': photo('jukeiki'),

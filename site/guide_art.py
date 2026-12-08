@@ -167,3 +167,32 @@ def art_cols(rows, title, top=3, note=''):
         b += f'<text x="{x + bw / 2:.1f}" y="{base + 20}" font-size="{13 if n <= 12 else 11}" fill="{C_INK}" text-anchor="middle">{esc(k)}</text>'
         if i in hi: b += f'<text x="{x + bw / 2:.1f}" y="{base - h - 6:.1f}" font-size="{12 if n <= 7 else 10}" font-weight="700" fill="{C_INK}" text-anchor="middle">{v:,}</text>'
     return _svg(400, 300, b, title)
+
+# ---------- 火災保険の請求（g-kasai-hoken・2026-12-08） ----------
+def art_daikou_compare():
+    """自分で請求する／申請代行に頼むのくらべ（幅400・スマホ向け）。手数料の割合は会社ごとに違うので数字は書かない"""
+    C_OK = '#2e7d4f'
+    def phone(x, y):
+        return (f'<g transform="translate({x},{y})"><rect x="-15" y="-26" width="30" height="52" rx="6" fill="#fff" stroke="{C_INK}" stroke-width="2.5"/>'
+                f'<rect x="-10" y="-19" width="20" height="32" rx="2" fill="{C_BG}"/><circle cx="0" cy="19" r="2.5" fill="{C_INK}"/></g>')
+    def card(y, ok, title, sub, fee_w):
+        col = C_OK if ok else C_RED
+        mark = (f'<circle cx="352" cy="{y + 36}" r="18" fill="none" stroke="{col}" stroke-width="5"/>' if ok else
+                f'<path d="M336,{y + 20} L368,{y + 52} M368,{y + 20} L336,{y + 52}" stroke="{col}" stroke-width="5" stroke-linecap="round"/>')
+        b = f'<rect x="16" y="{y}" width="368" height="168" rx="14" fill="#fff" stroke="{col}" stroke-width="2.5"/>' + mark
+        b += (phone(48, y + 40) if ok else
+              f'<g transform="translate(48,{y + 40})"><rect x="-22" y="-20" width="44" height="40" rx="4" fill="#fff" stroke="{C_INK}" stroke-width="2.5"/><path d="M-22,-20 L0,2 L22,-20" fill="none" stroke="{C_INK}" stroke-width="2.5"/></g>')
+        b += f'<text x="84" y="{y + 34}" font-size="19" font-weight="700" fill="{C_INK}">{esc(title)}</text><text x="84" y="{y + 58}" font-size="15" fill="{C_MUTE}">{esc(sub)}</text>'
+        b += f'<text x="36" y="{y + 98}" font-size="14" fill="{C_MUTE}">受け取る保険金</text>'
+        b += f'<rect x="36" y="{y + 108}" width="{328 - fee_w}" height="34" rx="6" fill="{C_ORG}"/>'
+        if fee_w:
+            b += (f'<rect x="{364 - fee_w}" y="{y + 108}" width="{fee_w}" height="34" rx="6" fill="#fff" stroke="{C_RED}" stroke-width="2" stroke-dasharray="5 4"/>'
+                  f'<text x="{364 - fee_w / 2}" y="{y + 131}" font-size="15" font-weight="700" fill="{C_RED}" text-anchor="middle">手数料</text>')
+        else:
+            b += f'<text x="200" y="{y + 131}" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">手数料 0円で、ぜんぶ受け取れる</text>'
+        return b
+    b = f'<rect width="400" height="430" rx="16" fill="{C_BG}"/>'
+    b += f'<text x="200" y="40" font-size="22" font-weight="700" fill="{C_RED}" text-anchor="middle">申請代行は、いりません</text>'
+    b += card(62, True, '自分で保険会社に電話', '書き方も教えてもらえる', 0)
+    b += card(246, False, '申請代行に頼む', '保険金から手数料が引かれる', 110)
+    return _svg(400, 430, b, '自分で保険会社に電話すれば手数料0円で保険金をぜんぶ受け取れる。申請代行に頼むと、保険金から手数料が引かれる')
