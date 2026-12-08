@@ -35,6 +35,11 @@ ok('地域なしの登録は断る', bad.status === 400);
 const s1 = await (await handle(req('POST', '/api/push/subscribe', { subscription: sub, area: { pref: '新潟県', city: '五泉市', town: '' } }), env, now)).json();
 const s2 = await (await handle(req('POST', '/api/push/subscribe', { subscription: sub, area: { pref: '愛知県', city: '名古屋市中川区', town: '吉津' } }), env, now)).json();
 ok('市区町村・町で登録できる（同じブラウザで複数）', s1.ok && s2.areas.length === 2, JSON.stringify(s2));
+const sub2 = { endpoint: 'https://push.example/send/def', keys: sub.keys };
+await handle(req('POST', '/api/push/subscribe', { subscription: sub2, area: { pref: '東京都', city: '練馬区', town: '' } }), env, now);
+const st = await (await handle(req('GET', '/api/push/stats'), env, now)).json();
+ok('登録の数を返す（端末2・地域3・2か所以上の端末1）。場所と endpoint は返さない', st.devices === 2 && st.areas === 3 && st.multiAreaDevices === 1 && !/push\.example|五泉|練馬/.test(JSON.stringify(st)), JSON.stringify(st));
+await handle(req('POST', '/api/push/unsubscribe', { endpoint: sub2.endpoint }), env, now);
 
 // 火事: 五泉市（市全体の登録に当たる）・名古屋市中川区の別の町（当たらない）・吉津（当たる）
 const ins = (id, pref, ward, town, official, n) => db.prepare('INSERT INTO incidents (id, pref, ward, town, base, first_at, last_at, n, official, official_kind) VALUES (?,?,?,?,?,?,?,?,?,?)').run(id, pref, ward, town, town, now.toISOString(), now.toISOString(), n, official, official ? '建物火災' : null);

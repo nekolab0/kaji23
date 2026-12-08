@@ -122,6 +122,18 @@ m['threads_token_days_left'] = _tt.get('daysLeft') if _tt else None
 m['threads_token_expires'] = _tt.get('expires') if _tt else None
 m['threads_token_source'] = _tt.get('source') if _tt else None
 m['social_status_ok'] = _ss_social is not None
+# Web プッシュ通知の登録の数（受付サーバーの /api/push/stats。場所は返さない。2026-12-08・E029）
+def push_stats():
+    try:
+        url = (os.environ.get('WORKER_URL') or 'https://api.kajisoku.jp').rstrip('/') + '/api/push/stats'
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'kaji23-metrics'}), timeout=20) as r:
+            return json.load(r)
+    except Exception:
+        return None
+_ps = push_stats()
+m['push_devices'] = _ps.get('devices') if _ps else None
+m['push_areas'] = _ps.get('areas') if _ps else None
+m['push_multi_devices'] = _ps.get('multiAreaDevices') if _ps else None
 refs = {x['host']: x['pageviews'] for x in ((an or {}).get('top_referers') or [])}
 m['social_visits_7d'] = None if sc is None else {k: 0 for k in SOCIAL_SRC}
 if sc is not None:
@@ -289,6 +301,7 @@ md = f"""# 今日の数字（{m['date']}）
 | 報道のページの掲載まで6時間超（7日） | {f(m['news_over_6h_7d'])}（{m['news_samples_7d']}件） |
 | 掲載件数（7日平均） | {m['fires_per_day_7d']}件/日（前の7日 {m['fires_per_day_prev7d']}） |
 | 報道の検索の取りこぼし | {'不明（data/raw/news_queries.json がまだない）' if m['news_saturated_last'] is None else f"直近の回で100件の頭打ち {len(m['news_saturated_last'])}本{'（' + '・'.join(m['news_saturated_last'][:6]) + '）' if m['news_saturated_last'] else ''}・7日で取得失敗のあった回 {f(m['news_failed_runs_7d'])}/{f(m['news_query_runs_7d'])}"} |
+| Web プッシュの登録（端末・地域・2か所以上の端末） | {'不明（受付サーバーの状況を読めない）' if m['push_devices'] is None else f"{m['push_devices']}台・{m['push_areas']}か所・{m['push_multi_devices']}台"} |
 | Threads のトークンの残り | {'不明（受付サーバーの状況を読めない）' if not m['social_status_ok'] else 'Threads は未設定' if m['threads_token_days_left'] is None else f"{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} まで・{'D1 で更新済み' if m['threads_token_source'] == 'd1' else 'Secret のまま'}。14日を切ると警告）"} |
 | 公式件のページが移動ページになった数（7日） | {m['fo_moved_7d']}件（これまで {m['fo_moved_total']}件。改修 B の PR3 で0に近づける） |
 | 町名なしの報道件：用途が変わった・6時間超でまとめた（7日） | {f(m['news_x_use_changed_7d'], '件')}・{m['news_x_span_over_6h_7d']}件（町名なしの件 {m['news_x_7d']}件。別の火事が混ざった疑い） |
@@ -329,7 +342,7 @@ md += f"\n索引（sitemap.xml）を Google が読んだ日：{m['sitemap_index_
 
 # 1日1行（同じ日は上書き）
 cols = ['date', 'stage', 'indexed', 'inspected', 'clicks_7d', 'impressions_7d', 'pageviews_7d', 'visits_7d', 'pages_per_visit_7d',
-        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d']
+        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d', 'push_devices', 'push_areas', 'push_multi_devices']
 hp = OUT / 'history.csv'
 hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
 hist = [r for r in hist if r['date'] != m['date']] + [{c: ('' if m.get(c) is None else m.get(c)) for c in cols}]

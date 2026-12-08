@@ -557,6 +557,12 @@
       note.textContent = ios ? 'iPhone では、共有ボタンから「ホーム画面に追加」した火事速を開くと通知を受け取れます。' : 'このブラウザは通知に対応していません。';
       return;
     }
+    // 1台で複数の町を登録できることの案内（実家・家族の町。2026-12-08・E029。HTML は変えず、通知が使えるブラウザだけに出す）
+    if (!$('.push-family', box)) {
+      var fam = el('p', { class: 'small muted push-family' }, '実家や家族の住む町も、その町のページで同じボタンを押すと通知できます（1台で10か所まで）。');
+      fam.appendChild(el('a', { href: 'index.html#nq' }, '町名で探す'));
+      box.appendChild(fam);
+    }
     var on = false;
     function show(v) { on = v; btn.setAttribute('aria-pressed', v ? 'true' : 'false'); btn.textContent = v ? where + 'の火事を通知中（押すと解除）' : where + 'の火事を通知で受け取る'; }
     show(false);
