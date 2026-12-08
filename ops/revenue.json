@@ -4,7 +4,7 @@
   "status": {
     "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
     "admax": "見送り（2026-11-29 運営者の判断。収益がほぼ見込めず、見苦しい広告で信用が下がる懸念）",
-    "affiliate": "2026-11-29 もしもアフィリエイト登録済み。楽天市場の7商品を読み物7本に、火災保険申請ドットコムを g-kasai-hoken にだけ掲載（2027-01-28 に申込0件なら外す・AdSense の再申請の前に外す）"
+    "affiliate": "2026-12-08 停止。もしもアフィリエイトのメディア削除を受け、運営者の依頼で全リンクを外した（楽天市場7商品・火災保険申請ドットコム）。申請代行は今後も紹介しない"
   },
   "months": [
     {"month": "2026-11", "adsense": null, "admax": null, "affiliate_clicks": null, "affiliate_orders": null, "affiliate": null, "note": "広告・アフィリエイトとも未掲載"}
