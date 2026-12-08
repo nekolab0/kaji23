@@ -24,7 +24,7 @@ import { SOURCES, parseSource, robotsAllows, htmlText } from './official.js';
 import { parseMail, mailText, decodeHeader } from './mail.js';
 import { pollX, snsFor } from './xposts.js';
 import { phoneTick, onRecording, onCallStatus, phoneLog, phoneKey } from './phone.js';
-import { vapidKeys, subscribe, unsubscribe, myAreas, pushTick } from './push.js';
+import { vapidKeys, subscribe, unsubscribe, myAreas, pushTick, pushStats } from './push.js';
 import { enqueue as socialEnqueue, socialTick, socialStatus } from './social.js';
 
 export const WARDS = ['足立区', '荒川区', '板橋区', '江戸川区', '大田区', '葛飾区', '北区', '江東区', '品川区', '渋谷区', '新宿区', '杉並区', '墨田区',
@@ -354,6 +354,7 @@ export async function handle(request, env, now = new Date()) {
   if (P === '/api/push/key' && request.method === 'GET') return json(env, { key: (await vapidKeys(DB)).pub });
   if (P === '/api/push/subscribe' && request.method === 'POST') { const r = await subscribe(env, await body(), now); return json(env, r, r.status || 200); }
   if (P === '/api/push/unsubscribe' && request.method === 'POST') { const r = await unsubscribe(env, await body()); return json(env, r, r.status || 200); }
+  if (P === '/api/push/stats' && request.method === 'GET') return json(env, { generatedAt: iso, ...(await pushStats(env)) }, 200, { 'Cache-Control': 'public, max-age=300' });
   if (P === '/api/push/areas' && request.method === 'POST') { const b = await body(); return json(env, { areas: b && b.endpoint ? await myAreas(env, b.endpoint) : [] }); }
 
   // ---- 削除依頼・問い合わせ（運営者だけが D1 のコンソールで読む） ----

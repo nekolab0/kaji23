@@ -93,6 +93,14 @@ export async function unsubscribe(env, body) {
   if (!left.length) await DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(ep).run();
   return { ok: true, areas: left };
 }
+// 登録の数だけ（端末・地域・2か所以上を登録した端末）。場所や endpoint は返さない。ops/metrics.py が毎日読む（2026-12-08・E029）
+export async function pushStats(env) {
+  const DB = env.DB; await setupPush(DB);
+  const d = await DB.prepare('SELECT COUNT(*) n FROM push_subs').first();
+  const a = await DB.prepare('SELECT COUNT(*) n FROM push_areas').first();
+  const m = await DB.prepare('SELECT COUNT(*) n FROM (SELECT endpoint FROM push_areas GROUP BY endpoint HAVING COUNT(*) >= 2)').first();
+  return { devices: d ? d.n : 0, areas: a ? a.n : 0, multiAreaDevices: m ? m.n : 0 };
+}
 export async function myAreas(env, endpoint) {
   try { return (await env.DB.prepare('SELECT pref, city, town FROM push_areas WHERE endpoint = ?').bind(endpoint).all()).results; } catch (e) { return []; }
 }
