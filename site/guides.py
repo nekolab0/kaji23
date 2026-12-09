@@ -612,12 +612,12 @@ def guide_pages():
 <p>夕方は、家に帰って<strong>暖房をつけ、ごはんを作る</strong>時間です。火を使うものと電気の器具が、いっぺんにふえます。帰ってストーブをつけたら、まわりに物がないかを、まず見てください。</p>
 <p class="small muted">消防のお知らせには、火事の原因はのっていません。このため、これらの火事がストーブのせいだとは言えません。</p>
 <details class="g-data"><summary>くわしい数字と、集計の方法</summary>
-<div class="tbl-wrap"><table class="tbl"><thead><tr><th>季節</th><th>建物火災</th><th>いちばん多い時間帯</th><th>夕方6〜9時</th></tr></thead><tbody>
-<tr><td>冬（12〜2月）</td><td class="num">582件</td><td>18〜20時台</td><td class="num">109件（18.7％）</td></tr>
-<tr><td>夏（6〜8月）</td><td class="num">377件</td><td>9〜11時台</td><td class="num">51件（13.5％）</td></tr>
-<tr><td>春・秋（3〜5月・9〜11月）</td><td class="num">925件</td><td>12〜14時台</td><td class="num">133件（14.4％）</td></tr>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>季節</th><th>件数</th><th>多い時間</th><th>夕方6〜9時</th></tr></thead><tbody>
+<tr><td>冬</td><td class="num">582件</td><td>18〜20時</td><td class="num">109件<br>（18.7％）</td></tr>
+<tr><td>夏</td><td class="num">377件</td><td>9〜11時</td><td class="num">51件<br>（13.5％）</td></tr>
+<tr><td>春・秋</td><td class="num">925件</td><td>12〜14時</td><td class="num">133件<br>（14.4％）</td></tr>
 </tbody></table></div>
-<p class="small muted">集計の方法：火事速が記録した消防本部・自治体の出動情報（2023年11月〜2026年12月、2026年12月9日14時39分取得）のうち、種類が「建物火災」と書かれたものを、出動時刻（日本時間）の3時間ごとに数えました。「火災」とだけ書かれたものは、種類がわからないので除いています。読みとれている消防は年ごとにふえていて、季節によって地域のかたよりがあります。</p>
+<p class="small muted">集計の方法：火事速が記録した消防本部・自治体の出動情報（2023年11月〜2026年12月、2026年12月9日14時39分取得）のうち、種類が「建物火災」と書かれたもの（冬＝12〜2月、夏＝6〜8月、春・秋＝3〜5月と9〜11月）を、出動時刻（日本時間）の3時間ごとに数えました。「火災」とだけ書かれたものは、種類がわからないので除いています。読みとれている消防は年ごとにふえていて、季節によって地域のかたよりがあります。</p>
 </details></section>
 <section class="section"><h2>今日からできる、4つの約束</h2>
 <ol>
