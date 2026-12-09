@@ -215,6 +215,7 @@ def stats_article():
     body = f'''<section class="section"><h2>火事が多い月・季節は冬〜春（12月・1月・3月）</h2>
 <p>2024年（令和6年）に全国で起きた火事は<strong>{total:,}件</strong>。月別にみると、<strong>12月（{NAT_MONTH[11]:,}件）・1月（{NAT_MONTH[0]:,}件）・3月（{NAT_MONTH[2]:,}件）</strong>が多く、少ないのは10月（{NAT_MONTH[9]:,}件）でした。</p>
 <p>冬（12〜2月）と春（3〜5月）の6か月で全体の約{round(winter_spring / total * 100)}％。消防白書は、山林の火事（林野火災）が多いのは「降水量が少なく空気が乾燥し、強風が吹く時期」だとしています。</p>
+<p>冬は暖房を使うので、家の中の火事にも注意が要ります（<a href="g-stove.html">ストーブの火事、いちばん多いのは電気ストーブ</a>）。</p>
 <details class="g-data"><summary>月別の件数（表）</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>月</th><th>件数</th></tr></thead><tbody>{month_rows}</tbody></table></div></details></section>
 <section class="section"><h2>火事が多い時間帯は昼の10時〜15時台</h2>
 <p>時間帯別では、<strong>10〜15時台の6時間に全体の約{round(day / known * 100)}％</strong>が集中しています。いちばん少ないのは深夜2〜3時台（{NAT_HOUR2[1]:,}件）です（時刻がわからない火事を除く）。</p>
