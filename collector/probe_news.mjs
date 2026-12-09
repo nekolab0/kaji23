@@ -16,9 +16,7 @@ const BIG = Object.keys(areas.parents || {}).flatMap(p => areas.parents[p].map(x
 const W = process.env.NEWS_WINDOW || 'when:1d';
 const base = ['火事', '火災', '全焼', '建物火災'].map(q => `${q} ${W}`)
   .concat(PREFS.map(p => `(火事 OR 火災) ${p} ${W}`), PREFS.map(p => `(全焼 OR 半焼 OR 焼ける OR 燃える OR 焼損) ${p} ${W}`), TOKYO23.map(w => `(火事 OR 火災) "${w}" when:2d`));
-const extra = ['出火', '焼損', '消防車', '火の手', '住宅火災', '車両火災', '火災 けが', '火災 死亡', '火災 遺体', '燃える 住宅', '焼け跡', '延焼', '火事 けが人なし', '炎上 車']
-  .map(q => `${q} ${W}`)
-  .concat(BIG.map(c => `(火事 OR 火災 OR 全焼 OR 出火) ${c} ${W}`), PREFS.map(p => `(出火 OR 延焼 OR 消防車) ${p} ${W}`));
+const extra = (process.env.NEWS_EXTRA ? process.env.NEWS_EXTRA.split('|') : ['火事 when:1h', '火災 when:1h', '火事 when:3h', '火災 when:3h', '火事 when:6h', '火災 when:6h', '火事 when:12h', '火災 when:12h', '(火事 OR 火災) when:6h', '全焼 when:6h']);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function search(q) {
   try {
@@ -54,8 +52,9 @@ for (const it of all.items) {
 const baseIds = new Set(b.inc.map(x => x.id));
 const gain = extraRes.map(r => {
   const one = run([...baseRes, r]).inc.filter(x => !baseIds.has(x.id));
-  return { q: r.q, n: r.items.length, err: r.err, newInc: one.length };
-}).filter(x => x.newInc || x.n >= 90).sort((a, b) => b.newInc - a.newInc);
+  const ages = r.items.map(it => (Date.now() - new Date(it.pubDate)) / 36e5).filter(x => !isNaN(x)).sort((a, b) => a - b);
+  return { q: r.q, n: r.items.length, err: r.err, newInc: one.length, newTown: one.filter(x => x.town).length, maxAgeH: ages.length ? +ages[ages.length - 1].toFixed(1) : null, medAgeH: ages.length ? +ages[ages.length >> 1].toFixed(1) : null };
+}).sort((a, b) => b.newInc - a.newInc);
 const out = {
   generatedAt: new Date().toISOString(), window: W,
   base: { queries: base.length, items: b.items.length, incidents: b.inc.length, withTown: b.inc.filter(x => x.town).length,
