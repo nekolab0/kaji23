@@ -1,9 +1,9 @@
 {
- "date": "2026-12-08",
+ "date": "2026-12-09",
  "indexed": 1,
- "inspected": 5742,
- "sitemap_urls": 5742,
- "gsc_fetched_at": "2026-12-08T19:34+09:00",
+ "inspected": 237,
+ "sitemap_urls": 237,
+ "gsc_fetched_at": "2026-12-09T16:29+09:00",
  "index_by_kind": {
   "main": {
    "sitemap": 56,
@@ -27,39 +27,39 @@
    "known": 0
   },
   "city": {
-   "sitemap": 1577,
-   "inspected": 1577,
+   "sitemap": 87,
+   "inspected": 87,
    "indexed": 0,
    "crawled": 0,
    "known": 0
   },
   "town": {
-   "sitemap": 1409,
-   "inspected": 1409,
+   "sitemap": null,
+   "inspected": 0,
    "indexed": 0,
    "crawled": 0,
    "known": 0
   },
   "fire": {
-   "sitemap": 2606,
-   "inspected": 2606,
+   "sitemap": null,
+   "inspected": 0,
    "indexed": 0,
    "crawled": 0,
-   "known": 95
+   "known": 0
   }
  },
  "sitemap_children_downloaded": {},
- "sitemap_index_downloaded": "2026-11-13",
+ "sitemap_index_downloaded": "2026-12-09",
  "sitemap_index_submitted_urls": 9170,
  "clicks_7d": 0,
- "impressions_7d": 10,
+ "impressions_7d": 8,
  "clicks_per_day_7d": 0.0,
- "gsc_last_day": "2026-12-06",
- "pageviews_7d": 1642,
- "visits_7d": 1235,
+ "gsc_last_day": "2026-12-07",
+ "pageviews_7d": 1880,
+ "visits_7d": 1412,
  "pages_per_visit_7d": 1.33,
  "rpm": null,
- "threads_token_days_left": 57.7,
+ "threads_token_days_left": 56.8,
  "threads_token_expires": "2027-02-04T04:38:40.990Z",
  "threads_token_source": "d1",
  "social_status_ok": true,
@@ -67,68 +67,65 @@
  "push_areas": 1,
  "push_multi_devices": 0,
  "social_visits_7d": {
-  "x": 873,
+  "x": 930,
   "bsky": 0,
   "misskey": 0,
   "mastodon": 0,
-  "threads": 76,
+  "threads": 67,
   "instagram": 0,
   "facebook": 0,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0,
-  "openai": 41
+  "openai": 44
  },
  "social_referer_pv_7d": {
-  "x": 670,
+  "x": 760,
   "bsky": 0,
   "misskey": 0,
-  "threads": 69,
+  "threads": 40,
   "instagram": 0,
-  "facebook": 82,
+  "facebook": 80,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0
  },
- "ai_referer_pv_7d": {
-  "chatgpt.com": 1
- },
- "publish_samples_7d": 401,
- "news_samples_7d": 288,
+ "ai_referer_pv_7d": {},
+ "publish_samples_7d": 382,
+ "news_samples_7d": 273,
  "news_over_6h_7d": 0.21,
- "publish_minutes_median_7d": 83,
- "publish_minutes_p90_7d": 712,
- "publish_within_30m_7d": 0.14,
- "fires_per_day_7d": 62.9,
- "fires_per_day_prev7d": 64.6,
+ "publish_minutes_median_7d": 82,
+ "publish_minutes_p90_7d": 691,
+ "publish_within_30m_7d": 0.15,
+ "fires_per_day_7d": 60.4,
+ "fires_per_day_prev7d": 63.6,
  "misread_suspects": [],
  "news_reused_articles": [
   "山形県-山形市-印役町-2026-11-20",
   "東京都-墨田区-向島-2026-11-19"
  ],
- "sources_status_at": "2026-12-08T07:14:48.771Z",
+ "sources_status_at": "2026-12-09T06:41:39.367Z",
  "sources_total": 79,
- "sources_failing": [
-  "kyoto（HTTP 522・88回続けて）"
- ],
+ "sources_failing": [],
  "fire_mail_senders": 70,
- "news_query_runs_7d": 122,
+ "news_query_runs_7d": 127,
  "news_saturated_last": [
+  "火事 when:1d",
   "火災 when:1d"
  ],
- "news_failed_runs_7d": 47,
- "fo_moved_7d": 19,
- "fo_moved_total": 219,
- "news_x_use_changed_7d": 0,
- "news_x_7d": 222,
- "news_x_span_over_6h_7d": 60,
- "pv_30d_projection": 7037,
+ "news_failed_runs_7d": 49,
+ "fo_moved_7d": 15,
+ "fo_moved_total": 220,
+ "news_x_use_changed_7d": 49,
+ "news_x_7d": 213,
+ "news_x_span_over_6h_7d": 57,
+ "pv_30d_projection": 8057,
  "ad_revenue_est_month": {
-  "adsense_low": 704,
-  "adsense_high": 2111,
-  "admax": 141
+  "adsense_low": 806,
+  "adsense_high": 2417,
+  "admax": 161
  },
  "revenue_status": {
   "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
