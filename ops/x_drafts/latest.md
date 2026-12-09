@@ -41,6 +41,6 @@ https://kajisoku.jp/f-n-e63nyzx.html
 
 ```
 【火事】12月9日 11:59ごろ、北海道旭川市で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1kay5hc.html
+https://kajisoku.jp/f-n-13k9p9l.html
 #火事 #旭川
 ```
