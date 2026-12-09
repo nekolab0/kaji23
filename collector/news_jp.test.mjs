@@ -171,6 +171,30 @@ let extra = 0;
   extra++;
   if (ng === 1 && ng2 === 0 && g.length === 1 && g[0].id === 'abc7777' && g[0].key === kg && g[0].first === new Date(t(6)).toISOString()) ok++;
   else fails.push('前の回の続きは key も変えない ' + ng + ' ' + ng2 + ' ' + kg + ' ' + JSON.stringify(g.map(x => [x.id, x.key, x.first])));
+  // 同じ日・同じ市区町村・町名なしで建物が食い違う2件（別の火事）は、別の id にする（前は同じ id で片方が消えていた・2026-12-09）
+  const its2 = [{ title: '仙台市でマンション火災', link: 'https://news.google.com/rss/articles/SDJ1?oc=5', pubDate: t(5), source: 'A' },
+    { title: '仙台市でビル火災', link: 'https://news.google.com/rss/articles/SDJ2?oc=5', pubDate: t(2), source: 'B' }];
+  const h = extractFireNewsJP(its2, geo, { now, maxAgeHours: 48 });
+  const kh = '宮城県-仙台市-x-2026-11-03';
+  assignNewsIds(h, [], []);
+  const ids = new Set(h.map(x => x.id));
+  extra++;
+  if (h.length === 2 && ids.size === 2 && h.every(x => /^[0-9a-z]{7}$/.test(x.id)) && h.filter(x => x.key === kh).length === 1) ok++;
+  else fails.push('建物の違う2件は別の id ' + JSON.stringify(h.map(x => [x.id, x.key, x.building])));
+  // 次の回：前の回の id を建物の同じ火事に渡す（並び順が変わっても入れ替わらない）。前の回にあった1件だけの火事の id はその火事に残る
+  const prevH = h.map(x => ({ id: x.id, key: x.key, building: x.building, sources: [] }));
+  const h2 = extractFireNewsJP(its2, geo, { now, maxAgeHours: 48 }).reverse(); assignNewsIds(h2, prevH, []);
+  const by = a => Object.fromEntries(a.map(x => [x.building, x.id]).sort());
+  const prevOne = [{ id: 'sdj0001', key: kh, building: 'ビル', sources: [] }];
+  const h3 = extractFireNewsJP(its2, geo, { now, maxAgeHours: 48 }); assignNewsIds(h3, prevOne, []);
+  extra++;
+  if (JSON.stringify(by(h2)) === JSON.stringify(by(h)) && by(h3)['ビル'] === 'sdj0001' && by(h3)['共同住宅'] && by(h3)['共同住宅'] !== 'sdj0001') ok++;
+  else fails.push('次の回も同じ id ' + JSON.stringify([by(h), by(h2), by(h3)]));
+  // 次の回にビルの火事だけが残っても、共同住宅の id（元の key の方）を取らず、自分の id のまま（SEO 担当の条件・2026-12-09）
+  const h4 = extractFireNewsJP([its2[1]], geo, { now, maxAgeHours: 48 }); assignNewsIds(h4, prevH, []);
+  extra++;
+  if (h4.length === 1 && h4[0].id === by(h)['ビル'] && h4[0].id !== by(h)['共同住宅']) ok++;
+  else fails.push('1件だけ残っても id を取り違えない ' + JSON.stringify([by(h), h4.map(x => [x.id, x.key])]));
 }
 console.log(`${ok}/${cases.length + 1 + HARM_CASES.length + extra} 合格`); fails.forEach(f => console.log('FAIL ' + f));
 process.exit(fails.length ? 1 : 0);
