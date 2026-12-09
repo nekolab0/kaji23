@@ -172,7 +172,7 @@
 
 | 作業 | 現在の状況 |
 |---|---|
-| **Muse の X 投稿のルールを変える（2026-12-06 にお願い）** | 未。`Desktop/Claude/kajisoku/muse_rule_update_2026-12-06_v2.md`（リポジトリの外）を Muse に渡す。切り替えは 12/7 の E016 の判定の後。町名なしの件も投稿する・`#NHK` は残す（運営者の判断 2026-12-06、修正版に反映済み） |
+| **Muse の X 投稿のルールを変える（2026-12-06 にお願い）** | **済（2026-12-07）**。改修 B の PR1〜PR5 のマージ後に、v3（`Desktop/Claude/kajisoku/muse_rule_update_2026-12-07_v3.md`・リポジトリの外。v2 を置き換え）を Muse に渡し、運営者が切り替えを確認した。取得元は `https://api.kajisoku.jp/api/live?include=news` の1本（トップページの読み取りはやめた）、送り先は返ってくる `url` をそのまま使う（`urlReady: false` の公式件は発生から60分まで待つ）。町名なしの件も投稿する・`#NHK` は残す（運営者の判断 2026-12-06）。効果は切り替えから14日後（12/21）に X 経由の来訪（`share_clicks` の `src=x`・Cloudflare の t.co）と都内の投稿数で見る |
 | **本番の robots.txt と、Cloudflare 経由にした 11/23 前後のクロール（2026-11-30 にお願い・10分）** | 未。①`https://kajisoku.jp/robots.txt` を開き、`User-agent: *`・`Allow: /` 以外に Cloudflare が足した行（GPTBot などの Disallow）があるか ②Search Console → 設定 → クロールの統計情報で、11/23 の前後に回数が落ちていないか・403 や 5xx が増えていないか ③Cloudflare の Security → Bots で Googlebot・Bingbot（確認済みのボット）が許可か。結果を Claude に伝える（`docs/seo-search-plan.md` T1） |
 | **重要ページのインデックス登録リクエスト（2026-11-30 にお願い・毎日10件まで）** | 未。順番と記録のしかたは `docs/seo-search-plan.md` T2。出したページは `ops/tasks/request-indexing.md` に書く |
 | もしもアフィリエイトの登録 | **メディア削除（2026-12-08）**。全リンクを外した（`site/affiliate.json` は空） |
