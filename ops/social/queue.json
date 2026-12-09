@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T06:10:10+00:00",
+ "generatedAt": "2026-12-09T06:42:02+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -9,41 +9,5 @@
   "instagram",
   "facebook"
  ],
- "items": [
-  {
-   "id": "n-krehm5t",
-   "kind": "fire_post",
-   "first": "2026-12-08T18:37:00+00:00",
-   "expires": "2026-12-09T06:37:00+00:00",
-   "page": "https://kajisoku.jp/f-n-krehm5t.html",
-   "place": "北海道登別市美園町",
-   "posts": {
-    "bsky": {
-     "text": "【火事】12月9日 3:37ごろ、北海道登別市美園町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #登別",
-     "url": "https://kajisoku.jp/f-n-krehm5t.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
-     "image": "https://kajisoku.jp/og/f/f-n-krehm5t.png",
-     "title": "北海道登別市美園町の火事｜火事速",
-     "desc": "12月9日 3:37ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
-    },
-    "misskey": {
-     "text": "【火事】12月9日 3:37ごろ、北海道登別市美園町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-krehm5t.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #登別"
-    },
-    "mastodon": {
-     "text": "【火事】12月9日 3:37ごろ、北海道登別市美園町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-krehm5t.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #登別"
-    },
-    "threads": {
-     "text": "【火事】12月9日 3:37ごろ、北海道登別市美園町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
-     "url": "https://kajisoku.jp/f-n-krehm5t.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
-    },
-    "instagram": {
-     "text": "【火事】12月9日 3:37ごろ、北海道登別市美園町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #登別",
-     "image": "https://kajisoku.jp/og/f/f-n-krehm5t.png"
-    },
-    "facebook": {
-     "text": "【火事】12月9日 3:37ごろ、北海道登別市美園町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
-     "url": "https://kajisoku.jp/f-n-krehm5t.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
-    }
-   }
-  }
- ]
+ "items": []
 }
