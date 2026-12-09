@@ -235,6 +235,15 @@ def index_page(full=True):
   {national_search()}
   {ALERT_JP}
 </section>
+<section class="section" aria-labelledby="ab">
+  <h2 id="ab">{SITE_NAME}でできること</h2>
+  <div class="next-grid">
+    <a class="next-card" href="map.html"><b>近くの火事を調べる</b><span class="small muted">報道、全国{len(OFFICIAL_SOURCES)}か所の消防本部・自治体の出動情報、近所の人の報告を、町ごとにまとめています。</span></a>
+    <a class="next-card" href="trend-method.html"><b>町の火事の傾向を知る</b><span class="small muted">これまでの記録から、市区町村ごとに火事の多い町や時期を見られます。数え方も公開しています。</span></a>
+    <a class="next-card" href="guide.html"><b>火事に備える</b><span class="small muted">調べ方・119番・火災警報器・消火器・火災保険など。出典を確かめて書いた読み物です。</span></a>
+  </div>
+  <p class="small muted"><a href="about.html">運営者情報</a>　<a href="editorial.html">編集方針とデータの集め方</a>　<a href="contact.html">お問い合わせ</a></p>
+</section>
 {featured_block()}
 <section class="section" aria-labelledby="now">
   <div class="sec-head"><h2 id="now">いま・直近24時間の火事</h2><span class="small muted live-updated"></span><a class="map-link" href="map.html">地図で見る →</a></div>
@@ -259,9 +268,10 @@ def index_page(full=True):
   <div class="btn-row"><a class="btn" href="{pref_file("東京都")}#t23">東京23区の区から探す</a><a class="btn" href="ranking.html">区・消防署の火災件数</a><a class="btn" href="towns.html">23区の町名一覧</a></div>
 </section>
 <section class="section" aria-labelledby="gd">
-  <h2 id="gd">火事の調べ方・備え</h2>
-  <ul class="plain"><li><a href="g-kajidoko.html">近くで火事？今どこで火事か調べる方法5つ</a></li><li><a href="g-siren.html">消防車のサイレン「ウーウーカンカン」の意味</a></li>
-  <li><a href="g-119.html">火事を見つけたら：119番通報の伝え方</a></li><li><a href="g-cause.html">火事の原因ランキング（消防白書）</a></li><li><a href="g-taika-itoigawa.html">糸魚川大火（2016年）とは？原因・被害とその後</a></li><li><a href="g-stats.html">火事が多い月・時間帯・曜日は？</a></li><li><a href="weekly.html">週の火事まとめ（全国の件数・都道府県別）</a></li><li><a href="map.html">火事マップ（全国）</a></li><li><a href="dial-list.html">都道府県別 火災の案内ダイヤル一覧</a></li></ul>
+  <h2 id="gd">火事の調べ方・備え（読み物）</h2>
+  <!--GUIDE_CARDS-->
+  <p><a class="btn" href="guide.html">読み物をすべて見る</a></p>
+  <ul class="plain"><li><a href="g-kajidoko.html">近くで火事？今どこで火事か調べる方法5つ</a></li><li><a href="g-siren.html">消防車のサイレン「ウーウーカンカン」の意味</a></li><li><a href="g-119.html">火事を見つけたら：119番通報の伝え方</a></li><li><a href="g-taika-itoigawa.html">糸魚川大火（2016年）とは？原因・被害とその後</a></li><li><a href="weekly.html">週の火事まとめ（全国の件数・都道府県別）</a></li><li><a href="map.html">火事マップ（全国）</a></li><li><a href="dial-list.html">都道府県別 火災の案内ダイヤル一覧</a></li><li><a href="quiz.html">火事・防災クイズ</a></li></ul>
 </section>
 </div>'''
     title = f'{SITE_NAME}｜今どこで火事？全国の火事の目撃情報・速報を町名でリアルタイムに'

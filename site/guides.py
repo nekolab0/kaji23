@@ -628,6 +628,10 @@ def guide_pages():
     for slug, title, h1, desc, lead, body, sources, related in G:
         pages[f'g-{slug}.html'] = guide_article(slug, title, h1, desc, lead, body, sources, related, ART.get(slug))
     items = ''.join(f'<li><a class="g-card" href="g-{esc(s_)}.html"><span class="g-thumb">{ART[s_]["hero"] or ""}</span><b>{esc(h1)}</b><span class="small muted">{esc(d_[:70])}…</span></a></li>' for s_, _t, h1, d_, *_ in G)
+    # トップの「火事の調べ方・備え」に、新しい読み物6本をカードで出す（2026-12-08・AdSense の対応。build.py が index.html の <!--GUIDE_CARDS--> に入れる）
+    global GUIDE_CARDS_HTML
+    _new = sorted(G, key=lambda g_: GUIDE_DATES.get(g_[0], ('',))[0], reverse=True)[:6]
+    GUIDE_CARDS_HTML = '<ul class="g-cards">' + ''.join(f'<li><a class="g-card" href="g-{esc(s_)}.html"><span class="g-thumb">{ART[s_]["hero"] or ""}</span><b>{esc(h1)}</b></a></li>' for s_, _t, h1, *_ in _new).replace('<img ', '<img loading="lazy" ') + '</ul>'
     pages['guide.html'] = page('guide', f'火事の調べ方・備え（ガイド）｜{SITE_NAME}', '近くで火事かどうかの調べ方、サイレンの見分け方、119番通報の伝え方、火事の原因と備えなど、火事にまつわる知識をまとめています。',
         f'''<section class="hero"><div class="wrap"><p class="crumb"><a href="index.html">トップ</a> ／ 火事の調べ方・備え</p><h1>火事の調べ方・備え</h1>
 <p class="lead">サイレンや煙に気づいたときの調べ方と、火事に備えるための知識をまとめています。</p></div></section>

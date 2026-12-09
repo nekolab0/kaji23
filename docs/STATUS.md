@@ -86,6 +86,7 @@
 
 ## 3. 未完了の作業
 
+- 2026-12-08：Google に見せるページを絞る（ブランチ `seo/review-hold`）。マージのあと、運営者が Search Console で主なページの登録をリクエストする。`ops/metrics/latest.md` の登録数を毎週見て、数十ページが登録され読み物が検索に出てから AdSense に再申請する（目安 4〜8週間）
 - 2026-12-08：読み物 `g-coverage`（ブランチ `guide/g-coverage`・PR #119）。`check` の合格を見てからマージ。残り：アイキャッチ（`PHOTOS` に `coverage`）、公開14日後に登録と map.html からの回遊を見る（SEO 担当の測り方）。数字を取り直すときは更新日・取得日時・title・description を一緒に変える
 
 ### 開いたままの PR

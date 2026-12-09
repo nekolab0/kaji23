@@ -1370,6 +1370,28 @@ def thin_pages(old_day):
         if not by_town.get(('東京都', t['ward'], t['base'])): out.add(t['file'])
     return out
 
+# AdSense の再申請まで、Google に見せるページを絞る（2026-12-08・運営者の判断。docs/adsense-remediation.md の P0-1）。
+# 自動で作る火事のページ（f-）・町のページ（m-）は、ほとんどが定型文と出典のリンクで、数千ページあると
+# サイト全体が「有用性の低いコンテンツ」に見える。2026-12-07 時点でサイトマップの 5,681件のうち Google の登録は1件だけ。
+# 見せるのは、トップ・読み物・一覧・信頼性のページ・週のまとめ・都道府県・案内ダイヤル・23区の区ページと、
+# 記録が REVIEW_CITY_MIN 件以上ある市区町村ページ（合わせて約300）。ページは消さず、利用者は今までどおり見られる（noindex, follow）。
+# 戻すときは REVIEW_HOLD を False にする（AdSense の承認のあと、火事のページの index の条件を決め直してから）
+REVIEW_HOLD = True
+REVIEW_CITY_MIN = 10
+def review_hold(pages):
+    if not REVIEW_HOLD: return set()
+    n = {}
+    for r in RECORDS:
+        for cc in {r['city'], WARD_PARENT.get((r['pref'], r['city']))} - {None}:
+            n[(r['pref'], cc)] = n.get((r['pref'], cc), 0) + 1
+    city_of = {city_file(p, c): (p, c) for p, lst in AREAS_RAW['prefs'].items() for c, _ in lst if not is23(p, c)}
+    city_of.update({city_file(p, name): (p, name) for p, lst in PARENTS.items() for name, _ in lst})
+    out = set()
+    for fn in pages:
+        if fn.startswith(('f-', 'm-')): out.add(fn)
+        elif fn.startswith('c-') and n.get(city_of.get(fn), 0) < REVIEW_CITY_MIN: out.add(fn)
+    return out
+
 def build(report=None):
     # og/（OGP画像）は og.js が作るので残す
     if DIST.exists():
@@ -1393,6 +1415,7 @@ def build(report=None):
     for t in TOWN_LIST: pages[t['file']] = machi_page(t)
     pages.update(national_pages())
     pages.update(guide_pages())
+    pages['index.html'] = pages['index.html'].replace('<!--GUIDE_CARDS-->', GUIDE_CARDS_HTML, 1)   # トップに新しい読み物のカード（guides.py）
     pages.update(quiz_pages())
     pages.update(weekly_pages())
     pages['404.html'] = not_found_page()
@@ -1436,8 +1459,9 @@ def build(report=None):
     old_day = (datetime.datetime.now(JST).date() - datetime.timedelta(days=90)).isoformat()
     old_fire = {fire_href(r['fid']) for r in RECORDS if r['day'] < old_day}
     thin = thin_pages(old_day)
-    (DIST / 'data' / '_sitemap_skip.json').write_text(json.dumps(sorted(old_fire | thin), ensure_ascii=False), encoding='utf-8')
-    skip_sm = skip | old_fire | thin
+    hold = review_hold(pages)   # AdSense の再申請まで Google に見せないページ（review_hold）。trend_check には渡さない（データの薄さの判定とは別）
+    (DIST / 'data' / '_sitemap_skip.json').write_text(json.dumps(sorted(old_fire | thin | hold), ensure_ascii=False), encoding='utf-8')
+    skip_sm = skip | old_fire | thin | hold
     # 町ごとの火事の傾向（site/trend.py）：色分けした町の町ページが noindex でないこと・件数の合計が合うことを確かめる（合わなければ生成を止める）
     _terr = trend_check(old_fire | thin)
     if _terr:
@@ -1452,12 +1476,12 @@ def build(report=None):
     # 公開中の約9,600ページのうち約5,300ページが定型文中心で、ここが品質の見え方を下げている見立て。ページと内部リンクは残す（follow）。
     # 新しい火事・報告が入れば thin から外れ、noindex も自動で外れる
     n_noindex = 0
-    for fn in sorted((old_fire | thin) & set(pages)):
+    for fn in sorted((old_fire | thin | hold) & set(pages)):
         h = pages[fn]
         if '<meta name="robots" content="max-image-preview:large">' not in h: continue
         (DIST / fn).write_text(h.replace('<meta name="robots" content="max-image-preview:large">', '<meta name="robots" content="noindex, follow">', 1), encoding='utf-8')
         n_noindex += 1
-    (DIST / 'data' / '_noindex_count.json').write_text(json.dumps({'noindex': n_noindex, 'pages': len(pages)}), encoding='utf-8')
+    (DIST / 'data' / '_noindex_count.json').write_text(json.dumps({'noindex': n_noindex, 'hold': len(hold & set(pages)), 'pages': len(pages)}), encoding='utf-8')
     urls = [(fn, (f'{SITE_URL}/' if fn == 'index.html' else f'{SITE_URL}/{quote(fn)}'), lastmod[fn]) for fn in sorted(pages) if fn not in skip_sm]
     # 型ごとにファイルを分け、Search Console の「特定のサイトマップ」で型ごとの登録率を見られるようにする（SEO 担当の決定 2026-11-11）。
     # 1ファイル5万件までの決まりがあるので、4万件を超えた型だけ -2 … と分ける。索引（sitemap.xml）の URL は変えない
@@ -1467,7 +1491,11 @@ def build(report=None):
     for fn, u, d in urls: groups[sitemap_kind(fn)].append((u, d))
     files = []
     for k, lst in groups.items():
-        if not lst: continue
+        if not lst:
+            # URL が0件の型（REVIEW_HOLD の間の fire・town）も、空のファイルを置く。Search Console に送信済みなので 404 にしない（SEO 担当 2026-12-08）。
+            # 索引（sitemap.xml）と robots.txt には載せない
+            (DIST / f'sitemap-{k}.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n', encoding='utf-8')
+            continue
         for i in range(0, len(lst), CH):
             name = f'sitemap-{k}.xml' if i == 0 else f'sitemap-{k}-{i // CH + 1}.xml'
             part = lst[i:i + CH]
