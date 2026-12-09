@@ -140,9 +140,19 @@ function assignNewsIds(fresh, prev, used = []) {
   const taken = new Set([...used, ...prev.map(p => p.id), ...fresh.map(x => x.id)]);
   const mine = new Map();
   let n = 0;
-  for (const x of fresh) {
-    if (!x.key) x.key = x.id;
-    if (x.id !== x.key) continue;
+  // 同じ key（場所と日付）でも、まとめ方の判定で別の火事になったもの（建物が食い違う・例：同じ日の仙台市の「共同住宅」と「ビル」）は、
+  // 前は同じ id になり news_run.mjs の byId で片方が消えていた（2026-12-08 に news_watch.json の「用途が変わった」49件で見つけた）。
+  // 2つ目からは key に建物を足して別の id にする。前の回の id は、前の回と建物が同じ火事に先に渡す（公開中の URL の中身を入れ替えない）
+  const prevBuilding = new Map(prev.map(p => [p.key || p.id, p.building]));
+  const claimed = new Set(fresh.filter(x => x.key && x.id !== x.key).map(x => x.key));
+  const todo = fresh.filter(x => { if (!x.key) x.key = x.id; return x.id === x.key; });
+  todo.sort((a, b) => (prevBuilding.get(b.key) === b.building) - (prevBuilding.get(a.key) === a.building));
+  for (const x of todo) {
+    // 前の回に建物つきの key（`…~ビル`）で別の id を持っていた火事は、1件だけ残った回でもその key のまま（元の key の id を取らない）
+    const alt = `${x.key}~${x.building || '建物不明'}`;
+    if (byKey.has(alt) && prevBuilding.get(x.key) !== x.building) x.key = alt;
+    if (claimed.has(x.key)) { const base = `${x.key}~${x.building || '建物不明'}`; x.key = base; for (let s = 2; claimed.has(x.key); s++) x.key = `${base}~${s}`; }
+    claimed.add(x.key);
     let id = byKey.get(x.key) || mine.get(x.key);
     if (!id) {
       // newsLinkKey は ? から後ろを捨てるので、重なりを避ける番号 s を先頭に置く（後ろに置くと番号が効かず止まらない）
