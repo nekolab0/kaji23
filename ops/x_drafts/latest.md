@@ -17,7 +17,7 @@ https://kajisoku.jp/f-n-13k9p9l.html
 
 ```
 【火事】12月9日 10:18ごろ、長崎県長崎市で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1br9ety.html
+https://kajisoku.jp/f-n-1ujci8z.html
 #火事 #長崎
 ```
 
