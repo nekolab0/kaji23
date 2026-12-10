@@ -1,7 +1,7 @@
 // X 以外の SNS への自動投稿のテスト（キューの受け付け・上限・間隔・期限・二重投稿の防止・各配信先への送り方）
 import { makeEnv } from './test.mjs';
 import { handle } from './src/index.js';
-import { socialTick, bskyFacets, enqueue } from './src/social.js';
+import { socialTick, bskyFacets, enqueue, dailyMax } from './src/social.js';
 const results = []; const ok = (n, c, d = '') => results.push({ name: n, ok: !!c, detail: String(d) });
 const t0 = new Date('2026-11-25T03:00:00Z');   // 日本時間 12:00
 const at = min => new Date(+t0 + min * 60e3);
@@ -80,6 +80,7 @@ o = await socialTick(env, at(63), fetcher);
 ok('出すものがなくなったら何もしない（n-test-4 は Misskey・Mastodon では断ったので入っていない）', o.misskey === 'empty' && o.mastodon === 'empty', JSON.stringify(o));
 
 // 1日の上限（変数で変えられる）と期限
+ok('Bluesky の1日の上限の初期値は 4（2026-12-10 に 8→4・E031）', dailyMax({}, 'bsky') === 4 && dailyMax({ SOCIAL_MAX_BSKY: '6' }, 'bsky') === 6, `${dailyMax({}, 'bsky')}`);
 env.SOCIAL_MAX_BSKY = '3';
 await enqueue(env, { items: [item(5, 60, 2000), item(6, 61, 2000)] }, at(62));
 const bsCount = () => db.prepare("SELECT COUNT(*) AS n FROM social_posts WHERE dest='bsky' AND status='ok'").get().n;
