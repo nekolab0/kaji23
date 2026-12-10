@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-11 01:00（日本時間）",
+ "ran_at": "2026-12-11 01:33（日本時間）",
  "data_fetched_at": "2026-12-09T10:25:29.177Z",
  "checks": [
   {
@@ -154,15 +154,15 @@
   },
   {
    "name": "M3 読み取れていない消防本部",
-   "ok": false,
+   "ok": true,
    "level": "warn",
-   "detail": "a-www-city-hanamaki-iwate-jp-syoubou-1018501-1020136-1018789-h(HTTP 530)"
+   "detail": "すべて読めている"
   },
   {
    "name": "M4 報道の収集の鮮度",
    "ok": true,
    "level": "error",
-   "detail": "最終収集 0.4時間前（30分ごとに収集）"
+   "detail": "最終収集 0.5時間前（30分ごとに収集）"
   },
   {
    "name": "L1 公式ページとの再照合",
