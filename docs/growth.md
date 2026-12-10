@@ -36,7 +36,7 @@
 | 配信先 | 担当 | 形 | 1日の上限（初期値） | 必要な Secret（値は書かない） | 段階・状態 |
 |---|---|---|---|---|---|
 | X（@kaji_sokuohu） | Muse（今のまま） | `ops/x_drafts/latest.md`（リンクつきの1投稿。E016 の A/B は 2026-12-07 に不採用で終えた） | 今のまま | なし | 実施中 |
-| Bluesky（@kajisoku.jp） | 自動 | 本文＋リンクカード（OG 画像つき）。ハンドルは `kajisoku.jp`（DNS の TXT `_atproto`） | 8件 | `BSKY_HANDLE`・`BSKY_APP_PASSWORD`（2026-11-29 登録済み） | 1a・アカウントとトークンあり |
+| Bluesky（@kajisoku.jp） | 自動 | 本文＋リンクカード（OG 画像つき）。ハンドルは `kajisoku.jp`（DNS の TXT `_atproto`） | 4件（2026-12-10 に 8→4。2週続けて来訪0のため・E031） | `BSKY_HANDLE`・`BSKY_APP_PASSWORD`（2026-11-29 登録済み） | 1a・アカウントとトークンあり |
 | Threads（@kajisoku_jp） | 自動 | 本文＋リンクの添付。ハッシュタグは1つだけ（`#火事`）。500字まで | 5件 | `META_APP_ID`・`META_APP_SECRET`・`THREADS_USER_ID`・`THREADS_TOKEN`（2026-11-29 登録済み。Meta のアプリ `kajisoku-worker`・非公開・テスターに kajisoku_jp。最初の1回だけ Secret を使い、以後は D1 で自動更新・G5） | 1b・アカウントとトークンあり |
 | Instagram（kajisoku_jp・プロアカウント） | 自動 | 火事ごとの OG 画像（JPEG）＋本文。リンクは貼れないので「プロフィールのリンクから町名で検索」 | 2件 | `IG_USER_ID`（トークンは Threads と同じ Meta アプリから。まだ登録していない） | 2・アカウントあり（G9） |
 | note（note.com/kajisoku） | Muse | 週1本：週のまとめ記事の要約＋火事速へのリンク（全文の転載はしない）。素材は `ops/social/weekly/` | 週1本 | なし | 2・アカウントあり（G8） |
