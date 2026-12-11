@@ -458,6 +458,20 @@ export async function handle(request, env, now = new Date()) {
     return json(env, { generatedAt: iso, days, since, byDay, byInc }, 200, { 'Cache-Control': 'public, max-age=300' });
   }
 
+  // 使われている機能の数（目撃報告・口コミ・通知の送信の合計だけ。場所・本文・人は返さない。2026-12-11・E032）
+  if (P === '/api/usage' && request.method === 'GET') {
+    const days = Math.min(30, Math.max(1, parseInt(url.searchParams.get('days') || '7', 10) || 7));   // 報告の明細は30日で消すので30日まで
+    const since = ago(days * 864e5);
+    const { results: rk } = await DB.prepare('SELECT kind, COUNT(*) AS n FROM reports WHERE at > ? GROUP BY kind').bind(since).all();
+    const reports = { siren: 0, smoke: 0, fire: 0, total: 0 };
+    for (const r of rk) { reports[r.kind] = r.n; reports.total += r.n; }
+    const rp = await DB.prepare('SELECT COUNT(DISTINCT who) AS n FROM reports WHERE at > ?').bind(since).first();
+    const cm = await DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(hidden), 0) AS h FROM comments WHERE at > ?').bind(since).first();
+    let pushSent24h = null;
+    try { pushSent24h = (await DB.prepare('SELECT COUNT(*) AS n FROM push_sent WHERE at > ?').bind(ago(864e5)).first()).n; } catch (e) {}   // 送信の記録は2日で消すので24時間だけ
+    return json(env, { generatedAt: iso, days, reports, reporters: rp ? rp.n : 0, comments: { total: cm ? cm.n : 0, hidden: cm ? cm.h : 0 }, pushSent24h }, 200, { 'Cache-Control': 'public, max-age=300' });
+  }
+
   // 旧形式（区・町ごとの件数）
   if (P === '/api/reports' && request.method === 'GET') {
     const hours = Math.min(72, Math.max(1, parseInt(url.searchParams.get('hours') || '24', 10) || 24));
