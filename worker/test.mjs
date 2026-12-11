@@ -109,6 +109,16 @@ if (isMain) {
   r = await handle(req('GET', '/api/incident?id=' + a.incident), env, at(41));
   ok('3人の通報で非表示（同じ人の重複は数えない）', (await J(r)).comments.length === 0 && db.prepare('SELECT flags FROM comments WHERE id=?').get(c1.id).flags === 3);
 
+  // 使われている機能の数（2026-12-11・E032）：表の中身と同じ数を返し、場所・本文・人は返さない
+  { const u = await J(await handle(req('GET', '/api/usage?days=7'), env, at(60)));
+    const since = new Date(+at(60) - 7 * 864e5).toISOString();
+    const want = db.prepare('SELECT COUNT(*) n FROM reports WHERE at > ?').get(since).n, kinds = db.prepare("SELECT SUM(kind='siren') s, SUM(kind='smoke') m, SUM(kind='fire') f FROM reports WHERE at > ?").get(since);
+    const cw = db.prepare('SELECT COUNT(*) n, SUM(hidden) h FROM comments WHERE at > ?').get(since), pw = db.prepare('SELECT COUNT(DISTINCT who) n FROM reports WHERE at > ?').get(since).n;
+    ok('/api/usage: 報告・口コミの数が表と同じ（非表示の口コミも数える）', want > 0 && u.reports.total === want && u.reports.siren === kinds.s && u.reports.smoke === kinds.m && u.reports.fire === kinds.f && u.reporters === pw && u.comments.total === cw.n && u.comments.hidden === cw.h && cw.h >= 1, JSON.stringify(u));
+    ok('/api/usage: 場所・本文・人の印は返さない', !/赤羽|梅田|堺|北区|煙が|who|endpoint/.test(JSON.stringify(u)), JSON.stringify(u));
+    const old = await J(await handle(req('GET', '/api/usage?days=1'), env, new Date(+t0 + 3 * 864e5)));
+    ok('/api/usage: 期間の外の報告は数えない・days は1〜30', old.reports.total === 0 && old.comments.total === 0 && old.days === 1 && (await J(await handle(req('GET', '/api/usage?days=999'), env, at(60)))).days === 30, JSON.stringify(old)); }
+
   // 共有ページ
   r = await handle(req('GET', '/f/' + a.incident), env, at(42)); const html = await r.text();
   ok('共有ページに場所と件数の見出し', /北区赤羽西2丁目付近で火事の目撃報告｜火事速/.test(html) && /目撃報告3件/.test(html) && /og:title/.test(html) && html.includes('https://example.jp/kaji23/fire.html?id=' + a.incident), html.match(/<title>.*?<\/title>/)[0]);
