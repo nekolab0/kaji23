@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T13:10:28+00:00",
+ "generatedAt": "2026-12-11T14:09:33+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -10,6 +10,41 @@
   "facebook"
  ],
  "items": [
+  {
+   "id": "n-10ab1ix",
+   "kind": "fire_post",
+   "first": "2026-12-11T08:30:00+00:00",
+   "expires": "2026-12-11T20:30:00+00:00",
+   "page": "https://kajisoku.jp/f-o-7vw7v48.html",
+   "place": "広島県広島市安佐北区口田南",
+   "posts": {
+    "bsky": {
+     "text": "【火事】12月11日 17:30ごろ、広島県広島市安佐北区口田南で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #広島",
+     "url": "https://kajisoku.jp/f-o-7vw7v48.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
+     "image": "https://kajisoku.jp/og/f/f-o-7vw7v48.png",
+     "title": "広島県広島市安佐北区口田南の火事｜火事速",
+     "desc": "12月11日 17:30ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
+    },
+    "misskey": {
+     "text": "【火事】12月11日 17:30ごろ、広島県広島市安佐北区口田南で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-o-7vw7v48.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #広島"
+    },
+    "mastodon": {
+     "text": "【火事】12月11日 17:30ごろ、広島県広島市安佐北区口田南で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-o-7vw7v48.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #広島"
+    },
+    "threads": {
+     "text": "【火事】12月11日 17:30ごろ、広島県広島市安佐北区口田南で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
+     "url": "https://kajisoku.jp/f-o-7vw7v48.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
+    },
+    "instagram": {
+     "text": "【火事】12月11日 17:30ごろ、広島県広島市安佐北区口田南で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #広島",
+     "image": "https://kajisoku.jp/og/f/f-o-7vw7v48.png"
+    },
+    "facebook": {
+     "text": "【火事】12月11日 17:30ごろ、広島県広島市安佐北区口田南で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
+     "url": "https://kajisoku.jp/f-o-7vw7v48.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
+    }
+   }
+  },
   {
    "id": "n-41drzf1",
    "kind": "fire_post",
