@@ -249,6 +249,23 @@ for x in (load('data/raw/news.json', {}) or {}).get('incidents', []):
     _nx6 += span > 6 * 3600
 m['news_x_7d'] = _nx
 m['news_x_span_over_6h_7d'] = _nx6
+# ④町名つきの報道件で、同じ町・同じ建物の火事が1〜3日後にまた報道の火事になったもの＝続報（身元判明・原因など）を別の火事として取り込んだ疑い
+# （2026-12-12 の毎日の回で見つけた。長崎市城山町の住宅が 12/7・8・10・11 に4件。記事は毎回別なので「同じ記事が別の日」の警告にはかからない）
+# 本当に続けて起きた火事もありうるので、警告にはせず数だけ見る。後の火事の日で数える
+FOLLOWUP_MAX_DAYS = 3
+_ft = defaultdict(list)
+for x in (load('data/raw/news.json', {}) or {}).get('incidents', []):
+    if x.get('town') and x.get('first'):
+        _ft[(x.get('pref') or '東京都', x.get('city') or x.get('ward'), x['town'])].append(x)
+_fu = []
+for k, xs in _ft.items():
+    xs.sort(key=lambda x: x['first'])
+    for a, b in zip(xs, xs[1:]):
+        gap = (datetime.date.fromisoformat(b['first'][:10]) - datetime.date.fromisoformat(a['first'][:10])).days
+        if 1 <= gap <= FOLLOWUP_MAX_DAYS and a.get('building') == b.get('building') and b['first'][:10] in _d7:
+            _fu.append(f"{k[1]}{k[2]} {a['first'][5:10]}→{b['first'][5:10]}")
+m['news_followup_suspects_7d'] = len(_fu)
+m['news_followup_examples'] = sorted(_fu)[-3:]
 
 
 # ---- 収益（ops/revenue.json・収益担当が週1回更新。docs/revenue.md）
@@ -320,6 +337,7 @@ md = f"""# 今日の数字（{m['date']}）
 | Threads のトークンの残り | {'不明（受付サーバーの状況を読めない）' if not m['social_status_ok'] else 'Threads は未設定' if m['threads_token_days_left'] is None else f"{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} まで・{'D1 で更新済み' if m['threads_token_source'] == 'd1' else 'Secret のまま'}。14日を切ると警告）"} |
 | 公式件のページが移動ページになった数（7日） | {m['fo_moved_7d']}件（これまで {m['fo_moved_total']}件。改修 B の PR3 で0に近づける） |
 | 町名なしの報道件：用途が変わった・6時間超でまとめた（7日） | {f(m['news_x_use_changed_7d'], '件')}・{m['news_x_span_over_6h_7d']}件（町名なしの件 {m['news_x_7d']}件。別の火事が混ざった疑い） |
+| 続報を別の火事にした疑い（町名つきの報道件・7日） | {m['news_followup_suspects_7d']}件（同じ町・同じ建物で1〜{FOLLOWUP_MAX_DAYS}日後にまた火事。例：{'・'.join(m['news_followup_examples']) or 'なし'}） |
 | 検査 | {'合格' if m['verify_ok'] else '不合格' if m['verify_ok'] is False else '不明'} |
 | 出動情報ページの読み取り | {f'{m["sources_total"] - len(m["sources_failing"])}/{m["sources_total"]} ページが読めている（{m["sources_status_at"]}）' if m['sources_total'] else '不明（verify/sources_status.json がまだない）'} |
 
@@ -357,7 +375,7 @@ md += f"\n索引（sitemap.xml）を Google が読んだ日：{m['sitemap_index_
 
 # 1日1行（同じ日は上書き）
 cols = ['date', 'stage', 'indexed', 'inspected', 'clicks_7d', 'impressions_7d', 'pageviews_7d', 'visits_7d', 'pages_per_visit_7d',
-        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d', 'push_devices', 'push_areas', 'push_multi_devices', 'reports_7d', 'comments_7d', 'push_sent_24h']
+        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d', 'push_devices', 'push_areas', 'push_multi_devices', 'reports_7d', 'comments_7d', 'push_sent_24h', 'news_followup_suspects_7d']
 hp = OUT / 'history.csv'
 hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
 hist = [r for r in hist if r['date'] != m['date']] + [{c: ('' if m.get(c) is None else m.get(c)) for c in cols}]
