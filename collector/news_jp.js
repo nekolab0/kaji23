@@ -332,4 +332,34 @@ function dropReattributed(fresh, prev) {
   }
   return n;
 }
-if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds };
+// 報道の続報（身元判明・原因など）を、前の回の火事に添える（2026-12-13・E034・backlog 6.0）。
+// 1回の取り込みの中では、同じ市区町村・同じ町名・建物が食い違わない・最初の記事から72時間以内の記事を1つの火事にまとめている。
+// ところが前の火事の記事が検索結果から落ちた回に続報だけが来ると、続報の公開日で新しい火事（新しい id・新しいページ）になっていた
+// （長崎市城山町の住宅が 12/7・8 に2件など。ops/metrics.py の「続報を別の火事にした疑い」）。同じ決め方を前の回の火事にも当てる。
+// 添えるのは、今回新しい id になった町名つきの火事だけ。前の火事も町名つきで、丁目がわかるなら同じで、今回の取り込みに前の火事が別に出ていないとき。
+// 前の火事の id・key・最初の時刻を使い、けが人・死亡の印は前の火事のものを残す。添えた数を返す。
+// log（配列）を渡すと、添えた組み合わせ（前の id・場所・建物・続報の最初の時刻）を足す（SEO 担当の条件・別の火事をまとめた疑いをあとで数える）
+function attachFollowups(fresh, prev, log = null) {
+  const prevIds = new Set(prev.map(p => p.id)), freshIds = new Set(fresh.map(x => x.id)), taken = new Set();
+  const sameBuilding = (a, b) => a === b || a === '建物不明' || b === '建物不明';
+  let n = 0;
+  for (const x of fresh) {
+    if (prevIds.has(x.id) || !x.town || !x.first) continue;
+    const cands = prev.filter(p => p.town && p.first && p.pref === x.pref && p.city === x.city && p.town === x.town &&
+      !freshIds.has(p.id) && !taken.has(p.id) && sameBuilding(p.building, x.building) && !(p.chome && x.chome && p.chome !== x.chome) &&
+      Math.abs(new Date(x.first) - new Date(p.first)) / 36e5 < 72);
+    if (!cands.length) continue;
+    const p = cands.sort((a, b) => b.first.localeCompare(a.first))[0];
+    taken.add(p.id);
+    if (log) log.push({ id: p.id, pref: x.pref, city: x.city, town: x.town, building: x.building, prevFirst: p.first, first: x.first, at: new Date().toISOString() });
+    x.id = p.id; x.key = p.key || p.id;
+    if (p.first < x.first) x.first = p.first;
+    if (x.building === '建物不明') x.building = p.building;
+    if (!x.chome && p.chome) x.chome = p.chome;
+    x.injured = !!(x.injured || p.injured); x.dead = !!(x.dead || p.dead); x.sensitive = !!(x.sensitive || p.sensitive);
+    x.confidence = 'high';
+    n++;
+  }
+  return n;
+}
+if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups };

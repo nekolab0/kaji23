@@ -3,7 +3,7 @@
 //  - data/raw/news_archive.json … これまでの全件（場所と日付だけ。検索候補の「記録○件」に使う）
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, parseRSS, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, parseRSS, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups } = require('./news_jp.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(root, 'data', 'raw');
 const areas = JSON.parse(fs.readFileSync(path.join(RAW, 'areas.json'), 'utf8'));
@@ -67,6 +67,9 @@ const usedIds = Object.keys(archive.fires);
 let newIds = assignNewsIds(fresh, prev, usedIds);
 const moved = dropReattributed(fresh, prev);   // 前の回に別の火事に使った記事は、今回の火事に数えない
 newIds += assignNewsIds(fresh, prev, usedIds);   // 記事を外して場所・日付が変わった火事の id を付け直す
+const followLog = [];
+const followups = attachFollowups(fresh, prev, followLog);   // 前の火事の記事が落ちた回の続報は、前の火事に添える（新しいページにしない・2026-12-13）
+newIds -= followups;
 fs.writeFileSync(lfile, JSON.stringify({ note: '一度見た火事の記事（link のハッシュ → 最初に見た公開時刻。30日分）。collector/news_jp.js の pinKnownPubDates', links: known }));
 const byId = new Map(prev.map(x => [x.id, x]));
 // 計測（2026-12-06・seo/decisions.md の改修 B の PR1）：町名なしの id（`-x-`）で、前の回と建物（用途）が食い違ったもの＝別の火事が混ざった疑い
@@ -82,7 +85,9 @@ for (const x of fresh) {
   const wfile = path.join(RAW, 'news_watch.json');
   let old = {}; try { old = JSON.parse(fs.readFileSync(wfile, 'utf8')); } catch {}
   const list = [...(old.useChanged || []), ...useChanged].filter(c => Date.now() - new Date(c.at) < 30 * 864e5);
-  fs.writeFileSync(wfile, JSON.stringify({ note: '町名なしの報道の火事（id が -x-）で、前の回と建物（用途）が食い違ったもの（30日分）。別の火事が同じ URL に混ざった疑い。collector/news_run.mjs・ops/metrics.py', useChanged: list }));
+  const fl = [...(old.followups || []), ...followLog].filter(c => Date.now() - new Date(c.at) < 30 * 864e5);
+  fs.writeFileSync(wfile, JSON.stringify({ note: 'useChanged：町名なしの報道の火事（id が -x-）で、前の回と建物（用途）が食い違ったもの（30日分）。別の火事が同じ URL に混ざった疑い。followups：前の回の火事に添えた続報（30日分・2026-12-13〜。別の火事をまとめた疑いを見る）。collector/news_run.mjs・ops/metrics.py', useChanged: list, followups: fl }));
+  if (followLog.length) console.log(`前の回の火事に添えた続報: ${followLog.map(c => `${c.id}（${c.city}${c.town}・${c.building}）`).join('・')}`);
   if (useChanged.length) console.log(`町名なしの火事で用途が変わった: ${useChanged.map(c => `${c.id}（${c.from}→${c.to}）`).join('・')}`);
 }
 const cutoff = Date.now() - 30 * 864e5;
@@ -93,5 +98,5 @@ fs.writeFileSync(file, JSON.stringify({ collectedAt: new Date().toISOString(), w
 for (const x of incidents) archive.fires[x.id] = [x.pref, x.city, x.town || '', x.first.slice(0, 10)];
 fs.writeFileSync(afile, JSON.stringify(archive));
 const byPref = {}; fresh.forEach(x => { byPref[x.pref] = (byPref[x.pref] || 0) + 1; });
-console.log(`news: ${queries.length}本の検索・${items.length}件の記事（公開時刻を最初に見た時刻に戻した記事 ${pinned}件・前の回に別の火事に使った記事 ${moved}件、そのせいで外した火事 ${freshBefore - fresh.length}件） → ${fresh.length}件の火事（新しい id ${newIds}件）（保持 ${incidents.length}件・記録 ${Object.keys(archive.fires).length}件）`);
+console.log(`news: ${queries.length}本の検索・${items.length}件の記事（公開時刻を最初に見た時刻に戻した記事 ${pinned}件・前の回に別の火事に使った記事 ${moved}件、そのせいで外した火事 ${freshBefore - fresh.length}件・前の回の火事に添えた続報 ${followups}件） → ${fresh.length}件の火事（新しい id ${newIds}件）（保持 ${incidents.length}件・記録 ${Object.keys(archive.fires).length}件）`);
 console.log('都道府県別:', Object.entries(byPref).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + v).join(' '));

@@ -1,7 +1,7 @@
 // 全国の報道抽出のテスト（見出しは検査用に作った架空のもの）
 import { createRequire } from 'node:module'; import fs from 'node:fs';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups } = require('./news_jp.js');
 const areas = JSON.parse(fs.readFileSync(new URL('../data/raw/areas.json', import.meta.url)));
 const towns = JSON.parse(fs.readFileSync(new URL('../data/raw/towns_jp.json', import.meta.url))).towns;
 const geo = buildGeo(areas, towns);
@@ -195,6 +195,34 @@ let extra = 0;
   extra++;
   if (h4.length === 1 && h4[0].id === by(h)['ビル'] && h4[0].id !== by(h)['共同住宅']) ok++;
   else fails.push('1件だけ残っても id を取り違えない ' + JSON.stringify([by(h), h4.map(x => [x.id, x.key])]));
+  // 続報だけが来た回（前の火事の記事が検索結果から落ちた）：前の回の同じ町・同じ建物・72時間以内の火事に添える（2026-12-13・E034）
+  {
+    const prevF = [{ id: 'nag0001', key: '東京都-江東区-大島-2026-11-02', pref: '東京都', city: '江東区', town: '大島', chome: null, building: '住宅',
+      first: new Date(t(30)).toISOString(), dead: true, injured: false, sources: [{ name: 'A', link: 'https://news.google.com/rss/articles/FU0?oc=5' }] }];
+    const mkF = (title, h) => { const f = extractFireNewsJP([{ title, link: 'https://news.google.com/rss/articles/FU' + h + '?oc=5', pubDate: t(h), source: 'B' }], geo, { now, maxAgeHours: 48 });
+      assignNewsIds(f, prevF, []); dropReattributed(f, prevF); assignNewsIds(f, prevF, []); return f; };
+    const f1 = mkF('東京都江東区大島の住宅火災 死亡した人の身元判明', 6); const log1 = []; const n1 = attachFollowups(f1, prevF, log1);
+    extra++;
+    if (n1 === 1 && f1.length === 1 && f1[0].id === 'nag0001' && f1[0].key === prevF[0].key && f1[0].first === prevF[0].first && f1[0].dead === true && log1.length === 1 && log1[0].id === 'nag0001' && log1[0].town === '大島') ok++;
+    else fails.push('続報は前の火事に添える ' + n1 + ' ' + JSON.stringify(f1.map(x => [x.id, x.key, x.first, x.dead])));
+    // 建物が食い違う（住宅とビル）・別の町・72時間をこえる・前の火事も今回出ている、ときは添えない（本当に別の火事を消さない）
+    const f2 = mkF('東京都江東区大島のビルで火事', 6), n2 = attachFollowups(f2, prevF);
+    const f3 = mkF('東京都江東区亀戸の住宅で火事', 6), n3 = attachFollowups(f3, prevF);
+    const prevOld = [{ ...prevF[0], first: new Date(t(80)).toISOString() }];
+    const f4 = extractFireNewsJP([{ title: '東京都江東区大島の住宅で火事', link: 'https://news.google.com/rss/articles/FU7?oc=5', pubDate: t(6), source: 'B' }], geo, { now, maxAgeHours: 48 });
+    assignNewsIds(f4, prevOld, []); const n4 = attachFollowups(f4, prevOld);
+    const f5 = mkF('東京都江東区大島の住宅で火事', 6); f5.push({ ...prevF[0] }); const n5 = attachFollowups(f5, prevF);
+    extra++;
+    if (n2 === 0 && n3 === 0 && n4 === 0 && n5 === 0 && f2[0].id !== 'nag0001' && f3[0].id !== 'nag0001' && f4[0].id !== 'nag0001') ok++;
+    else fails.push('別の火事は添えない ' + JSON.stringify([n2, n3, n4, n5]));
+    // 同じ回に続報が2件の別の火事として来ても、前の火事の id は1件にだけ渡す（同じ id が2つになって片方が消えないように）
+    const f6 = extractFireNewsJP([{ title: '東京都江東区大島の住宅火災 原因は', link: 'https://news.google.com/rss/articles/FU8?oc=5', pubDate: t(10), source: 'B' }], geo, { now, maxAgeHours: 48 });
+    const f6b = extractFireNewsJP([{ title: '東京都江東区大島の住宅火災 その後', link: 'https://news.google.com/rss/articles/FU9?oc=5', pubDate: t(2), source: 'C' }], geo, { now, maxAgeHours: 48 });
+    const f6all = [...f6, ...f6b]; assignNewsIds(f6all, prevF, []); const n6 = attachFollowups(f6all, prevF);
+    extra++;
+    if (n6 === 1 && f6all.filter(x => x.id === 'nag0001').length === 1) ok++;
+    else fails.push('前の火事の id は1件だけ ' + n6 + ' ' + JSON.stringify(f6all.map(x => x.id)));
+  }
 }
 console.log(`${ok}/${cases.length + 1 + HARM_CASES.length + extra} 合格`); fails.forEach(f => console.log('FAIL ' + f));
 process.exit(fails.length ? 1 : 0);
