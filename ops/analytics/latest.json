@@ -1,17 +1,12 @@
 {
- "fetchedAt": "2026-12-12T12:24+00:00",
+ "fetchedAt": "2026-12-13T10:12+00:00",
  "range": [
-  "2026-12-05",
-  "2026-12-11"
+  "2026-12-06",
+  "2026-12-12"
  ],
- "pageviews_7d": 2786,
- "visits_7d": 2184,
+ "pageviews_7d": 2877,
+ "visits_7d": 2245,
  "daily": [
-  {
-   "date": "2026-12-05",
-   "pageviews": 223,
-   "visits": 175
-  },
   {
    "date": "2026-12-06",
    "pageviews": 300,
@@ -41,188 +36,193 @@
    "date": "2026-12-11",
    "pageviews": 344,
    "visits": 260
+  },
+  {
+   "date": "2026-12-12",
+   "pageviews": 314,
+   "visits": 236
   }
  ],
  "top_paths": [
   {
    "path": "/fire.html",
-   "pageviews": 540,
-   "visits": 460
+   "pageviews": 449,
+   "visits": 378
   },
   {
    "path": "/f-o-p35cehr.html",
-   "pageviews": 180,
-   "visits": 180
-  },
-  {
-   "path": "/map.html",
-   "pageviews": 150,
-   "visits": 40
+   "pageviews": 183,
+   "visits": 182
   },
   {
    "path": "/f-n-jtto19b.html",
-   "pageviews": 130,
-   "visits": 130
+   "pageviews": 163,
+   "visits": 161
   },
   {
-   "path": "/",
-   "pageviews": 110,
-   "visits": 110
+   "path": "/map.html",
+   "pageviews": 156,
+   "visits": 29
   },
   {
    "path": "/index.html",
-   "pageviews": 110,
-   "visits": 20
+   "pageviews": 141,
+   "visits": 6
   },
   {
    "path": "/town.html",
-   "pageviews": 80,
-   "visits": 70
+   "pageviews": 101,
+   "visits": 61
   },
   {
-   "path": "/f-n-1c1z6j6.html",
-   "pageviews": 70,
-   "visits": 70
-  },
-  {
-   "path": "/f-n-9uwrvbi.html",
-   "pageviews": 60,
-   "visits": 60
-  },
-  {
-   "path": "/f-n-1qcab0t.html",
-   "pageviews": 50,
-   "visits": 50
-  },
-  {
-   "path": "/p-%E5%A4%A7%E9%98%AA%E5%BA%9C.html",
-   "pageviews": 50,
-   "visits": 30
+   "path": "/",
+   "pageviews": 89,
+   "visits": 89
   },
   {
    "path": "/f-n-11o5k1g.html",
-   "pageviews": 50,
-   "visits": 50
+   "pageviews": 72,
+   "visits": 72
   },
   {
-   "path": "/f-n-%E7%A6%8F%E5%B2%A1%E7%9C%8C-%E5%AE%87%E7%BE%8E%E7%94%BA-x-2026-12-07.html",
+   "path": "/f-n-1c1z6j6.html",
+   "pageviews": 66,
+   "visits": 66
+  },
+  {
+   "path": "/f-n-9uwrvbi.html",
+   "pageviews": 56,
+   "visits": 56
+  },
+  {
+   "path": "/f-o-srttmsm.html",
+   "pageviews": 49,
+   "visits": 49
+  },
+  {
+   "path": "/f-o-4kzajja.html",
+   "pageviews": 46,
+   "visits": 46
+  },
+  {
+   "path": "/f-n-fbaymf1.html",
    "pageviews": 40,
    "visits": 40
   },
   {
-   "path": "/p-%E5%BA%83%E5%B3%B6%E7%9C%8C.html",
-   "pageviews": 30,
-   "visits": 10
+   "path": "/f-n-z9jk031.html",
+   "pageviews": 34,
+   "visits": 33
   },
   {
-   "path": "/f-n-1sxm75s.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-o-kc3bexa.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-n-nzdlgsa.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-n-mf0dv9t.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-o-4kzajja.html",
-   "pageviews": 20,
-   "visits": 20
-  },
-  {
-   "path": "/f-n-13i9kgx.html",
-   "pageviews": 20,
-   "visits": 20
-  },
-  {
-   "path": "/g-kajidoko.html",
-   "pageviews": 20,
-   "visits": 10
-  },
-  {
-   "path": "/f-n-1edtryu.html",
-   "pageviews": 20,
-   "visits": 20
-  },
-  {
-   "path": "/f-n-989lxn1.html",
-   "pageviews": 20,
-   "visits": 20
-  },
-  {
-   "path": "/f-n-%E6%9D%B1%E4%BA%AC%E9%83%BD-%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA-%E6%B1%9F%E6%88%B8%E5%B7%9D-2026-12-05.html",
-   "pageviews": 20,
-   "visits": 20
+   "path": "/f-n-1l6pz2v.html",
+   "pageviews": 28,
+   "visits": 28
   },
   {
    "path": "/f-n-1lgq0f5.html",
-   "pageviews": 20,
-   "visits": 20
+   "pageviews": 28,
+   "visits": 26
   },
   {
    "path": "/f-o-wuxudpj.html",
+   "pageviews": 22,
+   "visits": 22
+  },
+  {
+   "path": "/f-n-1by54s4.html",
+   "pageviews": 22,
+   "visits": 22
+  },
+  {
+   "path": "/f-n-1qcab0t.html",
+   "pageviews": 21,
+   "visits": 21
+  },
+  {
+   "path": "/f-n-nzdlgsa.html",
+   "pageviews": 21,
+   "visits": 21
+  },
+  {
+   "path": "/f-o-ex6z6gf.html",
    "pageviews": 20,
    "visits": 20
   },
   {
-   "path": "/f-n-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82%E5%8C%97%E5%8C%BA-%E7%AF%A0%E8%B7%AF%E7%94%BA%E4%B8%8A%E7%AF%A0%E8%B7%AF-2026-12-06.html",
-   "pageviews": 20,
-   "visits": 20
-  },
-  {
-   "path": "/f-n-1gwbp2b.html",
+   "path": "/f-o-kc3bexa.html",
    "pageviews": 20,
    "visits": 20
   },
   {
    "path": "/f-n-14ee3uz.html",
-   "pageviews": 20,
-   "visits": 20
+   "pageviews": 19,
+   "visits": 19
   },
   {
-   "path": "/f-o-b8c9ebb.html",
-   "pageviews": 20,
-   "visits": 20
+   "path": "/f-n-1edtryu.html",
+   "pageviews": 18,
+   "visits": 17
+  },
+  {
+   "path": "/f-o-j2e54wy.html",
+   "pageviews": 18,
+   "visits": 18
+  },
+  {
+   "path": "/f-n-13i9kgx.html",
+   "pageviews": 18,
+   "visits": 18
+  },
+  {
+   "path": "/f-n-kalm9c1.html",
+   "pageviews": 18,
+   "visits": 18
+  },
+  {
+   "path": "/f-n-mf0dv9t.html",
+   "pageviews": 17,
+   "visits": 17
+  },
+  {
+   "path": "/f-n-1hl5bug.html",
+   "pageviews": 17,
+   "visits": 17
+  },
+  {
+   "path": "/f-n-1ocsp86.html",
+   "pageviews": 15,
+   "visits": 15
   }
  ],
  "top_referers": [
   {
    "host": "t.co",
-   "pageviews": 1449
+   "pageviews": 1490
   },
   {
    "host": "kajisoku.jp",
-   "pageviews": 602
+   "pageviews": 632
   },
   {
    "host": "",
-   "pageviews": 511
+   "pageviews": 505
   },
   {
    "host": "www.bing.com",
-   "pageviews": 72
+   "pageviews": 73
   },
   {
    "host": "l.threads.com",
-   "pageviews": 47
+   "pageviews": 64
   },
   {
    "host": "m.facebook.com",
-   "pageviews": 39
+   "pageviews": 43
   },
   {
    "host": "www.facebook.com",
-   "pageviews": 32
+   "pageviews": 30
   },
   {
    "host": "search.yahoo.co.jp",
@@ -230,11 +230,11 @@
   },
   {
    "host": "chatgpt.com",
-   "pageviews": 5
+   "pageviews": 8
   },
   {
    "host": "duckduckgo.com",
-   "pageviews": 3
+   "pageviews": 5
   },
   {
    "host": "service.smt.docomo.ne.jp",
@@ -250,6 +250,10 @@
   },
   {
    "host": "us.search.yahoo.com",
+   "pageviews": 1
+  },
+  {
+   "host": "go.bsky.app",
    "pageviews": 1
   }
  ]
