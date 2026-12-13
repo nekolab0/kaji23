@@ -206,12 +206,17 @@ let extra = 0;
     if (n1 === 1 && f1.length === 1 && f1[0].id === 'nag0001' && f1[0].key === prevF[0].key && f1[0].first === prevF[0].first && f1[0].dead === true && log1.length === 1 && log1[0].id === 'nag0001' && log1[0].town === '大島') ok++;
     else fails.push('続報は前の火事に添える ' + n1 + ' ' + JSON.stringify(f1.map(x => [x.id, x.key, x.first, x.dead])));
     // 建物が食い違う（住宅とビル）・別の町・72時間をこえる・前の火事も今回出ている、ときは添えない（本当に別の火事を消さない）
-    const f2 = mkF('東京都江東区大島のビルで火事', 6), n2 = attachFollowups(f2, prevF);
-    const f3 = mkF('東京都江東区亀戸の住宅で火事', 6), n3 = attachFollowups(f3, prevF);
+    // 同じ町・同じ建物でも、続報の見出しでない（別の火事の）記事は添えない。日付・死亡の印が前の火事のものにならない（PR #129 の検証役の指摘）
+    const f0 = mkF('東京都江東区大島の住宅で火事 けが人なし', 6), n0 = attachFollowups(f0, prevF);
+    extra++;
+    if (n0 === 0 && f0.length === 1 && f0[0].id !== 'nag0001' && f0[0].dead === false && f0[0].first === new Date(t(6)).toISOString()) ok++;
+    else fails.push('続報でない別の火事は添えない ' + n0 + ' ' + JSON.stringify(f0.map(x => [x.id, x.first, x.dead])));
+    const f2 = mkF('東京都江東区大島のビル火災 原因は', 6), n2 = attachFollowups(f2, prevF);
+    const f3 = mkF('東京都江東区亀戸の住宅火災 身元判明', 6), n3 = attachFollowups(f3, prevF);
     const prevOld = [{ ...prevF[0], first: new Date(t(80)).toISOString() }];
-    const f4 = extractFireNewsJP([{ title: '東京都江東区大島の住宅で火事', link: 'https://news.google.com/rss/articles/FU7?oc=5', pubDate: t(6), source: 'B' }], geo, { now, maxAgeHours: 48 });
+    const f4 = extractFireNewsJP([{ title: '東京都江東区大島の住宅火災 身元判明', link: 'https://news.google.com/rss/articles/FU7?oc=5', pubDate: t(6), source: 'B' }], geo, { now, maxAgeHours: 48 });
     assignNewsIds(f4, prevOld, []); const n4 = attachFollowups(f4, prevOld);
-    const f5 = mkF('東京都江東区大島の住宅で火事', 6); f5.push({ ...prevF[0] }); const n5 = attachFollowups(f5, prevF);
+    const f5 = mkF('東京都江東区大島の住宅火災 原因は', 6); f5.push({ ...prevF[0] }); const n5 = attachFollowups(f5, prevF);
     extra++;
     if (n2 === 0 && n3 === 0 && n4 === 0 && n5 === 0 && f2[0].id !== 'nag0001' && f3[0].id !== 'nag0001' && f4[0].id !== 'nag0001') ok++;
     else fails.push('別の火事は添えない ' + JSON.stringify([n2, n3, n4, n5]));
