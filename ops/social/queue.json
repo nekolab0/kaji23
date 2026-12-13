@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T16:04:55+00:00",
+ "generatedAt": "2026-12-13T16:33:41+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -13,34 +13,34 @@
   {
    "id": "n-ldpwnfc",
    "kind": "fire_post",
-   "first": "2026-12-13T10:50:00+00:00",
-   "expires": "2026-12-13T22:50:00+00:00",
+   "first": "2026-12-13T07:53:13+00:00",
+   "expires": "2026-12-13T19:53:13+00:00",
    "page": "https://kajisoku.jp/f-n-ldpwnfc.html",
    "place": "足立区保木間",
    "posts": {
     "bsky": {
-     "text": "【火事】12月13日 19:50ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #足立",
+     "text": "【火事】12月13日 16:53ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #足立",
      "url": "https://kajisoku.jp/f-n-ldpwnfc.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
      "image": "https://kajisoku.jp/og/f/f-n-ldpwnfc.png",
      "title": "足立区保木間の火事｜火事速",
-     "desc": "12月13日 19:50ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
+     "desc": "12月13日 16:53ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
     },
     "misskey": {
-     "text": "【火事】12月13日 19:50ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-ldpwnfc.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #足立"
+     "text": "【火事】12月13日 16:53ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-ldpwnfc.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #足立"
     },
     "mastodon": {
-     "text": "【火事】12月13日 19:50ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-ldpwnfc.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #足立"
+     "text": "【火事】12月13日 16:53ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-ldpwnfc.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #足立"
     },
     "threads": {
-     "text": "【火事】12月13日 19:50ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
+     "text": "【火事】12月13日 16:53ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
      "url": "https://kajisoku.jp/f-n-ldpwnfc.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
     },
     "instagram": {
-     "text": "【火事】12月13日 19:50ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #足立",
+     "text": "【火事】12月13日 16:53ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #足立",
      "image": "https://kajisoku.jp/og/f/f-n-ldpwnfc.png"
     },
     "facebook": {
-     "text": "【火事】12月13日 19:50ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
+     "text": "【火事】12月13日 16:53ごろ、足立区保木間で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
      "url": "https://kajisoku.jp/f-n-ldpwnfc.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
     }
    }
