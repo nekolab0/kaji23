@@ -251,3 +251,17 @@
 - PulsePoint の「What's New」は 2025-06 から更新がなく、新しい機能は確かめられなかった（https://www.pulsepoint.org/whats-new ）
 
 **kaji.news**：今週はページを開かず、検索結果（上の e-Stat）だけで確かめた。
+
+## 18. 週次の「外を見る」で確かめたこと（2026-12-14）
+- **12月のコアアップデートは、12/11 の時点でまだ始まっていない**（11/24 に予告。Google の広報は「日付はまだない」「すぐではない」）。12/12〜12/14 の状態は**不明**。始まったら `docs/autopilot.md` 4章の「展開中の判定」に従う（https://www.searchenginejournal.com/google-december-2026-core-update/ ・ https://www.seroundtable.com/google-december-2026-core-update-preannounced-42615.html ）
+- **2026-12-08 08:29 UTC に12月のスパムアップデートが始まった**（今年5回目・全言語。ダッシュボードは「最大1週間」、LinkedIn は「最大2週間」。対象のスパムの種類は非公開。1日で終わったという追記もあるが、公式の完了表示は確かめていない）。火事速の登録・表示の数字（12/8 以降）を読むときは、この期間を頭に入れる（https://seroundtable.com/google-december-2026-spam-update-42709.html ・ https://ppc.land/googles-december-spam-update-one-week-on-its-dashboard-two-on-linkedin/ ）
+- **2026-12-17 から英国 CMA の規則**（ランキングの大きな変化を事前に知らせる）が適用される。今後のコアアップデートは事前の告知が増える見込み（同上の ppc.land）
+- **12月の Google まとめ**（12/2）：11月のコアアップデートは完了。Search Console の生成 AI レポートにクリック、Search Analytics API にフィルタが増えた。11/9〜11/11 は Search Console のデータに不具合があった（火事速の表示0回が続いた時期と重なる）（https://seroundtable.com/december-2026-google-webmaster-report-42657.html ）
+- **Discover のコアアップデート（2026-02-05）**：自国のサイトの「地域性の高い中身」を多く出し、センセーショナルな中身・クリックベイトを減らす。まず米国の英語から。火事速の火事のページ（町名・時刻・出典つき、煽らない文）は向きが合う。Discover に出る条件（大きい画像など）は backlog の行（https://developers.google.com/search/blog/2026/02/discover-core-update ）
+- **Watch Duty**：自治体・消防の指揮システム（Tablet Command。1,500機関）から、確認済みの出動情報を Watch Duty の運営へ直接送れる連携（2026-02-19 発表・春から。機関が自分で有効にする）。Watch Duty は年間1,600万人超が使う（https://www.watchduty.org/blog/watch-duty-tablet-command-public-safety-information-emergencies ）。2026-06 には洪水の追跡（河川の水位計ごとのしきい値通知。無料は1か所）を足し、山火事の外へ広げた（https://www.androidauthority.com/watch-duty-flood-tracking-support-3676226/ ）
+- **Yahoo!天気（2026-06-10）**：地震・津波の情報をアプリ内の地図にし、**現在地と「実家など登録した地点」を同じ地図に出す**（https://www.lycorp.co.jp/ja/news/release/020487/ ）。火事速の E029（家族の町も通知できます）と同じ向き
+- **Threads のコミュニティ（2026-12-01 拡充）**：誰でも話題をコミュニティの候補に申請でき、For You・検索に出るようになった。2025-09 の開始からコミュニティは5倍超（https://socialmediatoday.com/news/threads-expands-communities-features/876079 ）
+- **福岡市の消防団アプリ（2026-10-01 運用開始）**：出動の通知・最短ルート・消火栓・延焼区域の地図入力・現場の画像共有（https://www.city.fukuoka.lg.jp/shisei/kouhou-hodo/hodo-happyo/2026/documents/260925syobodanapuriunyokaishi.pdf ）。消防団向けで一般には公開されない
+- **地域ニュースの伸び方（Nieman Lab 2026-07-27。Similarweb の推計）**：毎年の行事（L.A. Taco の Taco Madness で5月に51%増）、選挙の投票ガイド、4月1日の地元ネタ（Buckrail で96%増）など、**暦に合わせた定番の中身**で月の訪問が跳ねた（https://www.niemanlab.org/2026/07/tacos-elk-sheds-and-facebook-ads-how-some-local-news-sites-saw-their-traffic-spike/ ）
+
+**kaji.news**：今週はページの取得が作業環境で許可されず、変化は**不明**。
