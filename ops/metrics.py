@@ -226,6 +226,10 @@ _nr = [r for r in _nq.get('runs', []) if r.get('at', '')[:10] >= (today - dateti
 m['news_query_runs_7d'] = len(_nr) or None
 m['news_saturated_last'] = _nq.get('saturated')
 m['news_failed_runs_7d'] = sum(1 for r in _nr if r.get('failed')) if _nr else None
+# E035（2026-12-14〜）：失敗した検索は最後に1回やり直す。やり直す前に失敗のあった回（failedFirst）と、やり直しで取れた本数を数える
+_nr2 = [r for r in _nr if 'failedFirst' in r]
+m['news_failed_first_runs_7d'] = sum(1 for r in _nr2 if r.get('failedFirst')) if _nr2 else None
+m['news_retry_recovered_7d'] = sum((r.get('retried') or 0) - (r.get('failed') or 0) for r in _nr2 if r.get('retried')) if _nr2 else None
 
 # ---- 改修 B の物差し（2026-12-06・seo/decisions.md の PR1）。B の前後でこの3つが減ったかを見る
 # ①公式件のページ（f-o-{7文字}）が、あとから来た報道件にまとめられて移動ページになった数（moved_pages.json の記録日で数える）
@@ -321,6 +325,7 @@ m['guard_alerts'] = g
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'latest.json').write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding='utf-8')
 
+news_retry_note = '' if m.get('news_failed_first_runs_7d') is None else '（やり直す前は %d回・やり直しで取れた検索 %d本）' % (m['news_failed_first_runs_7d'], m['news_retry_recovered_7d'])
 def f(v, unit=''):
     return '不明' if v is None else f'{v}{unit}'
 
@@ -336,7 +341,7 @@ md = f"""# 今日の数字（{m['date']}）
 | 掲載までの分数（中央値・90%） | {f(m['publish_minutes_median_7d'], '分')}・{f(m['publish_minutes_p90_7d'], '分')}（30分以内 {f(m['publish_within_30m_7d'])}、{m['publish_samples_7d']}件） |
 | 報道のページの掲載まで6時間超（7日） | {f(m['news_over_6h_7d'])}（{m['news_samples_7d']}件） |
 | 掲載件数（7日平均） | {m['fires_per_day_7d']}件/日（前の7日 {m['fires_per_day_prev7d']}） |
-| 報道の検索の取りこぼし | {'不明（data/raw/news_queries.json がまだない）' if m['news_saturated_last'] is None else f"直近の回で100件の頭打ち {len(m['news_saturated_last'])}本{'（' + '・'.join(m['news_saturated_last'][:6]) + '）' if m['news_saturated_last'] else ''}・7日で取得失敗のあった回 {f(m['news_failed_runs_7d'])}/{f(m['news_query_runs_7d'])}"} |
+| 報道の検索の取りこぼし | {'不明（data/raw/news_queries.json がまだない）' if m['news_saturated_last'] is None else f"直近の回で100件の頭打ち {len(m['news_saturated_last'])}本{'（' + '・'.join(m['news_saturated_last'][:6]) + '）' if m['news_saturated_last'] else ''}・7日で取得失敗のあった回 {f(m['news_failed_runs_7d'])}/{f(m['news_query_runs_7d'])}{news_retry_note}"} |
 | Web プッシュの登録（端末・地域・2か所以上の端末） | {'不明（受付サーバーの状況を読めない）' if m['push_devices'] is None else f"{m['push_devices']}台・{m['push_areas']}か所・{m['push_multi_devices']}台"} |
 | 目撃報告・口コミ（直近7日）・通知の送信（24時間） | {'不明（受付サーバーの状況を読めない）' if m['reports_7d'] is None else f"報告 {m['reports_7d']}件（{m['reporters_7d']}人）・口コミ {m['comments_7d']}件（うち非表示 {m['comments_hidden_7d']}）・通知 {'不明' if m['push_sent_24h'] is None else str(m['push_sent_24h']) + '通'}"} |
 | Threads のトークンの残り | {'不明（受付サーバーの状況を読めない）' if not m['social_status_ok'] else 'Threads は未設定' if m['threads_token_days_left'] is None else f"{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} まで・{'D1 で更新済み' if m['threads_token_source'] == 'd1' else 'Secret のまま'}。14日を切ると警告）"} |

@@ -3,7 +3,7 @@
 //  - data/raw/news_archive.json … これまでの全件（場所と日付だけ。検索候補の「記録○件」に使う）
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, parseRSS, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, parseRSS, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries } = require('./news_jp.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(root, 'data', 'raw');
 const areas = JSON.parse(fs.readFileSync(path.join(RAW, 'areas.json'), 'utf8'));
@@ -17,27 +17,23 @@ const queries = ['火事 when:1d', '火災 when:1d', '全焼 when:1d', '建物�
   // 見出しに「火事・火災」が入らない報道（「住宅1棟全焼」「倉庫焼ける」など）も拾う
   ...PREFS.map(p => `(全焼 OR 半焼 OR 焼ける OR 燃える OR 焼損) ${p} when:1d`),
   ...TOKYO23.map(w => `(火事 OR 火災) "${w}" when:2d`)];
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const items = []; const seen = new Set(); let failed = 0;
-const perQuery = [];   // 検索ごとの記事数（100件＝Google ニュースの上限で頭打ち＝取りこぼしの疑い）と、その検索で初めて拾った記事の数
-for (const q of queries) {
-  const row = { q, n: 0, added: 0 }; perQuery.push(row);
-  try {
-    const url = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=ja&gl=JP&ceid=JP:ja';
-    const r = await fetch(url, { headers: { 'User-Agent': 'kaji23-news/1.0 (+https://github.com/nekolab0/kaji23)' } });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const got = parseRSS(await r.text()); row.n = got.length;
-    for (const it of got) if (!seen.has(it.link)) { seen.add(it.link); items.push(it); row.added++; }
-  } catch (e) { failed++; row.err = String(e.message).slice(0, 40); console.error(q, e.message); }
-  await sleep(400);
-}
+const fetchOne = async q => {
+  const url = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=ja&gl=JP&ceid=JP:ja';
+  const r = await fetch(url, { headers: { 'User-Agent': 'kaji23-news/1.0 (+https://github.com/nekolab0/kaji23)' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return parseRSS(await r.text());
+};
+// 検索ごとの記事数（100件＝Google ニュースの上限で頭打ち＝取りこぼしの疑い）と、その検索で初めて拾った記事の数。失敗した検索は最後に1回やり直す（E035）
+const { items, perQuery, failed, failedFirst, retried } = await fetchQueries(queries, fetchOne);
+for (const row of perQuery) if (row.err) console.error(row.q, row.err);
+if (retried) console.log(`取得失敗のやり直し: ${retried}本 → ${retried - failed}本が取れた`);
 // 検索ごとの記録（data/raw/news_queries.json）。「掲載件数が減った」とき、取りこぼし（頭打ち・取得失敗）か、火事そのものが少ないかを分ける
 {
   const qfile = path.join(RAW, 'news_queries.json');
   const old = fs.existsSync(qfile) ? JSON.parse(fs.readFileSync(qfile, 'utf8')) : {};
   const at = new Date().toISOString();
   const saturated = perQuery.filter(x => x.n >= 100).map(x => x.q);
-  const runs = [...(old.runs || []), { at, items: items.length, saturated: saturated.length, failed }]
+  const runs = [...(old.runs || []), { at, items: items.length, saturated: saturated.length, failed, failedFirst, retried }]
     .filter(x => Date.now() - new Date(x.at) < 14 * 864e5);
   fs.writeFileSync(qfile, JSON.stringify({ note: '報道の検索ごとの記事数（n）と初めて拾った記事数（added）。n が 100 は頭打ち。collector/news_run.mjs', at, saturated, perQuery, runs }));
   console.log(`検索の頭打ち（100件）: ${saturated.length}本${saturated.length ? '（' + saturated.join('・') + '）' : ''}・取得失敗 ${failed}本`);

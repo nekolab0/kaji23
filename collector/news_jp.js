@@ -368,4 +368,27 @@ function attachFollowups(fresh, prev, log = null) {
   }
   return n;
 }
-if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups };
+// 報道の検索をまとめて取る（2026-12-14・E035）。失敗した検索（Google ニュースの HTTP 503 など）は、
+// 全部を回ったあとで少しあけて1回だけやり直す。半分を超えて失敗した回は、やり直さない（止められているときに重ねて送らない）
+async function fetchQueries(queries, fetchOne, { sleep = ms => new Promise(r => setTimeout(r, ms)), gapMs = 400, retryWaitMs = 5000 } = {}) {
+  const perQuery = queries.map(q => ({ q, n: 0, added: 0 }));
+  const items = []; const seen = new Set();
+  const take = (row, got) => { row.n = got.length; for (const it of got) if (!seen.has(it.link)) { seen.add(it.link); items.push(it); row.added++; } };
+  const errOf = e => String((e && e.message) || e).slice(0, 40);
+  for (const row of perQuery) {
+    try { take(row, await fetchOne(row.q)); } catch (e) { row.err = errOf(e); }
+    await sleep(gapMs);
+  }
+  const first = perQuery.filter(r => r.err);
+  let retried = 0;
+  if (first.length && first.length <= queries.length / 2) {
+    await sleep(retryWaitMs);
+    for (const row of first) {
+      retried++; row.retried = true;
+      try { take(row, await fetchOne(row.q)); delete row.err; } catch (e) { row.err = errOf(e); }
+      await sleep(gapMs * 2);
+    }
+  }
+  return { items, perQuery, failed: perQuery.filter(r => r.err).length, failedFirst: first.length, retried };
+}
+if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries };

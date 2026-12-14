@@ -1,7 +1,7 @@
 // 全国の報道抽出のテスト（見出しは検査用に作った架空のもの）
 import { createRequire } from 'node:module'; import fs from 'node:fs';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries } = require('./news_jp.js');
 const areas = JSON.parse(fs.readFileSync(new URL('../data/raw/areas.json', import.meta.url)));
 const towns = JSON.parse(fs.readFileSync(new URL('../data/raw/towns_jp.json', import.meta.url))).towns;
 const geo = buildGeo(areas, towns);
@@ -228,6 +228,22 @@ let extra = 0;
     if (n6 === 1 && f6all.filter(x => x.id === 'nag0001').length === 1) ok++;
     else fails.push('前の火事の id は1件だけ ' + n6 + ' ' + JSON.stringify(f6all.map(x => x.id)));
   }
+}
+// 失敗した検索は最後に1回だけやり直す（E035）。同じ記事は1件にまとめ、半分を超えて失敗した回はやり直さない
+{
+  const nosleep = async () => {};
+  const it = (l) => ({ title: 't', link: 'https://x/' + l, pubDate: t(1), source: 'S' });
+  const calls = {};
+  const fetchOne = async q => { calls[q] = (calls[q] || 0) + 1; if (q === 'b' && calls[q] === 1) throw new Error('HTTP 503'); if (q === 'c') throw new Error('HTTP 503'); return q === 'a' ? [it(1), it(2)] : [it(2), it(3)]; };
+  const r = await fetchQueries(['a', 'b', 'c', 'd'], fetchOne, { sleep: nosleep });
+  extra++;
+  if (r.failedFirst === 2 && r.retried === 2 && r.failed === 1 && calls.b === 2 && calls.c === 2 && calls.a === 1 && r.items.length === 3 && !r.perQuery[1].err && r.perQuery[2].err === 'HTTP 503') ok++;
+  else fails.push('検索のやり直し ' + JSON.stringify({ ...r, items: r.items.length, calls }));
+  const calls2 = {};
+  const r2 = await fetchQueries(['a', 'b', 'c'], async q => { calls2[q] = (calls2[q] || 0) + 1; if (q !== 'a') throw new Error('HTTP 429'); return [it(1)]; }, { sleep: nosleep });
+  extra++;
+  if (r2.failed === 2 && r2.retried === 0 && calls2.b === 1 && r2.items.length === 1) ok++;
+  else fails.push('半分を超えた失敗はやり直さない ' + JSON.stringify({ ...r2, items: r2.items.length, calls2 }));
 }
 console.log(`${ok}/${cases.length + 1 + HARM_CASES.length + extra} 合格`); fails.forEach(f => console.log('FAIL ' + f));
 process.exit(fails.length ? 1 : 0);
