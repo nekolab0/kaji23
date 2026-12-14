@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T03:09:34+00:00",
+ "generatedAt": "2026-12-14T03:45:47+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -11,37 +11,37 @@
  ],
  "items": [
   {
-   "id": "n-gu3b1l1",
+   "id": "n-qpl1xpx",
    "kind": "fire_post",
-   "first": "2026-12-13T20:27:01+00:00",
-   "expires": "2026-12-14T08:27:01+00:00",
-   "page": "https://kajisoku.jp/f-n-gu3b1l1.html",
-   "place": "宮城県仙台市泉区泉ケ丘",
+   "first": "2026-12-14T02:16:01+00:00",
+   "expires": "2026-12-14T14:16:01+00:00",
+   "page": "https://kajisoku.jp/f-n-qpl1xpx.html",
+   "place": "福岡県福岡市東区箱崎ふ頭4丁目",
    "posts": {
     "bsky": {
-     "text": "【火事】12月14日 5:27ごろ、宮城県仙台市泉区泉ケ丘で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #仙台",
-     "url": "https://kajisoku.jp/f-n-gu3b1l1.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
-     "image": "https://kajisoku.jp/og/f/f-n-gu3b1l1.png",
-     "title": "宮城県仙台市泉区泉ケ丘の火事｜火事速",
-     "desc": "12月14日 5:27ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
+     "text": "【火事】12月14日 11:16ごろ、福岡県福岡市東区箱崎ふ頭4丁目で火事が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #福岡",
+     "url": "https://kajisoku.jp/f-n-qpl1xpx.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
+     "image": "https://kajisoku.jp/og/f/f-n-qpl1xpx.png",
+     "title": "福岡県福岡市東区箱崎ふ頭4丁目の火事｜火事速",
+     "desc": "12月14日 11:16ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
     },
     "misskey": {
-     "text": "【火事】12月14日 5:27ごろ、宮城県仙台市泉区泉ケ丘で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-gu3b1l1.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #仙台"
+     "text": "【火事】12月14日 11:16ごろ、福岡県福岡市東区箱崎ふ頭4丁目で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-qpl1xpx.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #福岡"
     },
     "mastodon": {
-     "text": "【火事】12月14日 5:27ごろ、宮城県仙台市泉区泉ケ丘で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-gu3b1l1.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #仙台"
+     "text": "【火事】12月14日 11:16ごろ、福岡県福岡市東区箱崎ふ頭4丁目で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-qpl1xpx.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #福岡"
     },
     "threads": {
-     "text": "【火事】12月14日 5:27ごろ、宮城県仙台市泉区泉ケ丘で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
-     "url": "https://kajisoku.jp/f-n-gu3b1l1.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
+     "text": "【火事】12月14日 11:16ごろ、福岡県福岡市東区箱崎ふ頭4丁目で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
+     "url": "https://kajisoku.jp/f-n-qpl1xpx.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
     },
     "instagram": {
-     "text": "【火事】12月14日 5:27ごろ、宮城県仙台市泉区泉ケ丘で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #仙台",
-     "image": "https://kajisoku.jp/og/f/f-n-gu3b1l1.png"
+     "text": "【火事】12月14日 11:16ごろ、福岡県福岡市東区箱崎ふ頭4丁目で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #福岡",
+     "image": "https://kajisoku.jp/og/f/f-n-qpl1xpx.png"
     },
     "facebook": {
-     "text": "【火事】12月14日 5:27ごろ、宮城県仙台市泉区泉ケ丘で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
-     "url": "https://kajisoku.jp/f-n-gu3b1l1.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
+     "text": "【火事】12月14日 11:16ごろ、福岡県福岡市東区箱崎ふ頭4丁目で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
+     "url": "https://kajisoku.jp/f-n-qpl1xpx.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
     }
    }
   }
