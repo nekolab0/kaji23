@@ -6,44 +6,6 @@
 
 Muse の手で投稿する TikTok・YouTube ショート・note・はてなブログの週の素材は、週のまとめ（G8）ができたら `ops/social/weekly/` に出る。
 
-## 宮城県大崎市田尻（12月14日 12:26・期限 12月15日 0:26）
-
-**bsky**（リンク：https://kajisoku.jp/f-n-60lygm1.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
-```
-【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
-#火事 #大崎
-```
-
-**misskey**
-```
-【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-60lygm1.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
-#火事 #大崎
-```
-
-**mastodon**
-```
-【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-60lygm1.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
-#火事 #大崎
-```
-
-**threads**（リンク：https://kajisoku.jp/f-n-60lygm1.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
-```
-
-**instagram**（画像あり）
-```
-【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
-#火事 #大崎
-```
-
-**facebook**（リンク：https://kajisoku.jp/f-n-60lygm1.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-```
-
 ## 江戸川区江戸川（12月14日 18:33・期限 12月15日 6:33）
 
 **bsky**（リンク：https://kajisoku.jp/f-n-1ckixxx.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
@@ -80,6 +42,44 @@ https://kajisoku.jp/f-n-1ckixxx.html?utm_source=mastodon&utm_medium=social&utm_c
 **facebook**（リンク：https://kajisoku.jp/f-n-1ckixxx.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
 ```
 【火事】12月14日 18:33ごろ、江戸川区江戸川で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+```
+
+## 宮城県大崎市田尻（12月14日 12:26・期限 12月15日 0:26）
+
+**bsky**（リンク：https://kajisoku.jp/f-n-60lygm1.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+```
+【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #大崎
+```
+
+**misskey**
+```
+【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-60lygm1.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #大崎
+```
+
+**mastodon**
+```
+【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-60lygm1.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #大崎
+```
+
+**threads**（リンク：https://kajisoku.jp/f-n-60lygm1.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+```
+
+**instagram**（画像あり）
+```
+【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #大崎
+```
+
+**facebook**（リンク：https://kajisoku.jp/f-n-60lygm1.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月14日 12:26ごろ、宮城県大崎市田尻で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
 
 ## 福岡県福岡市東区箱崎ふ頭4丁目（12月14日 11:16・期限 12月14日 23:16）
