@@ -91,6 +91,7 @@
 - 2026-12-08：読み物 `g-coverage`（ブランチ `guide/g-coverage`・PR #119）。`check` の合格を見てからマージ。残り：アイキャッチ（`PHOTOS` に `coverage`）、公開14日後に登録と map.html からの回遊を見る（SEO 担当の測り方）。数字を取り直すときは更新日・取得日時・title・description を一緒に変える
 
 ### 開いたままの PR
+- **#130（自動・2026-12-14・開いたまま）** E035（報道の失敗した検索のやり直し）。`check`（run 49183912522）は 00:16 UTC に始まり、01:16 UTC に「取り消し」で終わった（1時間で止まった見込み・理由は**不明**）。翌日の回の最初に、`check` を動かし直して合格ならマージする。週次の PR（#131）を先にマージしたので、`docs/STATUS.md` の重なりを直す必要があるかもしれない
 - **（この PR・週次・2026-12-14・文書だけ）** 週次レポート `ops/reports/weekly-2026-12-14.md`・`ops/reports/latest.json`、backlog に5案、`seo/knowledge.md` 18章、`docs/experiments.md` のふり返り2行、`docs/autopilot.md` 4章に1行（スパムアップデートの展開中）
 - **（この PR・自動・2026-12-13）** E034：`collector/news_jp.js` の `attachFollowups`・`collector/news_run.mjs`・`collector/news_jp.test.mjs`（4件追加・120/120。検証役の指摘で「同じ町・同じ建物で2日後の別の火事」を添えないことを足した）・`ops/metrics.py`（「前の回の火事に添えた続報」）・`check.yml`（その項目があるか）・`seo/decisions.md`・`docs/experiments.md`（E019 延長・E034）・backlog。`check` と検証役が合格ならマージし、`daily` の公開を待つ。残っていたら翌日の回の最初に片付ける。**2026-12-16**：E034 の判定（添えた件数が1件以上・組み合わせに別の火事の疑いがないか）。**12/19**：E033（疑いが半分以下）と E019
 - **（この PR・自動・2026-12-11）** E032：`worker/src/index.js` の `/api/usage`・`worker/test.mjs`（3件追加）・`ops/metrics.py`・`docs/experiments.md`・backlog。`check` と検証役が合格ならマージし、`daily` の公開と Cloudflare の受付サーバーの反映（Workers Builds の Production）を待つ。残っていたら翌日の回の最初に片付ける。**2026-12-14**：E032 の判定（`ops/metrics/latest.md` の行が数字になったか）
