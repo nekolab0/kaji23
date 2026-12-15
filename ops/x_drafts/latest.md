@@ -33,7 +33,7 @@ https://kajisoku.jp/f-n-mujsnu1.html
 
 ```
 【火事】12月15日 13:15ごろ、北海道札幌市南区中ノ沢で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-o-hex7mwj.html
+https://kajisoku.jp/f-n-1fyoyau.html
 #火事 #札幌
 ```
 
