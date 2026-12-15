@@ -6,6 +6,44 @@
 
 Muse の手で投稿する TikTok・YouTube ショート・note・はてなブログの週の素材は、週のまとめ（G8）ができたら `ops/social/weekly/` に出る。
 
+## 愛知県名古屋市瑞穂区白砂町（12月15日 16:51・期限 12月16日 4:51）
+
+**bsky**（リンク：https://kajisoku.jp/f-o-xrgc8nd.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+```
+【火事】12月15日 16:51ごろ、愛知県名古屋市瑞穂区白砂町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #名古屋
+```
+
+**misskey**
+```
+【火事】12月15日 16:51ごろ、愛知県名古屋市瑞穂区白砂町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-o-xrgc8nd.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #名古屋
+```
+
+**mastodon**
+```
+【火事】12月15日 16:51ごろ、愛知県名古屋市瑞穂区白砂町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-o-xrgc8nd.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #名古屋
+```
+
+**threads**（リンク：https://kajisoku.jp/f-o-xrgc8nd.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月15日 16:51ごろ、愛知県名古屋市瑞穂区白砂町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+```
+
+**instagram**（画像あり）
+```
+【火事】12月15日 16:51ごろ、愛知県名古屋市瑞穂区白砂町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #名古屋
+```
+
+**facebook**（リンク：https://kajisoku.jp/f-o-xrgc8nd.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月15日 16:51ごろ、愛知県名古屋市瑞穂区白砂町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+```
+
 ## 北海道札幌市南区中ノ沢（12月15日 13:15・期限 12月16日 1:15）
 
 **bsky**（リンク：https://kajisoku.jp/f-n-1x8mfqy.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
@@ -80,80 +118,4 @@ https://kajisoku.jp/f-n-12z5f72.html?utm_source=mastodon&utm_medium=social&utm_c
 **facebook**（リンク：https://kajisoku.jp/f-n-12z5f72.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
 ```
 【火事】12月15日 12:11ごろ、大阪府大阪市東住吉区湯里で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-```
-
-## 福岡県久留米市御井朝妻1丁目（12月15日 10:54・期限 12月15日 22:54）
-
-**bsky**（リンク：https://kajisoku.jp/f-o-8nckgkw.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
-```
-【火事】12月15日 10:54ごろ、福岡県久留米市御井朝妻1丁目で火事（飲食店）が報道されました。近くの方は煙や通行止めにご注意ください。
-#火事 #久留米
-```
-
-**misskey**
-```
-【火事】12月15日 10:54ごろ、福岡県久留米市御井朝妻1丁目で火事（飲食店）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-o-8nckgkw.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
-#火事 #久留米
-```
-
-**mastodon**
-```
-【火事】12月15日 10:54ごろ、福岡県久留米市御井朝妻1丁目で火事（飲食店）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-o-8nckgkw.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
-#火事 #久留米
-```
-
-**threads**（リンク：https://kajisoku.jp/f-o-8nckgkw.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月15日 10:54ごろ、福岡県久留米市御井朝妻1丁目で火事（飲食店）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
-```
-
-**instagram**（画像あり）
-```
-【火事】12月15日 10:54ごろ、福岡県久留米市御井朝妻1丁目で火事（飲食店）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
-#火事 #久留米
-```
-
-**facebook**（リンク：https://kajisoku.jp/f-o-8nckgkw.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月15日 10:54ごろ、福岡県久留米市御井朝妻1丁目で火事（飲食店）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-```
-
-## 山口県岩国市車町（12月15日 7:00・期限 12月15日 19:00）
-
-**bsky**（リンク：https://kajisoku.jp/f-n-1htopv1.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
-```
-【火事】12月15日 7:00ごろ、山口県岩国市車町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
-#火事 #岩国
-```
-
-**misskey**
-```
-【火事】12月15日 7:00ごろ、山口県岩国市車町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1htopv1.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
-#火事 #岩国
-```
-
-**mastodon**
-```
-【火事】12月15日 7:00ごろ、山口県岩国市車町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1htopv1.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
-#火事 #岩国
-```
-
-**threads**（リンク：https://kajisoku.jp/f-n-1htopv1.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月15日 7:00ごろ、山口県岩国市車町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
-```
-
-**instagram**（画像あり）
-```
-【火事】12月15日 7:00ごろ、山口県岩国市車町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
-#火事 #岩国
-```
-
-**facebook**（リンク：https://kajisoku.jp/f-n-1htopv1.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月15日 7:00ごろ、山口県岩国市車町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
