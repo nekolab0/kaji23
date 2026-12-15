@@ -1,21 +1,21 @@
 {
- "fetchedAt": "2026-12-14T19:38+09:00",
+ "fetchedAt": "2026-12-16T01:39+09:00",
  "property": "sc-domain:kajisoku.jp",
  "range28d": [
-  "2026-11-15",
-  "2026-12-12"
+  "2026-11-17",
+  "2026-12-14"
  ],
- "sitemapUrls": 250,
+ "sitemapUrls": 251,
  "sitemapUrlsByKind": {
   "main": 58,
   "dial": 47,
   "pref": 47,
-  "city": 98
+  "city": 99
  },
- "inspectedUrls": 250,
+ "inspectedUrls": 251,
  "coverage": {
   "送信して登録されました": 1,
-  "URL が Google に認識されていません": 249
+  "URL が Google に認識されていません": 250
  },
  "submittedSitemaps": [
   {
@@ -92,6 +92,6 @@
    "submittedUrls": 39
   }
  ],
- "inspectedToday": 250,
+ "inspectedToday": 251,
  "inspectionStopped": null
 }
