@@ -391,4 +391,11 @@ async function fetchQueries(queries, fetchOne, { sleep = ms => new Promise(r => 
   }
   return { items, perQuery, failed: perQuery.filter(r => r.err).length, failedFirst: first.length, retried };
 }
-if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries };
+// 報道の検索が半分を超えて失敗した回（Google ニュースの HTTP 503 など。前回のデータのまま公開を続ける回）が、直近で何回続いているか（2026-12-16）。
+// runs は data/raw/news_queries.json の runs（古い順）。total は1回の検索の本数。3回続いたら verify.js の M5 で知らせる
+function newsFailStreak(runs, total) {
+  let n = 0;
+  for (let i = (runs || []).length - 1; i >= 0; i--) { if ((runs[i].failed || 0) > total / 2) n++; else break; }
+  return n;
+}
+if (typeof module !== 'undefined') module.exports = { buildGeo, extractFireNewsJP, parseRSS, newsLinkKey, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries, newsFailStreak };
