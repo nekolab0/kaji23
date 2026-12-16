@@ -366,9 +366,14 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .g-fig{margin:14px 0 18px}
 .g-fig figcaption{font-size:13px;color:#6b6560;margin-top:6px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 .g-credit{font-size:11px;color:#9a948e}
-.g-warn{background:#fdf0ec;border-radius:10px;padding:4px 18px 10px}
+.g-warn,.g-tip{background:#fff;border:1px solid var(--line);border-left-width:6px;border-radius:10px;padding:8px 20px 18px;margin-block:24px}
+.section+.g-warn,.section+.g-tip,.g-warn+.section,.g-tip+.section,.g-warn+.g-tip,.g-tip+.g-warn{border-top:1px solid var(--line)}
+.g-warn+.g-tip,.g-tip+.g-warn,.g-warn+.g-warn,.g-tip+.g-tip{margin-top:36px}
+.g-warn{border-left-color:#c2341b}
+.g-warn h2{color:#a8291a}
 .g-warn h2::before{content:"⚠ ";color:#c2341b}
-.g-tip{background:#f1f6fa;border-radius:10px;padding:4px 18px 10px}
+.g-tip{border-left-color:#2f6fa3}
+.g-tip h2{color:#1f5a8a}
 .g-tip h2::before{content:"💡 "}
 .g-tool{background:#fff;border:2px solid #c2341b;border-radius:10px;padding:12px 16px;margin:14px 0}
 .g-tool-h{font-weight:700;margin:0 0 6px}
