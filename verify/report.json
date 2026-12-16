@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-17 00:37（日本時間）",
+ "ran_at": "2026-12-17 01:05（日本時間）",
  "data_fetched_at": "2026-12-16T11:20:04.600Z",
  "checks": [
   {
@@ -154,15 +154,15 @@
   },
   {
    "name": "M3 読み取れていない消防本部",
-   "ok": false,
+   "ok": true,
    "level": "warn",
-   "detail": "a-www-kinutoh-jp-hekinan(HTTP 530)"
+   "detail": "すべて読めている"
   },
   {
    "name": "M4 報道の収集の鮮度",
    "ok": true,
    "level": "error",
-   "detail": "最終収集 0.5時間前（30分ごとに収集）"
+   "detail": "最終収集 0.4時間前（30分ごとに収集）"
   },
   {
    "name": "M5 報道の検索の連続失敗",
