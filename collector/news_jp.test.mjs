@@ -1,7 +1,7 @@
 // 全国の報道抽出のテスト（見出しは検査用に作った架空のもの）
 import { createRequire } from 'node:module'; import fs from 'node:fs';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries, newsFailStreak } = require('./news_jp.js');
 const areas = JSON.parse(fs.readFileSync(new URL('../data/raw/areas.json', import.meta.url)));
 const towns = JSON.parse(fs.readFileSync(new URL('../data/raw/towns_jp.json', import.meta.url))).towns;
 const geo = buildGeo(areas, towns);
@@ -244,6 +244,14 @@ let extra = 0;
   extra++;
   if (r2.failed === 2 && r2.retried === 0 && calls2.b === 1 && r2.items.length === 1) ok++;
   else fails.push('半分を超えた失敗はやり直さない ' + JSON.stringify({ ...r2, items: r2.items.length, calls2 }));
+}
+// 報道の検索が半分を超えて失敗した回が続いた回数（2026-12-16）。成功した回で数え直す
+{
+  const R = f => f.map(failed => ({ failed }));
+  const got = [newsFailStreak(R([0, 121, 121, 121]), 121), newsFailStreak(R([121, 121, 0]), 121), newsFailStreak(R([0, 60, 61]), 121), newsFailStreak([], 121), newsFailStreak(undefined, 121)];
+  extra++;
+  if (JSON.stringify(got) === '[3,0,1,0,0]') ok++;
+  else fails.push('報道の検索の失敗が続いた回数 ' + JSON.stringify(got));
 }
 console.log(`${ok}/${cases.length + 1 + HARM_CASES.length + extra} 合格`); fails.forEach(f => console.log('FAIL ' + f));
 process.exit(fails.length ? 1 : 0);
