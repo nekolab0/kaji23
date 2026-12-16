@@ -196,3 +196,24 @@ def art_daikou_compare():
     b += card(62, True, '自分で保険会社に電話', '書き方も教えてもらえる', 0)
     b += card(246, False, '申請代行に頼む', '保険金から手数料が引かれる', 110)
     return _svg(400, 430, b, '自分で保険会社に電話すれば手数料0円で保険金をぜんぶ受け取れる。申請代行に頼むと、保険金から手数料が引かれる')
+
+# ---------- 年末年始の火事（g-nenmatsu・2026-12-16） ----------
+def art_nenmatsu_hero():
+    b = f'<rect width="720" height="300" rx="16" fill="{C_BG}"/>'
+    # カレンダー（12月の終わり〜1月3日）
+    b += f'<rect x="40" y="36" width="360" height="228" rx="14" fill="#fff" stroke="{C_INK}" stroke-width="3"/>'
+    b += f'<rect x="40" y="36" width="360" height="44" rx="14" fill="{C_RED}"/><rect x="40" y="62" width="360" height="18" fill="{C_RED}"/>'
+    b += f'<text x="220" y="66" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">12月 → 1月</text>'
+    days = [('26', 0), ('27', 0), ('28', 2), ('29', 2), ('30', 0), ('31', 0), ('1', 1), ('2', 1), ('3', 1)]
+    for i, (d, s) in enumerate(days):
+        x = 70 + (i % 5) * 66; y = 128 + (i // 5) * 76
+        if s == 2: b += f'<circle cx="{x}" cy="{y - 8}" r="27" fill="none" stroke="{C_RED}" stroke-width="4"/>'
+        b += f'<text x="{x}" y="{y}" font-size="26" font-weight="700" fill="{C_RED if s == 2 else C_MUTE if s == 1 else C_INK}" text-anchor="middle">{d}</text>'
+    b += f'<text x="70" y="252" font-size="14" fill="{C_MUTE}">年の瀬は火事が多い・三が日は少ない</text>'
+    # コンセントとプラグ・ほこり・ぞうきん
+    b += f'<rect x="470" y="70" width="120" height="170" rx="14" fill="#fff" stroke="{C_INK}" stroke-width="3"/>'
+    b += ''.join(f'<rect x="{x}" y="{y}" width="8" height="22" rx="2" fill="{C_INK}"/>' for x, y in ((508, 100), (544, 100)))
+    b += f'<rect x="490" y="160" width="80" height="50" rx="10" fill="#e9e3dc" stroke="{C_INK}" stroke-width="2"/><path d="M530,210 C530,240 560,250 600,262" stroke="{C_INK}" stroke-width="5" fill="none"/>'
+    b += ''.join(f'<circle cx="{x}" cy="{y}" r="5" fill="{C_SMOKE}" opacity=".7"/>' for x, y in ((500, 152), (514, 148), (548, 150), (562, 154), (530, 146)))
+    b += f'<path d="M600,120 l70,-14 l10,44 l-70,14Z" fill="#9cbbd9" stroke="{C_INK}" stroke-width="2"/><text x="640" y="190" font-size="16" font-weight="700" fill="{C_INK}" text-anchor="middle">ほこりを</text><text x="640" y="212" font-size="16" font-weight="700" fill="{C_INK}" text-anchor="middle">ふき取る</text>'
+    return _svg(720, 300, b, '年末年始のカレンダーで12月28日・29日に丸がついた絵と、コンセントのほこりをふき取る絵')
