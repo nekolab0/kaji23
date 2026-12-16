@@ -3,7 +3,7 @@
 //  - data/raw/news_archive.json … これまでの全件（場所と日付だけ。検索候補の「記録○件」に使う）
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const { buildGeo, extractFireNewsJP, parseRSS, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries } = require('./news_jp.js');
+const { buildGeo, extractFireNewsJP, parseRSS, pinKnownPubDates, rememberNews, dropReattributed, assignNewsIds, attachFollowups, fetchQueries, newsFailStreak } = require('./news_jp.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(root, 'data', 'raw');
 const areas = JSON.parse(fs.readFileSync(path.join(RAW, 'areas.json'), 'utf8'));
@@ -35,10 +35,17 @@ if (retried) console.log(`取得失敗のやり直し: ${retried}本 → ${retri
   const saturated = perQuery.filter(x => x.n >= 100).map(x => x.q);
   const runs = [...(old.runs || []), { at, items: items.length, saturated: saturated.length, failed, failedFirst, retried }]
     .filter(x => Date.now() - new Date(x.at) < 14 * 864e5);
-  fs.writeFileSync(qfile, JSON.stringify({ note: '報道の検索ごとの記事数（n）と初めて拾った記事数（added）。n が 100 は頭打ち。collector/news_run.mjs', at, saturated, perQuery, runs }));
+  const failStreak = newsFailStreak(runs, queries.length);
+  fs.writeFileSync(qfile, JSON.stringify({ note: '報道の検索ごとの記事数（n）と初めて拾った記事数（added）。n が 100 は頭打ち。failStreak は半分を超えて失敗した回が続いた回数（3以上で verify.js の M5）。collector/news_run.mjs', at, saturated, perQuery, runs, failStreak }));
   console.log(`検索の頭打ち（100件）: ${saturated.length}本${saturated.length ? '（' + saturated.join('・') + '）' : ''}・取得失敗 ${failed}本`);
 }
-if (failed > queries.length / 2) { console.error('取得失敗が多いため前回のデータを維持'); process.exit(1); }
+// 半分を超えて失敗した回（Google ニュースが一時的に HTTP 503 を返す回。12/5〜12/13 に1日1〜3回）は、報道のデータを前回のまま残し、
+// サイトの生成・公開は続ける（2026-12-16。以前はここで止めていたので、その回は公開されず失敗のメールが届いていた）。
+// 続いたときは verify.js の M5（3回）・M4（最終収集から3時間）が本番の監視として知らせる
+if (failed > queries.length / 2) {
+  console.log(`::warning::報道の検索の取得失敗が多いため、報道のデータは前回のまま公開を続けます（失敗 ${failed}/${queries.length}本）`);
+  process.exit(0);
+}
 
 // 既存分とまとめる（同じidは新しい情報で上書き、媒体は合算）。23区だけだった頃の記録は東京都として引き継ぐ
 const file = path.join(RAW, 'news.json');

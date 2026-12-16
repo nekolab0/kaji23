@@ -501,6 +501,13 @@ const valOf = src => { const m = z2h(String(src).split('＝').pop()).replace(/,/
   }
   const ageH = news.collectedAt ? (Date.now() - Date.parse(news.collectedAt)) / 36e5 : 999;
   add('M4 報道の収集の鮮度', ageH < 3, `最終収集 ${ageH.toFixed(1)}時間前（30分ごとに収集）`, inCI ? 'error' : 'warn');
+  // M5：報道の検索が半分を超えて失敗した回（データは前回のまま公開を続ける回）が3回続いたら知らせる（2026-12-16。1〜2回は Google 側の一時的な不調として知らせない）
+  {
+    const qf = path.join(RAW, 'news_queries.json');
+    const nq = fs.existsSync(qf) ? JSON.parse(fs.readFileSync(qf, 'utf8')) : null;
+    const st = nq && typeof nq.failStreak === 'number' ? nq.failStreak : 0;
+    add('M5 報道の検索の連続失敗', st < 3, nq ? `取得失敗の多い回が ${st}回続いている（3回で知らせる。報道は前回のデータのまま公開を続けている）` : '記録なし', inCI ? 'error' : 'warn');
+  }
 
   const lp = path.join(OUT, 'live.json');
   if (fs.existsSync(lp)) {
