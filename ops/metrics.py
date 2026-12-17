@@ -272,7 +272,8 @@ m['news_followup_suspects_7d'] = len(_fu)
 m['news_followup_examples'] = sorted(_fu)[-3:]
 # ⑤前の回の火事に添えた続報（2026-12-13〜・collector/news_jp.js の attachFollowups が news_watch.json に記録）。
 # 別の火事をまとめてしまった疑いを、組み合わせ（前の id・町名・建物）で見る（SEO 担当の条件・seo/decisions.md 2026-12-13）
-_fa = [c for c in ((_nw or {}).get('followups') or []) if (c.get('at') or '')[:10] in _d7]
+# 同じ続報は、検索結果に残っているあいだ毎回（30分ごと）記録されるので、組み合わせごとに1件と数える（2026-12-16。1件が14件に見えていた）
+_fa = list({(c.get('id'), c.get('first')): c for c in ((_nw or {}).get('followups') or []) if (c.get('at') or '')[:10] in _d7}.values())
 m['news_followups_attached_7d'] = None if _nw is None else len(_fa)
 m['news_followups_attached_examples'] = [f"{c.get('id')}（{c.get('city')}{c.get('town')}・{c.get('building')}・{(c.get('prevFirst') or '')[5:10]}→{(c.get('first') or '')[5:10]}）" for c in _fa[-3:]]
 

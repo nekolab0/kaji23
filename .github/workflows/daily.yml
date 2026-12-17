@@ -22,7 +22,10 @@ jobs:
     outputs:
       monitor: ${{ steps.mon.outputs.fail }}
     steps:
+      # 必ずブランチの最新から始める（2026-12-16・E036）。ref を書かないと「回が作られた時点」のコミットを取り出すので、順番待ちのあいだに
+      # 前の回が保存した火事・id（f-n- の URL）を知らないまま作り直し、保存のときに上書きして消していた（12/7〜12/15 の保存 348回のうち 70回）
       - uses: actions/checkout@v5
+        with: { ref: '${{ github.ref_name }}' }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - uses: actions/setup-python@v6
@@ -64,6 +67,8 @@ jobs:
         # それでもだめならデータの保存だけ見送って公開は続ける（次の回で保存される）
         run: |
           git config user.name kaji23-bot && git config user.email bot@users.noreply.github.com
+          base=$(git rev-parse HEAD)
+          if git fetch -q origin main && ! git diff --quiet "$base" FETCH_HEAD -- data/raw/news.json; then echo "::warning::この回のあいだに別の回が news.json を保存しています（上書きして火事が消えるおそれ。ops/lost_news.py で確かめる）"; fi
           git add data/raw verify ops/x_drafts ops/social && git commit -m "data: $(date -u +%FT%H:%M)" || true
           for i in 1 2 3; do git push && exit 0; git pull --rebase -X theirs -q || git rebase --abort; sleep 5; done
           echo "::warning::データの保存を見送りました（main が更新され続けたため）"; exit 0
