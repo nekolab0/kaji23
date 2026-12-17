@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T16:39:52+00:00",
+ "generatedAt": "2026-12-17T17:06:06+00:00",
  "version": 1,
  "dests": [
   "bsky",
@@ -42,41 +42,6 @@
     "facebook": {
      "text": "【火事】12月17日 18:55ごろ、新潟県新発田市豊町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
      "url": "https://kajisoku.jp/f-n-1wum71k.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
-    }
-   }
-  },
-  {
-   "id": "n-1so3fx3",
-   "kind": "fire_post",
-   "first": "2026-12-17T09:30:00+00:00",
-   "expires": "2026-12-17T21:30:00+00:00",
-   "page": "https://kajisoku.jp/f-n-1so3fx3.html",
-   "place": "神奈川県横浜市戸塚区矢部町",
-   "posts": {
-    "bsky": {
-     "text": "【火事】12月17日 18:30ごろ、神奈川県横浜市戸塚区矢部町で火事が報道されました。近くの方は煙や通行止めにご注意ください。\n#火事 #横浜",
-     "url": "https://kajisoku.jp/f-n-1so3fx3.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post",
-     "image": "https://kajisoku.jp/og/f/f-n-1so3fx3.png",
-     "title": "神奈川県横浜市戸塚区矢部町の火事｜火事速",
-     "desc": "12月17日 18:30ごろ発生、報道されました。町名ごとの情報・目撃の共有は火事速で。"
-    },
-    "misskey": {
-     "text": "【火事】12月17日 18:30ごろ、神奈川県横浜市戸塚区矢部町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-1so3fx3.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post\n#火事 #横浜"
-    },
-    "mastodon": {
-     "text": "【火事】12月17日 18:30ごろ、神奈川県横浜市戸塚区矢部町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら\nhttps://kajisoku.jp/f-n-1so3fx3.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post\n#火事 #横浜"
-    },
-    "threads": {
-     "text": "【火事】12月17日 18:30ごろ、神奈川県横浜市戸塚区矢部町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事",
-     "url": "https://kajisoku.jp/f-n-1so3fx3.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post"
-    },
-    "instagram": {
-     "text": "【火事】12月17日 18:30ごろ、神奈川県横浜市戸塚区矢部町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。\n#火事 #横浜",
-     "image": "https://kajisoku.jp/og/f/f-n-1so3fx3.png"
-    },
-    "facebook": {
-     "text": "【火事】12月17日 18:30ごろ、神奈川県横浜市戸塚区矢部町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら",
-     "url": "https://kajisoku.jp/f-n-1so3fx3.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post"
     }
    }
   }
