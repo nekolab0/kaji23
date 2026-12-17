@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-17 22:59（日本時間）",
+ "ran_at": "2026-12-17 23:33（日本時間）",
  "data_fetched_at": "2026-12-16T11:20:04.600Z",
  "checks": [
   {
@@ -150,13 +150,13 @@
    "name": "M2 消防本部の読み取り（5分ごと）",
    "ok": true,
    "level": "warn",
-   "detail": "読めている 79/79ページ、取り込み 21件"
+   "detail": "読めている 78/79ページ、取り込み 22件／間引き中：a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697"
   },
   {
    "name": "M3 読み取れていない消防本部",
-   "ok": true,
+   "ok": false,
    "level": "warn",
-   "detail": "すべて読めている"
+   "detail": "a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697(HTTP 502)"
   },
   {
    "name": "M4 報道の収集の鮮度",
