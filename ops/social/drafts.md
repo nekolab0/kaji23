@@ -44,6 +44,44 @@ https://kajisoku.jp/f-n-nc24sei.html?utm_source=mastodon&utm_medium=social&utm_c
 【火事】12月17日 12:21ごろ、長崎県川棚町栄町で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
 
+## 新潟県新発田市豊町（12月17日 18:55・期限 12月18日 6:55）
+
+**bsky**（リンク：https://kajisoku.jp/f-n-1wum71k.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+```
+【火事】12月17日 18:55ごろ、新潟県新発田市豊町で火事が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #新発田
+```
+
+**misskey**
+```
+【火事】12月17日 18:55ごろ、新潟県新発田市豊町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-1wum71k.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #新発田
+```
+
+**mastodon**
+```
+【火事】12月17日 18:55ごろ、新潟県新発田市豊町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-1wum71k.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #新発田
+```
+
+**threads**（リンク：https://kajisoku.jp/f-n-1wum71k.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月17日 18:55ごろ、新潟県新発田市豊町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+```
+
+**instagram**（画像あり）
+```
+【火事】12月17日 18:55ごろ、新潟県新発田市豊町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #新発田
+```
+
+**facebook**（リンク：https://kajisoku.jp/f-n-1wum71k.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月17日 18:55ごろ、新潟県新発田市豊町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+```
+
 ## 神奈川県横浜市戸塚区矢部町（12月17日 18:30・期限 12月18日 6:30）
 
 **bsky**（リンク：https://kajisoku.jp/f-n-1so3fx3.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）

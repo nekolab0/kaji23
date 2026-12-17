@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-17 23:33（日本時間）",
+ "ran_at": "2026-12-18 00:03（日本時間）",
  "data_fetched_at": "2026-12-16T11:20:04.600Z",
  "checks": [
   {
@@ -84,7 +84,7 @@
    "name": "R1 コンソールエラー・スクリプトエラー",
    "ok": true,
    "level": "error",
-   "detail": "7366ページ×2画面幅でエラーなし（町ページは3136町から見本）"
+   "detail": "7367ページ×2画面幅でエラーなし（町ページは3136町から見本）"
   },
   {
    "name": "R2 読み込み失敗",
@@ -102,13 +102,13 @@
    "name": "R4 サイト内リンク・ページ内リンク",
    "ok": true,
    "level": "error",
-   "detail": "12236ページすべてのリンク先とアンカーが存在"
+   "detail": "12237ページすべてのリンク先とアンカーが存在"
   },
   {
    "name": "R5 タイトル・見出し・説明文・OGP画像・正規URL・サイトマップ",
    "ok": true,
    "level": "error",
-   "detail": "12236ページすべてにあり、サイトマップ256件"
+   "detail": "12237ページすべてにあり、サイトマップ256件"
   },
   {
    "name": "R6 表示されている数字＝データ",
@@ -150,13 +150,13 @@
    "name": "M2 消防本部の読み取り（5分ごと）",
    "ok": true,
    "level": "warn",
-   "detail": "読めている 78/79ページ、取り込み 22件／間引き中：a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697"
+   "detail": "読めている 77/79ページ、取り込み 20件／間引き中：a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697"
   },
   {
    "name": "M3 読み取れていない消防本部",
    "ok": false,
    "level": "warn",
-   "detail": "a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697(HTTP 502)"
+   "detail": "a-www-nakashibetsu-jp-kurashi-bohanbosai-shobo-kasaikyujo-5987(HTTP 503)、a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697(HTTP 502)"
   },
   {
    "name": "M4 報道の収集の鮮度",
