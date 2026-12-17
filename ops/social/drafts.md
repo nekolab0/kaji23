@@ -6,4 +6,40 @@
 
 Muse の手で投稿する TikTok・YouTube ショート・note・はてなブログの週の素材は、週のまとめ（G8）ができたら `ops/social/weekly/` に出る。
 
-いま出す火事はありません。
+## 長崎県川棚町栄町（12月17日 12:21・期限 12月18日 0:21）
+
+**bsky**（リンク：https://kajisoku.jp/f-n-nc24sei.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+```
+【火事】12月17日 12:21ごろ、長崎県川棚町栄町で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #川棚
+```
+
+**misskey**
+```
+【火事】12月17日 12:21ごろ、長崎県川棚町栄町で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-nc24sei.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #川棚
+```
+
+**mastodon**
+```
+【火事】12月17日 12:21ごろ、長崎県川棚町栄町で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-nc24sei.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #川棚
+```
+
+**threads**（リンク：https://kajisoku.jp/f-n-nc24sei.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月17日 12:21ごろ、長崎県川棚町栄町で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+```
+
+**instagram**（画像あり）
+```
+【火事】12月17日 12:21ごろ、長崎県川棚町栄町で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #川棚
+```
+
+**facebook**（リンク：https://kajisoku.jp/f-n-nc24sei.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月17日 12:21ごろ、長崎県川棚町栄町で火事（工場・倉庫）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+```
