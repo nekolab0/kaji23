@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-18 00:03（日本時間）",
+ "ran_at": "2026-12-18 00:32（日本時間）",
  "data_fetched_at": "2026-12-16T11:20:04.600Z",
  "checks": [
   {
@@ -150,19 +150,19 @@
    "name": "M2 消防本部の読み取り（5分ごと）",
    "ok": true,
    "level": "warn",
-   "detail": "読めている 77/79ページ、取り込み 20件／間引き中：a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697"
+   "detail": "読めている 78/79ページ、取り込み 17件／間引き中：a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697"
   },
   {
    "name": "M3 読み取れていない消防本部",
    "ok": false,
    "level": "warn",
-   "detail": "a-www-nakashibetsu-jp-kurashi-bohanbosai-shobo-kasaikyujo-5987(HTTP 503)、a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697(HTTP 502)"
+   "detail": "a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697(HTTP 502)"
   },
   {
    "name": "M4 報道の収集の鮮度",
    "ok": true,
    "level": "error",
-   "detail": "最終収集 0.5時間前（30分ごとに収集）"
+   "detail": "最終収集 0.4時間前（30分ごとに収集）"
   },
   {
    "name": "M5 報道の検索の連続失敗",
