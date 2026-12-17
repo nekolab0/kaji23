@@ -291,14 +291,20 @@ const valOf = src => { const m = z2h(String(src).split('＝').pop()).replace(/,/
 
   // R7 町名検索と現在地
   const searchBad = [];
-  const sug = async (q) => { await page.fill('#nq', q); await page.waitForTimeout(500); return page.$$eval('.nq-item a', as => as.map(a => [a.querySelector('.nq-name').textContent, a.getAttribute('href')])); };
+  // 候補が描かれるまで待つ（固定の0.5秒だと、町名の索引の読み込みが遅れた回に「出ない」と誤って落ち、公開が止まる。2026-12-16 20:37 UTC）
+  const sug = async (q) => {
+    await page.$eval('[data-nsearch] .nq-list', l => { l.innerHTML = ''; });
+    await page.fill('#nq', q);
+    await page.waitForSelector('.nq-item, .nq-empty', { state: 'attached', timeout: 10000 }).catch(() => searchBad.push(`「${q}」の候補が10秒たっても出ない`));
+    return page.$$eval('.nq-item a', as => as.map(a => [a.querySelector('.nq-name').textContent, a.getAttribute('href')]));
+  };
   let s1 = await sug('中区');
   if (!['名古屋市中区', '横浜市中区', '堺市中区'].every(n => s1.some(x => x[0].startsWith(n)))) searchBad.push('「中区」で政令市の中区が出ない');
   if (!s1.some(x => /^town\.html\?c=\d{5}&t=/.test(x[1]))) searchBad.push('「中区」で町が出ない');
   s1 = await sug('神奈川'); if (!s1[0] || s1[0][1] !== 'p-神奈川県.html') searchBad.push(`「神奈川」の先頭が${s1[0] && s1[0][1]}`);
   s1 = await sug('横浜市神奈川区三ツ沢'); if (!s1.some(x => x[0].startsWith('横浜市神奈川区三ツ沢下町'))) searchBad.push('町名まで続けて書くと出ない');
   s1 = await sug('赤羽西'); if (!s1[0] || s1[0][1] !== 'm-kita-赤羽西.html') searchBad.push(`23区の町は町ページへ: ${s1[0] && s1[0][1]}`);
-  s1 = await sug('府中市'); if (s1.filter(x => x[0].startsWith('府中市')).length < 2) searchBad.push('同じ名前の市（東京都・広島県の府中市）が両方出ない');
+  s1 = await sug('府中市'); if (!['府中市 東京都', '府中市 広島県'].every(n => s1.some(x => x[0] === n))) searchBad.push('同じ名前の市（東京都・広島県の府中市）が両方出ない');
   await page.fill('#nq', '大阪府'); await page.waitForTimeout(400); await page.press('#nq', 'Enter');
   await page.waitForURL(/p-/, { timeout: 4000 }).catch(() => searchBad.push('Enterで都道府県ページへ移動しない'));
   await page.goto('file://' + path.join(DIST, 'towns.html'));
