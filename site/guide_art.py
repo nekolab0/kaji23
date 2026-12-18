@@ -217,3 +217,20 @@ def art_nenmatsu_hero():
     b += ''.join(f'<circle cx="{x}" cy="{y}" r="5" fill="{C_SMOKE}" opacity=".7"/>' for x, y in ((500, 152), (514, 148), (548, 150), (562, 154), (530, 146)))
     b += f'<path d="M600,120 l70,-14 l10,44 l-70,14Z" fill="#9cbbd9" stroke="{C_INK}" stroke-width="2"/><text x="640" y="190" font-size="16" font-weight="700" fill="{C_INK}" text-anchor="middle">ほこりを</text><text x="640" y="212" font-size="16" font-weight="700" fill="{C_INK}" text-anchor="middle">ふき取る</text>'
     return _svg(720, 300, b, '年末年始のカレンダーで12月28日・29日に丸がついた絵と、コンセントのほこりをふき取る絵')
+
+def art_kuruma_hero():
+    """車の火事（仮のトップの絵）：ボンネットから煙が出た車と、はなれて119番する人"""
+    b = f'<rect width="720" height="300" rx="16" fill="{C_BG}"/><rect x="0" y="236" width="720" height="64" fill="#e9e3dc"/>'
+    # 車
+    b += f'<path d="M90,226 L90,176 Q92,160 110,156 L170,150 L214,108 Q222,100 236,100 L352,100 Q366,100 374,110 L410,150 L450,156 Q470,160 470,178 L470,226Z" fill="{C_RED}" stroke="{C_INK}" stroke-width="3"/>'
+    b += f'<path d="M228,114 L290,114 L290,150 L196,150Z M304,114 L360,114 L388,150 L304,150Z" fill="#cfe2f3" stroke="{C_INK}" stroke-width="2"/>'
+    b += ''.join(f'<circle cx="{x}" cy="228" r="30" fill="{C_INK}"/><circle cx="{x}" cy="228" r="12" fill="#ccc"/>' for x in (160, 400))
+    # 開いたボンネットと煙
+    b += f'<path d="M410,150 L452,92 L470,100 L450,156Z" fill="#a8291a" stroke="{C_INK}" stroke-width="3"/>'
+    b += _smoke(452, 120)
+    # はなれて電話する人
+    b += f'<circle cx="610" cy="120" r="20" fill="#f3d2b5" stroke="{C_INK}" stroke-width="3"/><path d="M584,226 L590,150 Q610,140 630,150 L636,226Z" fill="#2f6fb3" stroke="{C_INK}" stroke-width="3"/>'
+    b += f'<rect x="626" y="112" width="14" height="24" rx="3" fill="{C_INK}"/>'
+    b += f'<text x="610" y="64" font-size="26" font-weight="800" fill="{C_RED}" text-anchor="middle">119</text>'
+    b += f'<path d="M500,250 L560,250" stroke="{C_MUTE}" stroke-width="3" stroke-dasharray="6 6"/><text x="530" y="276" font-size="14" fill="{C_MUTE}" text-anchor="middle">はなれる</text>'
+    return _svg(720, 300, b, 'ボンネットから煙が出ている車と、車からはなれて119番に電話する人の絵')
