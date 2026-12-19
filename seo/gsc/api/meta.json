@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-12-18T11:10+09:00",
+ "fetchedAt": "2026-12-19T11:06+09:00",
  "property": "sc-domain:kajisoku.jp",
  "range28d": [
-  "2026-11-19",
-  "2026-12-16"
+  "2026-11-20",
+  "2026-12-17"
  ],
  "sitemapUrls": 256,
  "sitemapUrlsByKind": {
@@ -15,28 +15,28 @@
  "inspectedUrls": 256,
  "coverage": {
   "送信して登録されました": 20,
-  "検出 - インデックス未登録": 136,
+  "検出 - インデックス未登録": 127,
   "クロール済み - インデックス未登録": 4,
-  "URL が Google に認識されていません": 96
+  "URL が Google に認識されていません": 105
  },
  "submittedSitemaps": [
   {
    "path": "https://kajisoku.jp/sitemap.xml",
    "lastSubmitted": "2026-12-16T08:08:28.019Z",
-   "lastDownloaded": "2026-12-17T11:16:56.842Z",
+   "lastDownloaded": "2026-12-18T11:55:17.478Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
-   "submittedUrls": 255,
+   "submittedUrls": 256,
    "children": [
     {
      "path": "https://kajisoku.jp/sitemap-city.xml",
      "lastSubmitted": null,
-     "lastDownloaded": "2026-12-17T09:47:21.356Z",
+     "lastDownloaded": "2026-12-18T08:42:21.681Z",
      "isPending": false,
      "errors": "0",
      "warnings": "0",
-     "submittedUrls": 102
+     "submittedUrls": 103
     },
     {
      "path": "https://kajisoku.jp/sitemap-dial.xml",
@@ -50,7 +50,7 @@
     {
      "path": "https://kajisoku.jp/sitemap-main.xml",
      "lastSubmitted": null,
-     "lastDownloaded": "2026-12-17T07:37:49.445Z",
+     "lastDownloaded": "2026-12-18T09:23:47.828Z",
      "isPending": false,
      "errors": "0",
      "warnings": "0",
@@ -59,7 +59,7 @@
     {
      "path": "https://kajisoku.jp/sitemap-pref.xml",
      "lastSubmitted": null,
-     "lastDownloaded": "2026-12-17T09:17:46.582Z",
+     "lastDownloaded": "2026-12-18T11:39:03.048Z",
      "isPending": false,
      "errors": "0",
      "warnings": "0",
@@ -70,7 +70,7 @@
   {
    "path": "https://kajisoku.jp/sitemap-pref.xml",
    "lastSubmitted": "2026-12-16T08:08:24.696Z",
-   "lastDownloaded": "2026-12-17T09:17:46.582Z",
+   "lastDownloaded": "2026-12-18T11:39:03.048Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
@@ -79,16 +79,16 @@
   {
    "path": "https://kajisoku.jp/sitemap-city.xml",
    "lastSubmitted": "2026-12-16T08:08:21.346Z",
-   "lastDownloaded": "2026-12-17T09:47:21.356Z",
+   "lastDownloaded": "2026-12-18T08:42:21.681Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
-   "submittedUrls": 102
+   "submittedUrls": 103
   },
   {
    "path": "https://kajisoku.jp/sitemap-main.xml",
    "lastSubmitted": "2026-12-16T08:08:03.874Z",
-   "lastDownloaded": "2026-12-17T07:37:49.445Z",
+   "lastDownloaded": "2026-12-18T09:23:47.828Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",

@@ -1,16 +1,16 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-19",
  "indexed": 20,
  "inspected": 256,
  "sitemap_urls": 256,
- "gsc_fetched_at": "2026-12-18T11:10+09:00",
+ "gsc_fetched_at": "2026-12-19T11:06+09:00",
  "index_by_kind": {
   "main": {
    "sitemap": 59,
    "inspected": 59,
    "indexed": 7,
    "crawled": 10,
-   "known": 46
+   "known": 44
   },
   "dial": {
    "sitemap": 47,
@@ -24,14 +24,14 @@
    "inspected": 47,
    "indexed": 13,
    "crawled": 14,
-   "known": 40
+   "known": 44
   },
   "city": {
    "sitemap": 103,
    "inspected": 103,
    "indexed": 0,
    "crawled": 0,
-   "known": 74
+   "known": 63
   },
   "town": {
    "sitemap": null,
@@ -49,54 +49,54 @@
   }
  },
  "sitemap_children_downloaded": {
-  "city": "2026-12-17",
+  "city": "2026-12-18",
   "dial": "2026-12-16",
-  "main": "2026-12-17",
-  "pref": "2026-12-17"
+  "main": "2026-12-18",
+  "pref": "2026-12-18"
  },
- "sitemap_index_downloaded": "2026-12-17",
- "sitemap_index_submitted_urls": 255,
+ "sitemap_index_downloaded": "2026-12-18",
+ "sitemap_index_submitted_urls": 256,
  "clicks_7d": 0,
- "impressions_7d": 18,
+ "impressions_7d": 20,
  "clicks_per_day_7d": 0.0,
- "gsc_last_day": "2026-12-16",
- "pageviews_7d": 3140,
- "visits_7d": 2533,
- "pages_per_visit_7d": 1.24,
+ "gsc_last_day": "2026-12-17",
+ "pageviews_7d": 3217,
+ "visits_7d": 2630,
+ "pages_per_visit_7d": 1.22,
  "rpm": null,
- "threads_token_days_left": 55.1,
+ "threads_token_days_left": 54.1,
  "threads_token_expires": "2027-02-11T04:39:03.944Z",
  "threads_token_source": "d1",
  "social_status_ok": true,
  "push_devices": 1,
  "push_areas": 1,
  "push_multi_devices": 0,
- "reports_7d": 30,
- "reporters_7d": 29,
+ "reports_7d": 33,
+ "reporters_7d": 32,
  "comments_7d": 2,
  "comments_hidden_7d": 0,
  "push_sent_24h": 0,
  "social_visits_7d": {
-  "x": 1047,
+  "x": 1045,
   "bsky": 8,
   "misskey": 0,
   "mastodon": 0,
-  "threads": 152,
+  "threads": 137,
   "instagram": 1,
   "facebook": 0,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0,
-  "openai": 40
+  "openai": 42
  },
  "social_referer_pv_7d": {
-  "x": 1064,
-  "bsky": 7,
+  "x": 1131,
+  "bsky": 10,
   "misskey": 0,
-  "threads": 116,
+  "threads": 119,
   "instagram": 1,
-  "facebook": 88,
+  "facebook": 95,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
@@ -105,41 +105,37 @@
  "ai_referer_pv_7d": {
   "chatgpt.com": 10
  },
- "publish_samples_7d": 367,
- "news_samples_7d": 268,
- "news_over_6h_7d": 0.24,
- "publish_minutes_median_7d": 53,
- "publish_minutes_p90_7d": 739,
+ "publish_samples_7d": 400,
+ "news_samples_7d": 297,
+ "news_over_6h_7d": 0.25,
+ "publish_minutes_median_7d": 55,
+ "publish_minutes_p90_7d": 759,
  "publish_within_30m_7d": 0.3,
- "fires_per_day_7d": 58.9,
- "fires_per_day_prev7d": 61.1,
+ "fires_per_day_7d": 64.0,
+ "fires_per_day_prev7d": 60.0,
  "misread_suspects": [],
  "news_reused_articles": [
-  "山形県-山形市-印役町-2026-11-20",
-  "東京都-墨田区-向島-2026-11-19"
+  "山形県-山形市-印役町-2026-11-20"
  ],
- "sources_status_at": "2026-12-18T00:54:58.739Z",
+ "sources_status_at": "2026-12-19T01:00:07.907Z",
  "sources_total": 79,
- "sources_failing": [
-  "a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697（HTTP 502・7回続けて）"
- ],
+ "sources_failing": [],
  "fire_mail_senders": 70,
- "news_query_runs_7d": 198,
+ "news_query_runs_7d": 218,
  "news_saturated_last": [
-  "火事 when:1d",
   "火災 when:1d"
  ],
- "news_failed_runs_7d": 40,
- "news_failed_first_runs_7d": 84,
- "news_retry_recovered_7d": 398,
+ "news_failed_runs_7d": 27,
+ "news_failed_first_runs_7d": 111,
+ "news_retry_recovered_7d": 527,
  "fo_moved_7d": 1,
- "fo_moved_total": 222,
- "news_x_use_changed_7d": 5,
- "news_x_7d": 229,
- "news_x_span_over_6h_7d": 69,
- "news_followup_suspects_7d": 12,
+ "fo_moved_total": 223,
+ "news_x_use_changed_7d": 6,
+ "news_x_7d": 255,
+ "news_x_span_over_6h_7d": 71,
+ "news_followup_suspects_7d": 13,
  "news_followup_examples": [
-  "長崎市城山町 12-10→12-11",
+  "足立区保木間 12-12→12-13",
   "高岡市清水町 12-10→12-12",
   "高岡市清水町 12-12→12-14"
  ],
@@ -147,11 +143,11 @@
  "news_followups_attached_examples": [
   "60lygm1（大崎市田尻・住宅・12-14→12-15）"
  ],
- "pv_30d_projection": 13457,
+ "pv_30d_projection": 13787,
  "ad_revenue_est_month": {
-  "adsense_low": 1346,
-  "adsense_high": 4037,
-  "admax": 269
+  "adsense_low": 1379,
+  "adsense_high": 4136,
+  "admax": 276
  },
  "revenue_status": {
   "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
@@ -175,6 +171,6 @@
  "stage_value": 20,
  "stage_gate": 1000,
  "guard_alerts": [
-  "同じ記事が別の日の火事になっている 2件（更新された古い記事を新しい火事として取り込んだ疑い）：山形県-山形市-印役町-2026-11-20・東京都-墨田区-向島-2026-11-19"
+  "同じ記事が別の日の火事になっている 1件（更新された古い記事を新しい火事として取り込んだ疑い）：山形県-山形市-印役町-2026-11-20"
  ]
 }
