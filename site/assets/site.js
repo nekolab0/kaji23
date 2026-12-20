@@ -557,6 +557,7 @@
       a.unshift(me); localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(0, MINE_MAX)));
     } catch (e) {}
   }
+  // 行は .news-item にしない（検査 R10 がトップの報道の行を数えるため。見た目は site.css で同じにする）
   function initMine(box) {
     var ul = $('.mine-list', box), seen = mineRead(), pushed = [], N = null;
     function draw() {
@@ -565,7 +566,7 @@
       list = list.slice(0, 10);
       box.hidden = !list.length; ul.innerHTML = '';
       list.forEach(function (x) {
-        var li = el('li', { class: 'news-item' }), a = el('a', { class: 'place', href: x.town ? townHref(x.pref, x.city, x.town) : cityHref(x.pref, x.city) });
+        var li = el('li', { class: 'mine-item' }), a = el('a', { class: 'place', href: x.town ? townHref(x.pref, x.city, x.town) : cityHref(x.pref, x.city) });
         a.appendChild(el('b', null, (is23(x.pref, x.city) ? '' : x.pref) + x.city + (x.town || ''))); li.appendChild(a);
         var info = x.push ? '通知中' : 'この端末で見た' + (x.town ? '町' : '市区町村');
         if (N) {
