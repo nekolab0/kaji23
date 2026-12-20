@@ -6,7 +6,7 @@ exec((SITE / 'guide_art.py').read_text(encoding='utf-8'))   # 図・イラスト
 
 GUIDE_UPDATED = '2026-11-05'   # 一覧ページ用
 # 記事ごとの公開日・更新日（記事を足しても、ほかの記事の更新日は変わらないように）
-GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-12-03'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-12-08'), 'coverage': ('2026-12-08', '2026-12-08'), 'stove': ('2026-12-09', '2026-12-09'), 'nenmatsu': ('2026-12-16', '2026-12-16')}
+GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-12-03'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-12-08'), 'coverage': ('2026-12-08', '2026-12-08'), 'stove': ('2026-12-09', '2026-12-09'), 'nenmatsu': ('2026-12-16', '2026-12-16'), 'kuruma': ('2026-12-20', '2026-12-20')}
 GUIDE_OG = []   # og.js で記事ごとの OG 画像を作るための情報
 
 # 外部のフリー素材（写真AC・イラストAC）。1200×675 に整えて site/assets/img/ に置き、dist/assets/img/ へコピーする
@@ -21,6 +21,7 @@ PHOTOS = {
     'coverage': ('g-coverage.jpg', '日本地図と虫めがねのイラストと「印が少ない＝火事が少ない？」の文字', 'Canva（デザイン DAHdGWhXqr0 を書き出し）'),
     'jukeiki': ('g-jukeiki.jpg', '天井に付いた白い住宅用火災警報器と「火災警報器、10年たっていませんか？」の文字', 'Canva（デザイン DAHcuLCAcG0 を書き出し）'),
     'stove': ('g-stove.jpg', '電気ストーブのそばに布団と洗濯物があるイラストと「電気ストーブも、火事になる」の文字', 'Canva（画像生成 MAHdNoiTJ4g をデザイン DAHdNwaXEJI に入れて書き出し）'),
+    'kuruma': ('g-kuruma.jpg', 'ボンネットから煙が出ている車のイラストと「車から煙が出たら はなれて119番」の文字', 'いらすとや「故障した車のイラスト」 https://www.irasutoya.com/2013/07/blog-post_9910.html'),
 }
 
 def photo(slug):
@@ -220,11 +221,11 @@ def stats_article():
 <details class="g-data"><summary>月別の件数（表）</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>月</th><th>件数</th></tr></thead><tbody>{month_rows}</tbody></table></div></details></section>
 <section class="section"><h2>火事が多い時間帯は昼の10時〜15時台</h2>
 <p>時間帯別では、<strong>10〜15時台の6時間に全体の約{round(day / known * 100)}％</strong>が集中しています。いちばん少ないのは深夜2〜3時台（{NAT_HOUR2[1]:,}件）です（時刻がわからない火事を除く）。</p>
-<p>火事速が記録した消防本部の出動情報（{n:,}件）でも、10〜15時台が約{round(own_day / n * 100) if n else 0}％と、同じ傾向でした。</p>
+<p>火事速が記録した消防本部の出動情報（{n:,}件）でも、10〜15時台が約{round(own_day / n * 100) if n else 0}％と、同じ傾向でした。車の火事は、とくに昼間に多くなります（<a href="g-kuruma.html">車の火事は、昼間と平日に多い</a>）。</p>
 <details class="g-data"><summary>時間帯別の件数（表）</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>時間帯</th><th>全国（2024年）</th><th>火事速の記録</th></tr></thead><tbody>{hour_rows}</tbody></table></div></details></section>
 <section class="section"><h2>火事が多い曜日は？差は小さい（火事速の記録）</h2>
 <p>全国の統計には、すべての火事の曜日別の件数はありません（放火だけは公表されていて、日曜・月曜・土曜がやや多い）。</p>
-<p>火事速の記録（収録分のみ・{n:,}件）では、多いのは{WDAY[wmax]}曜日（{wd[wmax]:,}件）、少ないのは{WDAY[wmin]}曜日（{wd[wmin]:,}件）で、<strong>曜日による差は大きくありません</strong>。曜日に関係なく、毎日気をつける必要があります。</p>
+<p>火事速の記録（収録分のみ・{n:,}件）では、多いのは{WDAY[wmax]}曜日（{wd[wmax]:,}件）、少ないのは{WDAY[wmin]}曜日（{wd[wmin]:,}件）で、<strong>曜日による差は大きくありません</strong>。曜日に関係なく、毎日気をつける必要があります。ただし車の火事だけを見ると、平日のほうが多くなっていました（<a href="g-kuruma.html">車の火事は、昼間と平日に多い</a>）。</p>
 <details class="g-data"><summary>曜日別の件数（火事速の記録）</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>曜日</th><th>件数</th></tr></thead><tbody>{wd_rows}</tbody></table></div></details></section>
 <section class="section"><h2>多い時期・時間に気をつけたいこと</h2>
 <ul>
@@ -326,7 +327,8 @@ def guide_pages():
 <section class="section"><h2>火事速の記録から（直近30日・種類がわかった{n30}件）</h2>
 <p>{SITE_NAME}が報道・消防本部の発表から記録した、直近30日の火事の種類です（収録分のみで、すべての火事ではありません）。</p>
 <details class="g-data"><summary>数字で見る</summary><table class="tbl"><thead><tr><th>種類</th><th>件数</th></tr></thead><tbody>{stat_rows}</tbody></table></details>
-<p class="small muted">毎日自動で更新しています。</p></section>''',
+<p class="small muted">毎日自動で更新しています。</p>
+<p>車の火事の原因と、多い時間・曜日は<a href="g-kuruma.html">車の火事は、昼間と平日に多い</a>にまとめています。</p></section>''',
        [('総務省消防庁「令和7年版 消防白書」火災の現状', 'https://www.fdma.go.jp/publication/hakusho/r7/chapter1/section1/para1/69229.html')],
        [('kajidoko', '今どこで火事か調べる方法'), ('119', '119番通報の伝え方'), ('siren', 'サイレンの見分け方')]),
       ('taika-itoigawa', '糸魚川大火とは？原因・被害とその後、10年で変わったこと（2016年）', '糸魚川大火とは？原因・被害とその後、10年で変わったこと（2016年）',
@@ -689,8 +691,78 @@ def guide_pages():
 <p>いま近くで火事が起きていないかは、<a href="map.html">火事マップ</a>や<a href="index.html">町名検索</a>でたしかめられます。</p></section>''',
      [('東京消防庁「年末の大掃除前にご確認を！」', 'https://www.tfd.metro.tokyo.lg.jp/inf/oosouji.html')],
      [('stove', 'ストーブの火事、いちばん多いのは電気ストーブ'), ('jukeiki', '住宅用火災警報器（火災報知器）の交換は10年が目安'), ('119', '119番通報の伝え方'), ('stats', '火事が多い月・時期・時間帯・曜日は？')]),
+    # 車の火事（2026-12-17）。数字は data/raw/official_archive.json（2026-12-17 8:20 取得）を数えた固定値
+    ('kuruma', '車両火災の原因1位は排気管｜車の火事が多い時間・曜日と防ぎ方', '車の火事は、昼間と平日に多い',
+     '全国の車の火事（車両火災）は2024年に3,546件。原因でいちばん多いのは排気管（636件）で、電気機器・車の中の配線が続きます。火事速が記録した消防のお知らせ354件から、多い時間帯と曜日、防ぎ方と煙が出たときの逃げ方をまとめます。',
+     '火事は、家だけで起きるものではありません。<strong>車の火事は、全国で1日に約10件</strong>。火事速の記録を見ると、<strong>昼間と平日に多い</strong>ことがわかりました。',
+     '''<section class="section"><h2>車の火事は、1日に約10件</h2>
+<p>総務省消防庁によると、2024年に全国で起きた車の火事（車両火災）は<strong>3,546件</strong>でした。1日に約10件です。</p>
+<p>火事ぜんぶ（37,141件）の<strong>約1割</strong>が、車の火事ということになります。</p></section>
+<section class="section"><h2>車両火災の原因、1位は排気管</h2>
+<p>車の火事の原因でいちばん多いのは<strong>排気管（636件・全体の約18％）</strong>です。次が<strong>電気機器（316件）</strong>、<strong>車の中の配線（311件）</strong>でした。</p>
+<p>排気管は、エンジンから出る熱いガスが通る管です。走ったあとは、とても熱くなります。そこに<strong>枯れ草・布・もれた油</strong>がふれると、燃えだすことがあります。白書では、排気管の火事は「熱い部分に物がふれた」「油などがもれた」「燃えやすい物がふれた」が、それぞれ140件ほどでした。</p>
+<p>放火（疑いをふくむ・178件）や、たばこ（138件）もあります。</p>
+<p class="small muted">この5つのほかの原因と、原因がわからないもの（調べている途中をふくむ）は、あわせて1,967件で、半分以上です。</p></section>
+<section class="section"><h2>火事速の記録：昼間と平日に多い</h2>
+<p>火事速は、消防が出している「いま、ここに出動しています」というお知らせを記録しています。そのうち、消防が「<strong>車両火災</strong>」と書いた<strong>お知らせ354件</strong>を、時間と曜日で数えてみました。</p>
+<h3>昼間に多く、夜中はとても少ない</h3>
+<p>車の火事の<strong>6割（215件）</strong>は、<strong>朝9時〜夕方6時</strong>でした。家などの建物の火事は、同じ時間で5割です。</p>
+<p>夜中の0時〜3時は、わずか<strong>11件（3％）</strong>。建物の火事（7％）より、ずっと少なくなっています。</p>
+<h3>平日に多く、土日は少ない</h3>
+<p>月曜〜金曜は、1つの曜日あたり<strong>約55件</strong>。土曜・日曜は<strong>約39件</strong>で、平日のほうが<strong>約1.4倍</strong>多くなっていました。</p>
+<p>建物の火事は、平日も土日も<strong>ほとんど同じ</strong>（1つの曜日あたり約273件）です。火事速の記録では、曜日で差が出たのは車の火事のほうでした。</p>
+<p>車がたくさん走る時間・曜日に、車の火事が多いのかもしれません。</p>
+<p class="small muted">消防のお知らせには、火事の原因や、走っていた車かどうかはのっていません。このため、なぜ昼間と平日に多いのかは、この記録だけではわかりません。</p>
+<details class="g-data"><summary>くわしい数字と、集計の方法</summary>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>時間</th><th>車</th><th>建物</th></tr></thead><tbody>
+<tr><td>0〜3時</td><td class="num">11件</td><td class="num">136件</td></tr>
+<tr><td>3〜6時</td><td class="num">18件</td><td class="num">127件</td></tr>
+<tr><td>6〜9時</td><td class="num">39件</td><td class="num">173件</td></tr>
+<tr><td>9〜12時</td><td class="num">71件</td><td class="num">275件</td></tr>
+<tr><td>12〜15時</td><td class="num">72件</td><td class="num">346件</td></tr>
+<tr><td>15〜18時</td><td class="num">72件</td><td class="num">339件</td></tr>
+<tr><td>18〜21時</td><td class="num">38件</td><td class="num">300件</td></tr>
+<tr><td>21〜24時</td><td class="num">33件</td><td class="num">216件</td></tr>
+<tr><td>合計</td><td class="num">354件</td><td class="num">1,912件</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>曜日</th><th>車</th><th>建物</th></tr></thead><tbody>
+<tr><td>月</td><td class="num">57件</td><td class="num">288件</td></tr>
+<tr><td>火</td><td class="num">49件</td><td class="num">275件</td></tr>
+<tr><td>水</td><td class="num">47件</td><td class="num">262件</td></tr>
+<tr><td>木</td><td class="num">61件</td><td class="num">275件</td></tr>
+<tr><td>金</td><td class="num">62件</td><td class="num">264件</td></tr>
+<tr><td>土</td><td class="num">35件</td><td class="num">273件</td></tr>
+<tr><td>日</td><td class="num">43件</td><td class="num">275件</td></tr>
+</tbody></table></div>
+<p class="small muted">集計の方法：火事速が記録した消防本部・自治体の出動情報（2023年11月〜2026年12月、2026年12月17日8時20分取得）のうち、種類が「車両火災」「建物火災」と書かれたものを、お知らせの時刻（出動または鎮火の時刻・日本時間）で数えました。同じ火事の「出動」と「鎮火」のお知らせが別々に入っているものがあります。同じ場所で4時間以内のものを1つにまとめると、車は約305件、建物は約1,625件になりますが、昼間が6割・平日が土日の約1.4倍という傾向は変わりませんでした。「火災」とだけ書かれたものは、種類がわからないので除いています。車の火事354件のうち、6割あまり（228件）は鹿児島市・宮崎県内・広島県の福山地区の消防の記録です。どの消防の分を1つ除いても、昼間が約6割で、平日のほうが多いのは変わりませんでした。ただし平日と土日の差は消防によってちがい、鹿児島市の記録だけでは曜日の差はほとんどありませんでした。全国のすべての火事ではありません。</p>
+</details></section>
+<section class="section"><h2>車の火事を防ぐ5つのこと</h2>
+<ol>
+<li><strong>枯れ草の上に車を止めない</strong>：熱い排気管が草にふれて、燃えることがあります</li>
+<li><strong>エンジンルームに物を置き忘れない</strong>：点検のあとの布や手ぶくろに注意</li>
+<li><strong>油のもれ・へんなにおいは、早めにお店でみてもらう</strong></li>
+<li><strong>あとから付けた電気の配線は、お店にたのむ</strong>：自分で付けた配線から火が出ることがあります</li>
+<li><strong>ライターやスプレー缶を、車の中に置きっぱなしにしない</strong>：夏の車の中はとても熱くなります</li>
+</ol></section>
+<section class="section"><h2>もし車から煙が出たら</h2>
+<ol>
+<li><strong>安全な場所に止めて、エンジンを切る</strong></li>
+<li><strong>みんなで車からおりて、はなれる</strong>。高速道路では、ガードレールの外へ</li>
+<li><strong>119番</strong>に電話する。「車が燃えています」と、場所を伝える</li>
+</ol>
+<p>火を消そうとして、ボンネットを開けたり、車にもどったりしないでください。命がいちばん大切です。</p>
+<p>119番で伝えることは<a href="g-119.html">119番通報の伝え方</a>に、火事が多い時間帯は<a href="g-stats.html">火事が多い月・時期・時間帯・曜日は？</a>にまとめています。</p>
+<p>いま近くで火事が起きていないかは、<a href="map.html">火事マップ</a>や<a href="index.html">町名検索</a>でたしかめられます。</p></section>''',
+     [('総務省消防庁「令和7年版 消防白書」火災種別ごとの状況', 'https://www.fdma.go.jp/publication/hakusho/r7/chapter1/section1/para1/69235.html'), ('総務省消防庁「令和7年版 消防白書」資料1-1-48 車両火災の主な出火原因', 'https://www.fdma.go.jp/publication/hakusho/r7/document/69420.html'), ('総務省消防庁「令和7年版 消防白書」火災の現状', 'https://www.fdma.go.jp/publication/hakusho/r7/chapter1/section1/para1/69229.html')],
+     [('119', '119番通報の伝え方'), ('stats', '火事が多い月・時期・時間帯・曜日は？'), ('cause', '火事の原因ランキング')]),
     ]
     ART = {
+      'kuruma': {'hero': photo('kuruma') or art_kuruma_hero(),
+        'points': ['車の火事は全国で<strong>1年に3,546件</strong>（1日に約10件）', '原因でいちばん多いのは<strong>排気管</strong>。次が電気機器・車の中の配線', '火事速の記録では、車の火事の<strong>6割が朝9時〜夕方6時</strong>。夜中はとても少ない', '<strong>平日は土日の約1.4倍</strong>。建物の火事は曜日でほとんど変わらない', '煙が出たら、<strong>止めて・おりて・はなれて・119番</strong>'],
+        'figs': {'1位は排気管': fig(art_bars([('排気管', 636), ('電気機器', 316), ('車の配線', 311), ('放火', 178), ('たばこ', 138)], '車の火事の原因（全国・2024年）'), '出典：総務省消防庁「令和7年版 消防白書」（この5つ以外の原因と、不明・調査中の1,967件は図に入れていません）'),
+                 '昼間と平日': fig(art_cols([('0', 11), ('3', 18), ('6', 39), ('9', 71), ('12', 72), ('15', 72), ('18', 38), ('21', 33)], '車の火事の時間帯（火事速の記録）', 3, '354件・数字は〇時から3時間'), '火事速の記録（読みとれている消防の分だけ）')
+                              + fig(art_cols([('月', 57), ('火', 49), ('水', 47), ('木', 61), ('金', 62), ('土', 35), ('日', 43)], '車の火事の曜日（火事速の記録）', 2, '354件'), '火事速の記録（読みとれている消防の分だけ）')},
+        'warn': ['煙が出たら'], 'tip': ['5つのこと']},
       'nenmatsu': {'hero': photo('nenmatsu') or art_nenmatsu_hero(),
         'points': ['火事速の記録では、3回の年末年始の合計で<strong>12月28日・29日</strong>がいちばん多かった', 'お正月の<strong>1月1〜3日</strong>は、年の瀬の<strong>半分くらい</strong>に減る（3回の年末年始すべて同じ）', 'ただし<strong>愛知県は三が日も減らなかった</strong>。年の瀬は<strong>昼間の火事</strong>と<strong>ごみなど「その他の火事」</strong>が多め', '大掃除では<strong>コンセントのほこり・火災警報器・ごみの分け方</strong>を見る', '家をあけるときは<strong>ストーブを消して、プラグをぬく</strong>'],
         'figs': {'年の瀬に多く': fig(art_cols([('24', 17), ('25', 18), ('26', 15), ('27', 19), ('28', 25), ('29', 25), ('30', 16), ('31', 13), ('1/1', 10), ('2', 13), ('3', 6), ('4', 16)], '年末年始の1日ごとの火事（火事速の記録）', 2, '12月24日〜1月4日・3回の年末年始の合計'), '火事速の記録（読みとれている消防の分だけ）')},

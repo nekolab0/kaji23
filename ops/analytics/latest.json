@@ -1,17 +1,12 @@
 {
- "fetchedAt": "2026-12-19T02:06+00:00",
+ "fetchedAt": "2026-12-20T01:52+00:00",
  "range": [
-  "2026-12-12",
-  "2026-12-18"
+  "2026-12-13",
+  "2026-12-19"
  ],
- "pageviews_7d": 3217,
- "visits_7d": 2630,
+ "pageviews_7d": 3066,
+ "visits_7d": 2524,
  "daily": [
-  {
-   "date": "2026-12-12",
-   "pageviews": 314,
-   "visits": 236
-  },
   {
    "date": "2026-12-13",
    "pageviews": 332,
@@ -41,176 +36,181 @@
    "date": "2026-12-18",
    "pageviews": 421,
    "visits": 357
+  },
+  {
+   "date": "2026-12-19",
+   "pageviews": 163,
+   "visits": 130
   }
  ],
  "top_paths": [
   {
    "path": "/town.html",
-   "pageviews": 480,
-   "visits": 430
-  },
-  {
-   "path": "/map.html",
-   "pageviews": 150,
-   "visits": 20
+   "pageviews": 454,
+   "visits": 413
   },
   {
    "path": "/fire.html",
-   "pageviews": 150,
-   "visits": 120
+   "pageviews": 192,
+   "visits": 135
   },
   {
-   "path": "/",
-   "pageviews": 130,
-   "visits": 130
-  },
-  {
-   "path": "/index.html",
-   "pageviews": 110,
-   "visits": 10
+   "path": "/map.html",
+   "pageviews": 144,
+   "visits": 27
   },
   {
    "path": "/f-o-62wsreg.html",
-   "pageviews": 100,
-   "visits": 100
+   "pageviews": 134,
+   "visits": 134
   },
   {
-   "path": "/f-n-zayw8p1.html",
-   "pageviews": 80,
-   "visits": 80
+   "path": "/index.html",
+   "pageviews": 128,
+   "visits": 6
   },
   {
-   "path": "/f-o-bd7sb59.html",
-   "pageviews": 70,
-   "visits": 70
+   "path": "/",
+   "pageviews": 104,
+   "visits": 103
   },
   {
    "path": "/f-n-1so3fx3.html",
-   "pageviews": 60,
-   "visits": 60
-  },
-  {
-   "path": "/f-n-fbaymf1.html",
-   "pageviews": 60,
-   "visits": 60
+   "pageviews": 64,
+   "visits": 62
   },
   {
    "path": "/f-n-1wum71k.html",
-   "pageviews": 60,
-   "visits": 60
+   "pageviews": 57,
+   "visits": 54
   },
   {
-   "path": "/f-n-z9jk031.html",
+   "path": "/f-n-zayw8p1.html",
+   "pageviews": 54,
+   "visits": 54
+  },
+  {
+   "path": "/f-o-bd7sb59.html",
    "pageviews": 50,
-   "visits": 40
+   "visits": 50
   },
   {
-   "path": "/c-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82.html",
-   "pageviews": 40,
-   "visits": 40
+   "path": "/f-n-skg7h11.html",
+   "pageviews": 45,
+   "visits": 44
   },
   {
-   "path": "/f-n-1pqp8ko.html",
-   "pageviews": 40,
-   "visits": 40
+   "path": "/f-n-fbaymf1.html",
+   "pageviews": 36,
+   "visits": 36
   },
   {
-   "path": "/f-n-1i74mbw.html",
-   "pageviews": 40,
-   "visits": 40
-  },
-  {
-   "path": "/f-n-18qi55c.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/c-%E5%85%B5%E5%BA%AB%E7%9C%8C-%E7%A5%9E%E6%88%B8%E5%B8%82.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-o-8nckgkw.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-o-hrh78nb.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-n-1qjdn9l.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-o-jarh4yg.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-n-oz8v769.html",
-   "pageviews": 30,
-   "visits": 30
-  },
-  {
-   "path": "/f-n-xeezemr.html",
-   "pageviews": 30,
-   "visits": 20
+   "path": "/f-n-8ssdye5.html",
+   "pageviews": 32,
+   "visits": 32
   },
   {
    "path": "/f-n-166gedq.html",
+   "pageviews": 31,
+   "visits": 31
+  },
+  {
+   "path": "/f-o-hrh78nb.html",
+   "pageviews": 31,
+   "visits": 31
+  },
+  {
+   "path": "/f-n-1pqp8ko.html",
    "pageviews": 30,
    "visits": 30
   },
   {
-   "path": "/p-%E6%9D%B1%E4%BA%AC%E9%83%BD.html",
-   "pageviews": 20,
-   "visits": 0
+   "path": "/f-n-a4yly1p.html",
+   "pageviews": 30,
+   "visits": 30
   },
   {
-   "path": "/p-%E6%84%9B%E7%9F%A5%E7%9C%8C.html",
-   "pageviews": 20,
-   "visits": 10
+   "path": "/f-o-ys52efr.html",
+   "pageviews": 27,
+   "visits": 27
   },
   {
-   "path": "/p-%E7%BE%A4%E9%A6%AC%E7%9C%8C.html",
-   "pageviews": 20,
-   "visits": 20
+   "path": "/f-n-oz8v769.html",
+   "pageviews": 27,
+   "visits": 27
   },
   {
-   "path": "/f-n-420uxre.html",
-   "pageviews": 20,
-   "visits": 20
+   "path": "/f-o-8nckgkw.html",
+   "pageviews": 21,
+   "visits": 21
   },
   {
-   "path": "/f-n-1by54s4.html",
-   "pageviews": 20,
-   "visits": 20
+   "path": "/c-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82.html",
+   "pageviews": 19,
+   "visits": 18
   },
   {
-   "path": "/f-n-q31wqpz.html",
-   "pageviews": 20,
-   "visits": 20
+   "path": "/f-n-1i74mbw.html",
+   "pageviews": 18,
+   "visits": 17
+  },
+  {
+   "path": "/f-n-xeezemr.html",
+   "pageviews": 18,
+   "visits": 17
+  },
+  {
+   "path": "/f-o-jarh4yg.html",
+   "pageviews": 18,
+   "visits": 18
+  },
+  {
+   "path": "/f-n-srpa6o1.html",
+   "pageviews": 18,
+   "visits": 18
+  },
+  {
+   "path": "/f-n-1jiof5j.html",
+   "pageviews": 17,
+   "visits": 17
+  },
+  {
+   "path": "/f-n-qpl1xpx.html",
+   "pageviews": 17,
+   "visits": 17
+  },
+  {
+   "path": "/f-n-s5ylzg1.html",
+   "pageviews": 17,
+   "visits": 17
+  },
+  {
+   "path": "/f-n-10814nv.html",
+   "pageviews": 16,
+   "visits": 15
+  },
+  {
+   "path": "/f-n-1e72ndh.html",
+   "pageviews": 16,
+   "visits": 16
   }
  ],
  "top_referers": [
   {
    "host": "",
-   "pageviews": 1153
+   "pageviews": 1141
   },
   {
    "host": "t.co",
-   "pageviews": 1131
+   "pageviews": 1075
   },
   {
    "host": "kajisoku.jp",
-   "pageviews": 587
+   "pageviews": 542
   },
   {
    "host": "l.threads.com",
-   "pageviews": 119
+   "pageviews": 97
   },
   {
    "host": "www.bing.com",
@@ -218,15 +218,15 @@
   },
   {
    "host": "www.facebook.com",
-   "pageviews": 55
+   "pageviews": 47
   },
   {
    "host": "m.facebook.com",
-   "pageviews": 40
+   "pageviews": 36
   },
   {
    "host": "search.yahoo.co.jp",
-   "pageviews": 14
+   "pageviews": 15
   },
   {
    "host": "m.baidu.com",
@@ -237,16 +237,16 @@
    "pageviews": 10
   },
   {
-   "host": "chatgpt.com",
-   "pageviews": 10
-  },
-  {
    "host": "api.kajisoku.jp",
    "pageviews": 8
   },
   {
+   "host": "chatgpt.com",
+   "pageviews": 7
+  },
+  {
    "host": "duckduckgo.com",
-   "pageviews": 6
+   "pageviews": 4
   },
   {
    "host": "teams.public.onecdn.static.microsoft",
