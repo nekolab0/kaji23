@@ -44,6 +44,44 @@ https://kajisoku.jp/f-n-19hbpyi.html?utm_source=mastodon&utm_medium=social&utm_c
 【火事】12月20日 20:43ごろ、山形県山形市肴町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
 
+## 神奈川県横浜市港南区芹が谷（12月20日 23:22・期限 12月21日 11:22）
+
+**bsky**（リンク：https://kajisoku.jp/f-n-x76aje1.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+```
+【火事】12月20日 23:22ごろ、神奈川県横浜市港南区芹が谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #横浜
+```
+
+**misskey**
+```
+【火事】12月20日 23:22ごろ、神奈川県横浜市港南区芹が谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-x76aje1.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #横浜
+```
+
+**mastodon**
+```
+【火事】12月20日 23:22ごろ、神奈川県横浜市港南区芹が谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-x76aje1.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #横浜
+```
+
+**threads**（リンク：https://kajisoku.jp/f-n-x76aje1.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月20日 23:22ごろ、神奈川県横浜市港南区芹が谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+```
+
+**instagram**（画像あり）
+```
+【火事】12月20日 23:22ごろ、神奈川県横浜市港南区芹が谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #横浜
+```
+
+**facebook**（リンク：https://kajisoku.jp/f-n-x76aje1.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月20日 23:22ごろ、神奈川県横浜市港南区芹が谷で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+```
+
 ## 山形県山形市下条町（12月20日 23:19・期限 12月21日 11:19）
 
 **bsky**（リンク：https://kajisoku.jp/f-n-15n040b.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
