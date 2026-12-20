@@ -21,6 +21,7 @@ PHOTOS = {
     'coverage': ('g-coverage.jpg', '日本地図と虫めがねのイラストと「印が少ない＝火事が少ない？」の文字', 'Canva（デザイン DAHdGWhXqr0 を書き出し）'),
     'jukeiki': ('g-jukeiki.jpg', '天井に付いた白い住宅用火災警報器と「火災警報器、10年たっていませんか？」の文字', 'Canva（デザイン DAHcuLCAcG0 を書き出し）'),
     'stove': ('g-stove.jpg', '電気ストーブのそばに布団と洗濯物があるイラストと「電気ストーブも、火事になる」の文字', 'Canva（画像生成 MAHdNoiTJ4g をデザイン DAHdNwaXEJI に入れて書き出し）'),
+    'kuruma': ('g-kuruma.jpg', 'ボンネットから煙が出ている車のイラストと「車から煙が出たら はなれて119番」の文字', 'いらすとや「故障した車のイラスト」 https://www.irasutoya.com/2013/07/blog-post_9910.html'),
 }
 
 def photo(slug):
