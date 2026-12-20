@@ -1216,6 +1216,10 @@ def fire_first_seen(pages):
 # 今までの形式 f-n-{都道府県}-{市区町村}-{町名|x}-{日付}.html はファイル名から、新しい形式 f-n-{英小文字＋数字7文字}.html は
 # 記録（news_archive.json・nation.py の ARCHIVE）から引く（2026-12-07・seo/decisions.md の改修 B の PR2）
 _NEWS_PLACE = {}
+# E036 で記録から消えた報道の火事（2026-12-07〜16・ops/lost_news.py --write）。id → [都道府県, 市区町村, 町名, 日付]。
+# 移動ページだけを作る。移動先は同じ日・同じ町の報道のページか、市区町村・都道府県のページ（同じ市の別の火事へは送らない・seo/decisions.md 2026-12-18）
+_lp = RAW / 'lost_news.json'
+LOST_NEWS = json.loads(_lp.read_text(encoding='utf-8')).get('fires', {}) if _lp.exists() else {}
 def news_page_place(fn):
     if fn in _NEWS_PLACE: return _NEWS_PLACE[fn]
     out = None
@@ -1223,7 +1227,7 @@ def news_page_place(fn):
     if stem.startswith('f-n-'):
         nid = stem[4:]
         if re.fullmatch(r'[0-9a-z]{7}', nid):
-            v = ARCHIVE.get(nid)
+            v = ARCHIVE.get(nid) or LOST_NEWS.get(nid)
             x = NEWS_BY_ID.get(nid)
             if v: out = (v[0], v[1], v[2] or '', v[3])
             elif x: out = (x.get('pref') or '東京都', x.get('city') or x.get('ward'), x.get('town') or '', x['first'][:10])
@@ -1242,6 +1246,12 @@ def _news_pages_on(pages, p, c, day):
 
 def moved_target(fn, pages):
     stem = fn[:-5]
+    if stem.startswith('f-n-') and stem[4:] in LOST_NEWS:   # 記録から消えた火事：同じ町のときだけ同じ日の報道のページへ
+        p, c, t, day = (list(LOST_NEWS[stem[4:]]) + [''] * 4)[:4]
+        same = [f for f in _news_pages_on(pages, p, c, day) if t and news_page_place(f)[2] == t]
+        for cand in sorted(same)[:1] + [city_file(p, c), pref_file(p)]:
+            if cand in pages: return cand
+        return None
     if stem.startswith('f-n-'):
         oid = NEWS_ABSORBED.get(stem[4:])   # 消防の発表のページに添えた報道（nation.py・改修 B の PR3）は、その発表のページへ
         if oid and f'f-{oid}.html' in pages: return f'f-{oid}.html'
@@ -1283,7 +1293,8 @@ def moved_pages(pages):
     if old.exists():
         for fn in json.loads(old.read_text(encoding='utf-8')):
             if fn.startswith(('f-', 'm-')): moved.setdefault(fn, today)
-    for aid in NEWS_ABSORBED: moved.setdefault(f'f-n-{aid}.html', today)   # 発表のページに添えた報道の URL も移動ページにする（改修 B の PR3）
+    for aid in NEWS_ABSORBED: moved.setdefault(f'f-n-{aid}.html', today)
+    for aid in LOST_NEWS: moved.setdefault(f'f-n-{aid}.html', today)   # E036 で記録から消えた火事（seo/decisions.md 2026-12-18）   # 発表のページに添えた報道の URL も移動ページにする（改修 B の PR3）
     limit = (datetime.datetime.now(JST).date() - datetime.timedelta(days=365)).isoformat()
     moved = {fn: d for fn, d in moved.items() if fn not in pages and d >= limit}
     path.write_text(json.dumps(dict(sorted(moved.items())), ensure_ascii=False, indent=0), encoding='utf-8')
