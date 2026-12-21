@@ -543,6 +543,61 @@
       '<p class="small muted">見えたこと・聞こえたことを200文字まで。番地や人の名前、原因や被害者についての憶測は書かないでください。<a href="rules.html">投稿のルール</a></p>' +
       '<button class="btn primary" type="submit">口コミを投稿する</button></form><p class="post-status small" aria-live="polite"></p>';
   }
+  // ---------- わたしの町（2026-12-20）：この端末で見た町・市区町村を、端末の中（localStorage）だけに5か所まで覚える。サーバーには送らない ----------
+  var MINE_KEY = 'kaji_mine', MINE_MAX = 5;
+  function mineRead() {
+    try { var a = JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.pref === 'string' && typeof x.city === 'string' && x.pref && x.city; }) : []; } catch (e) { return []; }
+  }
+  function mineKey(x) { return x.pref + '|' + x.city + '|' + (x.town || ''); }
+  function mineSave(pref, city, town) {
+    if (!pref || !city) return;
+    try {
+      var me = { pref: pref, city: city, town: town || '' };
+      var a = mineRead().filter(function (x) { return mineKey(x) !== mineKey(me); });
+      a.unshift(me); localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(0, MINE_MAX)));
+    } catch (e) {}
+  }
+  // 行は .news-item にしない（検査 R10 がトップの報道の行を数えるため。見た目は site.css で同じにする）
+  function initMine(box) {
+    var ul = $('.mine-list', box), seen = mineRead(), pushed = [], N = null;
+    function draw() {
+      var has = {}, list = [];
+      pushed.concat(seen).forEach(function (x) { var k = mineKey(x); if (has[k]) return; has[k] = 1; list.push({ pref: x.pref, city: x.city, town: x.town || '', push: pushed.indexOf(x) >= 0 }); });
+      list = list.slice(0, 10);
+      box.hidden = !list.length; ul.innerHTML = '';
+      list.forEach(function (x) {
+        var li = el('li', { class: 'mine-item' }), a = el('a', { class: 'place', href: x.town ? townHref(x.pref, x.city, x.town) : cityHref(x.pref, x.city) });
+        a.appendChild(el('b', null, (is23(x.pref, x.city) ? '' : x.pref) + x.city + (x.town || ''))); li.appendChild(a);
+        var info = x.push ? '通知中' : 'この端末で見た' + (x.town ? '町' : '市区町村');
+        if (N) {
+          var hit = Object.keys(N).filter(function (id) { var y = N[id]; return y.pref === x.pref && y.city === x.city && (!x.town || (y.town && baseTown(y.town) === x.town)); });
+          hit.sort(function (p, q) { return String(N[q].last || N[q].first).localeCompare(String(N[p].last || N[p].first)); });
+          info += hit.length ? '　直近30日の報道 ' + hit.length + '件' : '　直近30日の報道はありません';
+          li.appendChild(el('span', { class: 'small muted' }, info));
+          if (hit.length) { var y = N[hit[0]]; li.appendChild(el('a', { class: 'small', href: fireHref(hit[0]) }, '最新：' + hm(y.first) + ' ' + y.city + (y.town || '') + (y.chome ? y.chome + '丁目' : ''))); }
+        } else li.appendChild(el('span', { class: 'small muted' }, info));
+        ul.appendChild(li);
+      });
+    }
+    draw();
+    if (seen.length) loadNews().then(function (n) { N = n || {}; draw(); });
+    if (PUSH_OK && Notification.permission === 'granted') {
+      navigator.serviceWorker.getRegistration('/').then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (sub) {
+        if (!sub) return;
+        return postJSON('/api/push/areas', { endpoint: sub.endpoint }).then(function (j) {
+          pushed = (j.areas || []).filter(function (a) { return a && a.pref && a.city; });
+          if (pushed.length && !N) return loadNews().then(function (n) { N = n || {}; draw(); });
+          draw();
+        });
+      }).catch(function () {});
+    }
+    var clr = $('.mine-clear', box);
+    if (clr) clr.addEventListener('click', function () {
+      try { localStorage.removeItem(MINE_KEY); } catch (e) {}
+      seen = []; draw();
+      if (!box.hidden) $('.mine-note', box).textContent = '見た町の記録を消しました。通知中の町は、その町のページで解除できます。';
+    });
+  }
   // ---------- Web プッシュ通知（町・市区町村の火事を知らせる） ----------
   var PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   function b64uToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
@@ -550,6 +605,7 @@
   function initPush(box) {
     var pref = box.getAttribute('data-pref'), city = box.getAttribute('data-city'), town = box.getAttribute('data-town') || '';
     var btn = $('.push-btn', box), note = $('.push-note', box), where = town || city;
+    if (!$('[data-fire]')) mineSave(pref, city, town);   // 町・市区町村のページを開いたら「わたしの町」に覚える（火事のページは数えない）
     if (!btn) return;
     if (!PUSH_OK) {
       var ios = /iPhone|iPad/.test(navigator.userAgent);
@@ -598,6 +654,7 @@
     });
   }
   $$('[data-push]').forEach(initPush);
+  $$('[data-mine]').forEach(initMine);
 
   var tp = $('[data-town-page]');
   if (tp) {
