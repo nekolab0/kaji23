@@ -1,71 +1,78 @@
 {
   "_note": "週次レポートの要点（docs/autopilot.md 3章の6）。運営者のダッシュボードが GitHub から直接読む。数字は書かない（ops/metrics/ から読む）。毎週の回で上書きする。",
-  "date": "2026-12-14",
-  "report": "ops/reports/weekly-2026-12-14.md",
-  "headline": "Google の登録は5週続けてトップの1件のまま。PV は X で広まった火事で2倍になったが、掲載件数が減っており、掲載が速くなったとはまだ言えない。",
+  "date": "2026-12-21",
+  "report": "ops/reports/weekly-2026-12-21.md",
+  "headline": "Google の登録が6週目で初めて動いた。PV は横ばいだが X からの分は減っており、増えた分が人の来訪かはまだ分からない。",
   "did": [
-    "報道の火事の id の取り合いを直した（E030・採用）、Bluesky の上限 8→4（E031）、使われている機能を数える /api/usage（E032）",
-    "報道の続報を別の火事にした疑いを数え（E033）、続報を前の火事に添える（E034）",
-    "チャット：Google に見せるページを約300に絞る（#122）、アフィリエイトを外す（#121）、読み物 g-coverage・ストーブの火事、改修 B の PR3〜PR5 と Muse の X 投稿のルール v3"
+    "失敗した検索のやり直し（E035）と、保存で火事が消える不具合の修正（E036）。掲載件数が戻った",
+    "検査 R7 の誤りの修正（E037）、消えた火事の移動ページ（E038）、トップの「わたしの町」（E039）",
+    "チャット：報道の検索が失敗しても公開を止めない、読み物「車の火事」（#136）、読み物の素材の決まり（#141）"
   ],
   "learned": [
-    "PV の2倍は改修 B と Muse のルール v3（12/7。都内の火事も X に流れる）のあと。読み物（/g-）は上位30件に1件も入らない",
-    "掲載までの中央値の改善は、遅れて載る報道件が取りこぼされた分の見かけの可能性がある。E035 で件数が戻ったときに一緒に見る",
-    "X の次に来訪があるのは Threads。Bluesky は3週続けて1以下"
+    "登録されたページは、Google が読んだ時刻が3日の夕方に集まる。手で出した登録リクエストが効いた見込み（運営者に未確認）",
+    "PV の合計は同じでも、X が減って参照元なしと town.html が増えた。人の来訪かは不明",
+    "続報を別の火事にした疑いは、まだ減りきっていない"
   ],
   "findings": [
     {
-      "text": "12月のコアアップデートは 12/11 の時点で未開始。12/8 にスパムアップデートが始まり、展開中の判定を延ばす決まりをスパムにも広げた",
-      "url": "https://seroundtable.com/google-december-2026-spam-update-42709.html"
+      "text": "12月のコアアップデートは 12/2〜12/18 で完了していた（先週の「未開始」は誤り）。登録・表示の判定は 12/25 から",
+      "url": "https://www.seroundtable.com/google-december-2026-core-update-done-42784.html"
     },
     {
-      "text": "Yahoo!天気が「現在地と実家など登録した地点」を同じ地図に出した。火事速のトップに「わたしの町」の欄を作る案",
-      "url": "https://www.lycorp.co.jp/ja/news/release/020487/"
+      "text": "Threads がリンクつき投稿の到達を伸ばす変更。1日の上限を 5→8 で試す案（承認）",
+      "url": "https://www.socialmediatoday.com/news/threads-wants-to-improve-the-reach-of-link-posts/886390/"
     },
     {
-      "text": "Watch Duty は消防の指揮システム（1,500機関）から確認済みの出動情報を直接受け取る連携を始めた。消防本部向けの窓口の案（承認）",
-      "url": "https://www.watchduty.org/blog/watch-duty-tablet-command-public-safety-information-emergencies"
+      "text": "Yahoo!天気は地図の上で投稿を見せてアクセスが数倍。地図から報告できる入口の案（自動）",
+      "url": "https://www.itmedia.co.jp/news/article/2508/27/1250827092/"
     },
     {
-      "text": "地域ニュースは毎年の行事・投票ガイドなど暦に合わせた定番で月の訪問が5〜9割増えた。年末年始・文化財防火デーに合わせた中身の案（承認）",
-      "url": "https://www.niemanlab.org/2026/07/tacos-elk-sheds-and-facebook-ads-how-some-local-news-sites-saw-their-traffic-spike/"
+      "text": "Yahoo!防災速報は投稿が一定数そろうと知らせる。「複数の人が報告」の印の案（承認）",
+      "url": "https://notice.yahoo.co.jp/emg/sokuho/service/userreportmap.html"
     },
     {
-      "text": "Threads のコミュニティが 12/1 に拡充（誰でも申請・For You に出る）。防災コミュニティへの投稿の案（承認）",
-      "url": "https://socialmediatoday.com/news/threads-expands-communities-features/876079"
+      "text": "特務機関NERV が YouTube で24時間の防災ライブ。つけっぱなしで見る「全国の火事ボード」の案（自動）",
+      "url": "https://www.watch.impress.co.jp/docs/news/2153151.html"
     }
   ],
-  "approvals": [],
+  "approvals": [
+    {
+      "pr": 142,
+      "title": "読み物：火事が消えるまで、何分かかる？（下書き）",
+      "recommend": "見た目を確かめて公開"
+    }
+  ],
   "asks": [
     {
-      "title": "e-Stat ビッグデータ・ポータルの申し込みフォームで、実名が必須かを見る",
+      "title": "12/16〜12/19 に Search Console で登録リクエストを出したか教える。続きの10件を出す（10分）",
+      "detail": "一覧は ops/tasks/request-indexing.md",
+      "since": "2026-12-21"
+    },
+    {
+      "title": "読み物の下書き #142 の内容と見た目を確かめる（5分）",
+      "detail": "公開してよいか返事をする",
+      "since": "2026-12-21"
+    },
+    {
+      "title": "e-Stat ビッグデータ・ポータルの申し込みフォームで、実名が必須かを見る（5分）",
       "detail": "https://www.e-stat.go.jp/bigdataportal/application 。実名が要らなければ申し込みの文面を Claude が用意する",
       "since": "2026-12-07"
-    },
-    {
-      "title": "本番の robots.txt とクロールの確認（10分）",
-      "detail": "robots.txt に Cloudflare が足した Disallow がないか、Search Console のクロールの統計で 11/23 前後にエラーが増えていないか",
-      "since": "2026-11-30"
-    },
-    {
-      "title": "年末の帰省の前に、X で「家族の町も通知できます」を1本（Muse・12/20 ごろまで）",
-      "detail": "文面は ops/reports/weekly-2026-12-14.md。E029 の判定（12/22）に使う",
-      "since": "2026-12-14"
     }
   ],
   "muse": [
-    "12/15（火）以降：ops/social/weekly/ の新しい週の post.md と画像を note・はてなブログに投稿（「あわせて見る」の3行を残す）。11/30 の週の分を投稿した日を教えてほしい（E019）",
-    "X で通知の案内を1本（12/20 ごろまで・文面は週次レポート）",
-    "YouTube のチャンネル作成（アカウント作成の一覧の残りはこれだけ）"
+    "12/22（火）に X で糸魚川大火10年を1本（文面は週次レポート）",
+    "12/27 ごろまでに X で通知の案内を1本（投稿済みなら不要）",
+    "note・はてなブログに週のまとめを投稿し、投稿した日を教える（E019・E027）",
+    "YouTube のチャンネル作成"
   ],
   "next": [
-    "D：#130（E035・失敗した検索のやり直し）をマージし、12/17 に掲載件数と掲載までの分数を一緒に見る",
-    "PV：E029 の X での案内と、トップの「わたしの町」の欄",
-    "登録：E009 の最終判定（12/16）。スパム・コアアップデートの展開中は判定を延ばす"
+    "PV の中身を確かめる：town.html と参照元なしの内訳",
+    "登録：続きの10件と、12/25 以降の判定",
+    "判定：E029・E037（12/22）、E023（12/23）、E031（12/24）、E019・E027（12/26）、E039（12/27）"
   ],
   "revenue": {
-    "bottleneck": "AdSense の再申請の条件（10項目中4つに印）と、読み物が読まれていない（/g- は上位30件に0件）",
-    "action": "読み物を暦に合わせて X で案内するまでを1つにする案を backlog に足した（承認）。通知の案内を年末の帰省前に X に出すお願いを入れた",
+    "bottleneck": "X からの PV が減った。AdSense の再申請の条件は10項目中4つに印。読み物は PV の上位30件に入っていない",
+    "action": "PV の中身を分けて数える案を backlog の先頭に置き、糸魚川大火10年の投稿文を用意した",
     "note": "AdSense は 11/28 不承認。忍者AdMax は見送り。アフィリエイトは 12/8 に全部外した"
   }
 }

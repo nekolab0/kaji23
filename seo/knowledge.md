@@ -265,3 +265,17 @@
 - **地域ニュースの伸び方（Nieman Lab 2026-07-27。Similarweb の推計）**：毎年の行事（L.A. Taco の Taco Madness で5月に51%増）、選挙の投票ガイド、4月1日の地元ネタ（Buckrail で96%増）など、**暦に合わせた定番の中身**で月の訪問が跳ねた（https://www.niemanlab.org/2026/07/tacos-elk-sheds-and-facebook-ads-how-some-local-news-sites-saw-their-traffic-spike/ ）
 
 **kaji.news**：今週はページの取得が作業環境で許可されず、変化は**不明**。
+
+## 19. 週次の「外を見る」で確かめたこと（2026-12-21）
+- **12月のコアアップデートは 2026-12-02 に始まり、12-18 に完了していた**（16日間。Google が開始を公表したのは 12/16）。**18章の「12/11 の時点でまだ始まっていない」は、公表が遅れたための誤り**。公式の説明は全地域・全言語で、サイトの大きさや地域情報への影響は書かれていない（https://www.seroundtable.com/google-december-2026-core-update-done-42784.html ・ https://www.searchenginejournal.com/google-december-2026-core-update-complete/602140/ ）
+- **12月のスパムアップデートは 12/8〜12/9 で完了**（同上）。18章で「はっきりしない」とした終わりの日はこれで決まり
+- **1月のコアアップデートも 12/16 に予告された**（開始日は未発表）。比べ方は、完了から1週間以上あけ、その週を開始の前の週と比べる（https://www.searchenginejournal.com/google-december-2026-core-update-complete/602140/ が Google の案内として紹介。Google のページ自体は今回は読んでいない）。火事速の登録・表示の実験は **12/25 から判定できる**
+- **Threads（2026-12-20 の記事）**：リンクつきの投稿の到達を伸ばすため、「開かれそうなリンクか」を投稿を絞り込む早い段階で見るようにした。質の低いリンクの検出も強めた。伸びた割合は書かれていない。同じ記事によると、Facebook ではページのリンク投稿が月2件までに制限される場合がある（有料の契約なしのとき）（https://www.socialmediatoday.com/news/threads-wants-to-improve-the-reach-of-link-posts/886390/ ）
+- **特務機関NERV防災ライブ（2026-11-02）**：YouTube で24時間365日、天気・雨雲・地震・津波を自動生成の映像で流す。「全国の情報をまとめて見たい」「PC でも見たい」という声に応えたもので、研究・実験の位置づけ（https://www.watch.impress.co.jp/docs/news/2153151.html ）
+- **Yahoo!天気「みんなの投稿」（2025-08-27 の記事）**：雨雲レーダーと同じ地図の上で投稿を見せるようにしてから、アクセスが数倍になった（倍率は書かれていない）。投稿は匿名・60文字まで・今いる場所からだけ（https://www.itmedia.co.jp/news/article/2508/27/1250827092/ ）
+- **Yahoo!防災速報 災害マップ**：一定数の利用者の投稿が条件を満たすと「異常感知通知」を送る。件数と条件は非公開（https://notice.yahoo.co.jp/emg/sokuho/service/userreportmap.html ）
+- **地域ニュースの伸び方（Nieman Lab 2026-11-16・11-17。Similarweb の推計など）**：週刊紙 Cape Coral Breeze は読者投票で8月の訪問が約139%増（https://www.niemanlab.org/2026/11/traffic-is-declining-for-local-newspapers-here-are-some-things-that-helped-small-publishers-make-gains/ ）。Votebeat は1本の記事の閲覧の17%が Reddit から（https://www.niemanlab.org/2026/11/seals-construction-and-midterms-drive-traffic-gains-at-massachusetts-nonprofit-news-outlets/ ）
+- **交通アプリ Transit（2023-12 の記事・古い）**：検索流入が1年で1,134%増。路線ごとのページの量産と、交通事業者などからの多数のリンクが理由とされる（https://aioseo.com/trends/transit-seo-case-study/ ）。量産は、火事速では AdSense の不承認と Google の大量生成の扱いの点でまねしない。まねるのは「公的な機関からのリンク」のほう
+- **Watch Duty・Citizen**：アプリのストアの更新の説明は「改善と修正」だけで、新しい機能は確かめられなかった（https://apps.apple.com/us/app/watch-duty-wildfire-floods/id1574452924 ・ https://play.google.com/store/apps/details?id=sp0n.citizen&hl=en_US ）
+
+**kaji.news**：今週もページは開いていない（規約で自動取得が禁止）。検索で出たのは12月上旬に確かめた e-Stat の掲載だけで、変化は**不明**。
