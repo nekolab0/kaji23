@@ -235,6 +235,12 @@ def index_page(full=True):
   {national_search()}
   {ALERT_JP}
 </section>
+<section class="section mine" aria-labelledby="mine" data-mine hidden>
+  <h2 id="mine">わたしの町</h2>
+  <p class="small muted mine-note">この端末で見た町・市区町村と、通知を受け取っている町です。見た町の記録はこの端末の中だけにあり、どこにも送りません。</p>
+  <ul class="news mine-list"></ul>
+  <p class="small"><button type="button" class="btn mine-clear">見た町の記録を消す</button></p>
+</section>
 <section class="section" aria-labelledby="ab">
   <h2 id="ab">{SITE_NAME}でできること</h2>
   <div class="next-grid">
