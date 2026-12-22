@@ -1,17 +1,12 @@
 {
- "fetchedAt": "2026-12-21T01:59+00:00",
+ "fetchedAt": "2026-12-22T03:58+00:00",
  "range": [
-  "2026-12-14",
-  "2026-12-20"
+  "2026-12-15",
+  "2026-12-21"
  ],
- "pageviews_7d": 2953,
- "visits_7d": 2451,
+ "pageviews_7d": 2909,
+ "visits_7d": 2422,
  "daily": [
-  {
-   "date": "2026-12-14",
-   "pageviews": 258,
-   "visits": 197
-  },
   {
    "date": "2026-12-15",
    "pageviews": 452,
@@ -41,18 +36,23 @@
    "date": "2026-12-20",
    "pageviews": 219,
    "visits": 167
+  },
+  {
+   "date": "2026-12-21",
+   "pageviews": 214,
+   "visits": 168
   }
  ],
  "top_paths": [
   {
    "path": "/town.html",
-   "pageviews": 468,
-   "visits": 427
+   "pageviews": 469,
+   "visits": 428
   },
   {
    "path": "/fire.html",
-   "pageviews": 186,
-   "visits": 129
+   "pageviews": 177,
+   "visits": 125
   },
   {
    "path": "/f-o-62wsreg.html",
@@ -61,23 +61,23 @@
   },
   {
    "path": "/map.html",
-   "pageviews": 134,
-   "visits": 27
-  },
-  {
-   "path": "/index.html",
-   "pageviews": 116,
-   "visits": 6
+   "pageviews": 129,
+   "visits": 26
   },
   {
    "path": "/",
-   "pageviews": 92,
-   "visits": 91
+   "pageviews": 114,
+   "visits": 113
+  },
+  {
+   "path": "/index.html",
+   "pageviews": 113,
+   "visits": 3
   },
   {
    "path": "/f-n-1so3fx3.html",
-   "pageviews": 65,
-   "visits": 63
+   "pageviews": 66,
+   "visits": 64
   },
   {
    "path": "/f-n-1wum71k.html",
@@ -90,22 +90,27 @@
    "visits": 54
   },
   {
+   "path": "/f-n-1d32yxd.html",
+   "pageviews": 34,
+   "visits": 34
+  },
+  {
    "path": "/f-n-8ssdye5.html",
    "pageviews": 33,
    "visits": 33
   },
   {
-   "path": "/f-o-hrh78nb.html",
-   "pageviews": 31,
-   "visits": 31
-  },
-  {
    "path": "/f-n-166gedq.html",
-   "pageviews": 31,
-   "visits": 31
+   "pageviews": 32,
+   "visits": 32
   },
   {
    "path": "/f-n-1pqp8ko.html",
+   "pageviews": 30,
+   "visits": 30
+  },
+  {
+   "path": "/f-n-1ucydgv.html",
    "pageviews": 30,
    "visits": 30
   },
@@ -125,17 +130,12 @@
    "visits": 27
   },
   {
-   "path": "/f-n-1ucydgv.html",
-   "pageviews": 25,
-   "visits": 25
-  },
-  {
-   "path": "/f-o-bd7sb59.html",
-   "pageviews": 22,
-   "visits": 22
-  },
-  {
    "path": "/f-n-1jdjrn6.html",
+   "pageviews": 21,
+   "visits": 21
+  },
+  {
+   "path": "/f-n-srpa6o1.html",
    "pageviews": 21,
    "visits": 21
   },
@@ -145,12 +145,7 @@
    "visits": 21
   },
   {
-   "path": "/f-n-srpa6o1.html",
-   "pageviews": 20,
-   "visits": 20
-  },
-  {
-   "path": "/f-n-fbaymf1.html",
+   "path": "/f-o-hrh78nb.html",
    "pageviews": 18,
    "visits": 18
   },
@@ -160,29 +155,14 @@
    "visits": 18
   },
   {
-   "path": "/f-o-jarh4yg.html",
-   "pageviews": 18,
-   "visits": 18
-  },
-  {
    "path": "/f-n-1i74mbw.html",
    "pageviews": 18,
    "visits": 17
   },
   {
-   "path": "/f-n-qpl1xpx.html",
-   "pageviews": 17,
-   "visits": 17
-  },
-  {
-   "path": "/p-%E6%9D%B1%E4%BA%AC%E9%83%BD.html",
-   "pageviews": 17,
-   "visits": 7
-  },
-  {
-   "path": "/c-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82.html",
-   "pageviews": 17,
-   "visits": 17
+   "path": "/f-o-jarh4yg.html",
+   "pageviews": 18,
+   "visits": 18
   },
   {
    "path": "/f-n-10814nv.html",
@@ -193,64 +173,84 @@
    "path": "/f-n-1e72ndh.html",
    "pageviews": 16,
    "visits": 16
+  },
+  {
+   "path": "/p-%E6%9D%B1%E4%BA%AC%E9%83%BD.html",
+   "pageviews": 16,
+   "visits": 8
+  },
+  {
+   "path": "/f-o-stapsbt.html",
+   "pageviews": 15,
+   "visits": 15
+  },
+  {
+   "path": "/c-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82.html",
+   "pageviews": 15,
+   "visits": 15
+  },
+  {
+   "path": "/f-n-ntoj9t1.html",
+   "pageviews": 15,
+   "visits": 15
   }
  ],
  "top_referers": [
   {
    "host": "",
-   "pageviews": 1153
+   "pageviews": 1164
   },
   {
    "host": "t.co",
-   "pageviews": 955
+   "pageviews": 924
   },
   {
    "host": "kajisoku.jp",
-   "pageviews": 502
+   "pageviews": 487
   },
   {
    "host": "l.threads.com",
-   "pageviews": 122
+   "pageviews": 123
   },
   {
    "host": "www.bing.com",
-   "pageviews": 65
+   "pageviews": 77
   },
   {
    "host": "www.facebook.com",
-   "pageviews": 55
+   "pageviews": 44
   },
   {
    "host": "m.facebook.com",
-   "pageviews": 42
+   "pageviews": 40
   },
   {
    "host": "search.yahoo.co.jp",
-   "pageviews": 15
+   "pageviews": 13
   },
   {
    "host": "m.baidu.com",
    "pageviews": 11
   },
   {
-   "host": "go.bsky.app",
-   "pageviews": 9
-  },
-  {
    "host": "api.kajisoku.jp",
    "pageviews": 8
   },
   {
+   "host": "go.bsky.app",
+   "pageviews": 6
+  },
+  {
    "host": "chatgpt.com",
-   "pageviews": 7
+   "pageviews": 5
   },
   {
    "host": "duckduckgo.com",
    "pageviews": 4
   },
   {
-   "host": "teams.public.onecdn.static.microsoft",
-   "pageviews": 2
+   "host": "www.google.com",
+   "pageviews": 1
   },
   {
    "host": "lm.facebook.com",
@@ -259,10 +259,346 @@
   {
    "host": "www.ecosia.org",
    "pageviews": 1
-  },
-  {
-   "host": "l.instagram.com",
-   "pageviews": 1
   }
- ]
+ ],
+ "page_sources": {
+  "/town.html": {
+   "by_day_ref": [
+    {
+     "date": "2026-12-16",
+     "host": "",
+     "pageviews": 178,
+     "visits": 178
+    },
+    {
+     "date": "2026-12-17",
+     "host": "",
+     "pageviews": 162,
+     "visits": 162
+    },
+    {
+     "date": "2026-12-20",
+     "host": "",
+     "pageviews": 27,
+     "visits": 27
+    },
+    {
+     "date": "2026-12-15",
+     "host": "",
+     "pageviews": 25,
+     "visits": 25
+    },
+    {
+     "date": "2026-12-18",
+     "host": "",
+     "pageviews": 12,
+     "visits": 12
+    },
+    {
+     "date": "2026-12-21",
+     "host": "",
+     "pageviews": 12,
+     "visits": 12
+    },
+    {
+     "date": "2026-12-16",
+     "host": "kajisoku.jp",
+     "pageviews": 11,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-19",
+     "host": "",
+     "pageviews": 10,
+     "visits": 10
+    },
+    {
+     "date": "2026-12-17",
+     "host": "kajisoku.jp",
+     "pageviews": 9,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-15",
+     "host": "kajisoku.jp",
+     "pageviews": 8,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-20",
+     "host": "kajisoku.jp",
+     "pageviews": 7,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-21",
+     "host": "kajisoku.jp",
+     "pageviews": 3,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-18",
+     "host": "kajisoku.jp",
+     "pageviews": 2,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-19",
+     "host": "kajisoku.jp",
+     "pageviews": 1,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-16",
+     "host": "m.baidu.com",
+     "pageviews": 1,
+     "visits": 1
+    },
+    {
+     "date": "2026-12-17",
+     "host": "m.baidu.com",
+     "pageviews": 1,
+     "visits": 1
+    }
+   ],
+   "noref_by_ua": [
+    {
+     "browser": "Unknown",
+     "os": "Unknown",
+     "device": "desktop",
+     "country": "CN",
+     "pageviews": 279,
+     "visits": 279
+    },
+    {
+     "browser": "Unknown",
+     "os": "Unknown",
+     "device": "desktop",
+     "country": "US",
+     "pageviews": 63,
+     "visits": 63
+    },
+    {
+     "browser": "Chrome",
+     "os": "Windows",
+     "device": "desktop",
+     "country": "CN",
+     "pageviews": 53,
+     "visits": 53
+    },
+    {
+     "browser": "MobileSafari",
+     "os": "iOS",
+     "device": "mobile",
+     "country": "JP",
+     "pageviews": 21,
+     "visits": 21
+    },
+    {
+     "browser": "Edge",
+     "os": "Windows",
+     "device": "desktop",
+     "country": "JP",
+     "pageviews": 3,
+     "visits": 3
+    },
+    {
+     "browser": "Unknown",
+     "os": "Unknown",
+     "device": "mobile",
+     "country": "JP",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "browser": "Chrome",
+     "os": "Linux",
+     "device": "desktop",
+     "country": "JP",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "browser": "ChromeMobile",
+     "os": "Android",
+     "device": "mobile",
+     "country": "JP",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "browser": "ChromeMobileWebview",
+     "os": "Android",
+     "device": "mobile",
+     "country": "JP",
+     "pageviews": 1,
+     "visits": 1
+    }
+   ]
+  },
+  "/fire.html": {
+   "by_day_ref": [
+    {
+     "date": "2026-12-15",
+     "host": "t.co",
+     "pageviews": 89,
+     "visits": 89
+    },
+    {
+     "date": "2026-12-15",
+     "host": "kajisoku.jp",
+     "pageviews": 24,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-18",
+     "host": "api.kajisoku.jp",
+     "pageviews": 7,
+     "visits": 7
+    },
+    {
+     "date": "2026-12-18",
+     "host": "t.co",
+     "pageviews": 6,
+     "visits": 6
+    },
+    {
+     "date": "2026-12-16",
+     "host": "kajisoku.jp",
+     "pageviews": 6,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-20",
+     "host": "kajisoku.jp",
+     "pageviews": 6,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-21",
+     "host": "kajisoku.jp",
+     "pageviews": 6,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-16",
+     "host": "t.co",
+     "pageviews": 5,
+     "visits": 5
+    },
+    {
+     "date": "2026-12-19",
+     "host": "kajisoku.jp",
+     "pageviews": 4,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-18",
+     "host": "kajisoku.jp",
+     "pageviews": 4,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-17",
+     "host": "t.co",
+     "pageviews": 4,
+     "visits": 4
+    },
+    {
+     "date": "2026-12-17",
+     "host": "",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "date": "2026-12-17",
+     "host": "kajisoku.jp",
+     "pageviews": 2,
+     "visits": 0
+    },
+    {
+     "date": "2026-12-21",
+     "host": "t.co",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "date": "2026-12-18",
+     "host": "",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "date": "2026-12-19",
+     "host": "t.co",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "date": "2026-12-16",
+     "host": "",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "date": "2026-12-15",
+     "host": "",
+     "pageviews": 1,
+     "visits": 1
+    },
+    {
+     "date": "2026-12-16",
+     "host": "api.kajisoku.jp",
+     "pageviews": 1,
+     "visits": 1
+    },
+    {
+     "date": "2026-12-19",
+     "host": "",
+     "pageviews": 1,
+     "visits": 1
+    },
+    {
+     "date": "2026-12-20",
+     "host": "t.co",
+     "pageviews": 1,
+     "visits": 1
+    }
+   ],
+   "noref_by_ua": [
+    {
+     "browser": "Unknown",
+     "os": "Unknown",
+     "device": "desktop",
+     "country": "US",
+     "pageviews": 4,
+     "visits": 4
+    },
+    {
+     "browser": "Chrome",
+     "os": "Windows",
+     "device": "desktop",
+     "country": "JP",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
+     "browser": "Unknown",
+     "os": "Unknown",
+     "device": "desktop",
+     "country": "CN",
+     "pageviews": 1,
+     "visits": 1
+    },
+    {
+     "browser": "Chrome",
+     "os": "Windows",
+     "device": "desktop",
+     "country": "CN",
+     "pageviews": 1,
+     "visits": 1
+    }
+   ]
+  }
+ }
 }
