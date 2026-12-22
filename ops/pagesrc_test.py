@@ -34,7 +34,7 @@ eq('1位の偏り', s['noref_top_ua_share'], 0.8)
 eq('1訪問のページ', s['noref_pages_per_visit'], 1.01)
 eq('一部', s['partial'], False)
 l = line('/town.html', s)
-for part in ('| /town.html | 100 |', '90（90%）', 'Chrome/Linux/desktop/US 72', '1位が 80%', '12-16:85(80)'):
+for part in ('| /town.html | 100 |', '90（90%）', 'Chrome/Linux/desktop/US 72', '1位が参照元なしの 80%', '12-16:85(80)'):
     if part not in l:
         ng.append(f'NG 行に {part!r} がない：{l!r}')
 
@@ -45,6 +45,14 @@ eq('上限で一部', s2['partial'], True)
 eq('参照元なしが0', (s2['noref_pageviews'], s2['noref_share'], s2['noref_top_ua_share']), (0, 0.0, None))
 if '（一部）' not in line('/fire.html', s2):
     ng.append('NG 上限のとき（一部）が出ない')
+# 上位の組が打ち切られても、1位の割合は参照元なしの PV 全体で割る
+cut = {'by_day_ref': [{'date': '2026-12-15', 'host': '', 'pageviews': 1000, 'visits': 1000}],
+       'noref_by_ua': [{'browser': f'B{i}', 'os': 'o', 'device': 'd', 'country': 'JP', 'pageviews': 100 if i == 0 else 5, 'visits': 5} for i in range(30)]}
+s3 = summarize(cut)
+eq('打ち切りの分母', s3['noref_top_ua_share'], 0.1)
+eq('打ち切りの印', s3['ua_partial'], True)
+if '上位30組まで' not in line('/town.html', s3):
+    ng.append('NG 打ち切りのとき「上位30組まで」が出ない')
 eq('PV が0', summarize({'by_day_ref': [], 'noref_by_ua': []})['noref_share'], None)
 
 for x in ng:

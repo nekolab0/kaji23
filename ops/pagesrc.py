@@ -5,6 +5,7 @@ town.html の PV と「参照元なし」が同じ時期に急に増えたので
 """
 
 LIMIT_BY_DAY_REF = 200   # fetch_cf_analytics.py の byDayRef の limit。これと同じ行数なら一部しか取れていない
+LIMIT_NOREF_UA = 30      # 同じく noref の limit
 
 
 def summarize(ps):
@@ -35,9 +36,11 @@ def summarize(ps):
         'by_day': [{'date': d, 'pageviews': v[0], 'noref': v[1]} for d, v in sorted(days.items())],
         'top_hosts': sorted(hosts.items(), key=lambda x: -x[1])[:5],
         'noref_top_ua': [{k: x.get(k) for k in ('browser', 'os', 'device', 'country', 'pageviews')} for x in ua[:3]],
-        'noref_top_ua_share': round(ua[0]['pageviews'] / ua_pv, 2) if ua_pv else None,
+        # 分母は参照元なしの PV 全体（上位30組の合計だと、打ち切られたときに偏りを高く見せる。12/22 の検証役の指摘）
+        'noref_top_ua_share': round(ua[0]['pageviews'] / max(noref_pv, ua_pv), 2) if ua and max(noref_pv, ua_pv) else None,
         'noref_pages_per_visit': round(ua_pv / ua_visits, 2) if ua_visits else None,
         'partial': len(rows) >= LIMIT_BY_DAY_REF,
+        'ua_partial': len(ua) >= LIMIT_NOREF_UA,
     }
 
 
@@ -47,7 +50,7 @@ def line(path, s):
         return f'| {path} | 不明 | 不明 | 不明 | 不明 |\n'
     ua = '・'.join(f"{x['browser'] or '?'}/{x['os'] or '?'}/{x['device'] or '?'}/{x['country'] or '?'} {x['pageviews']}" for x in s['noref_top_ua']) or 'なし'
     if s['noref_top_ua_share'] is not None:
-        ua += f"（1位が {int(s['noref_top_ua_share'] * 100)}%・1訪問 {s['noref_pages_per_visit']} ページ）"
+        ua += f"（1位が参照元なしの {int(s['noref_top_ua_share'] * 100)}%・1訪問 {s['noref_pages_per_visit']} ページ{'・上位30組まで' if s.get('ua_partial') else ''}）"
     day = ' '.join(f"{d['date'][5:]}:{d['pageviews']}({d['noref']})" for d in s['by_day']) or 'なし'
     share = '―' if s['noref_share'] is None else f"{int(s['noref_share'] * 100)}%"
     return f"| {path} | {s['pageviews']}{'（一部）' if s['partial'] else ''} | {s['noref_pageviews']}（{share}） | {ua} | {day} |\n"
