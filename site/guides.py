@@ -145,7 +145,7 @@ def g_quiz(q, choices, ans, exp, label='クイズ'):
 
 G_QUIZ_JS = '''<script>document.querySelectorAll('.g-quiz').forEach(function(z){var b=z.querySelectorAll('.g-quiz-c');b.forEach(function(c){c.addEventListener('click',function(){
 var ok=c.hasAttribute('data-ok');b.forEach(function(x){x.disabled=true;if(x.hasAttribute('data-ok'))x.classList.add('ok');});if(!ok)c.classList.add('ng');
-z.querySelector('.g-quiz-r').textContent=ok?'正解です！':'ちがいました。正解は下にあります。';z.querySelector('details').open=true;});});});</script>'''
+z.querySelector('.g-quiz-r').textContent=ok?'正解です！':'残念！正解はこちら';z.querySelector('details').open=true;});});});</script>'''
 
 
 def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None):
