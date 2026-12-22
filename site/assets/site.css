@@ -484,3 +484,8 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .next-card { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: var(--ink); }
 .next-card:hover { border-color: var(--ink); }
 .next-card b { font-size: 15px; }
+/* 読み物 g-fujisan の3D（2026-12-22） */
+.g-3d a{position:relative;display:block}
+.g-3d img{width:100%;height:auto;border-radius:12px;display:block}
+.g-3d .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.g-3d iframe{width:100%;aspect-ratio:16/10;border:0;border-radius:12px;display:block;background:#0c0b0d}

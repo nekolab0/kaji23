@@ -1416,6 +1416,8 @@ def build(report=None):
     shutil.copytree(SITE / 'assets' / 'vendor', DIST / 'assets' / 'vendor', dirs_exist_ok=True)   # Leaflet 1.9.4（BSD-2-Clause）。火事マップで使う
     if (SITE / 'assets' / 'img').is_dir():   # 読み物の写真・イラスト（写真AC・イラストAC）
         shutil.copytree(SITE / 'assets' / 'img', DIST / 'assets' / 'img', dirs_exist_ok=True)
+    if (SITE / 'fuji3d').is_dir():   # 読み物 g-fujisan の3D（単独で動く HTML と、国土地理院の標高タイルを加工した terrain.bin。約3MB）
+        shutil.copytree(SITE / 'fuji3d', DIST / 'fuji3d', dirs_exist_ok=True)
     sizes = build_search_index(DIST)
     (DIST / 'assets' / 'areas.js').write_text(areas_js(sizes), encoding='utf-8')
     town_files(DIST)

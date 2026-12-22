@@ -6,7 +6,7 @@ exec((SITE / 'guide_art.py').read_text(encoding='utf-8'))   # 図・イラスト
 
 GUIDE_UPDATED = '2026-11-05'   # 一覧ページ用
 # 記事ごとの公開日・更新日（記事を足しても、ほかの記事の更新日は変わらないように）
-GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-12-03'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-12-08'), 'coverage': ('2026-12-08', '2026-12-08'), 'stove': ('2026-12-09', '2026-12-09'), 'nenmatsu': ('2026-12-16', '2026-12-16'), 'kuruma': ('2026-12-20', '2026-12-20'), 'chinka': ('2026-12-22', '2026-12-22')}
+GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-12-03'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-12-08'), 'coverage': ('2026-12-08', '2026-12-08'), 'stove': ('2026-12-09', '2026-12-09'), 'nenmatsu': ('2026-12-16', '2026-12-16'), 'kuruma': ('2026-12-20', '2026-12-20'), 'chinka': ('2026-12-22', '2026-12-22'), 'fujisan': ('2026-12-22', '2026-12-22')}
 GUIDE_OG = []   # og.js で記事ごとの OG 画像を作るための情報
 
 # 外部のフリー素材（写真AC・イラストAC）。1200×675 に整えて site/assets/img/ に置き、dist/assets/img/ へコピーする
@@ -23,6 +23,7 @@ PHOTOS = {
     'stove': ('g-stove.jpg', '電気ストーブのそばに布団と洗濯物があるイラストと「電気ストーブも、火事になる」の文字', 'Canva（画像生成 MAHdNoiTJ4g をデザイン DAHdNwaXEJI に入れて書き出し）'),
     'kuruma': ('g-kuruma.jpg', 'ボンネットから煙が出ている車のイラストと「車から煙が出たら はなれて119番」の文字', 'いらすとや「故障した車のイラスト」 https://www.irasutoya.com/2013/07/blog-post_9910.html'),
     'chinka': ('g-chinka.jpg', '消防士がホースで放水しているイラストと「火事が消えるまで 何分？」の文字', 'いらすとや「消防士と消防車のイラスト」 https://www.irasutoya.com/2014/02/blog-post_3352.html'),
+    'fujisan': ('g-fujisan.jpg', '富士山の南東の中腹から噴煙が上がる想定CGと「富士山の噴火と、火事」の文字', '火事速の3D（site/fuji3d）の画面。地形は国土地理院の標高タイルを加工'),
 }
 
 def photo(slug):
@@ -146,6 +147,14 @@ def g_quiz(q, choices, ans, exp, label='クイズ'):
 G_QUIZ_JS = '''<script>document.querySelectorAll('.g-quiz').forEach(function(z){var b=z.querySelectorAll('.g-quiz-c');b.forEach(function(c){c.addEventListener('click',function(){
 var ok=c.hasAttribute('data-ok');b.forEach(function(x){x.disabled=true;if(x.hasAttribute('data-ok'))x.classList.add('ok');});if(!ok)c.classList.add('ng');
 z.querySelector('.g-quiz-r').textContent=ok?'正解です！':'残念！正解はこちら';z.querySelector('details').open=true;});});});</script>'''
+
+
+def fuji3d_box():
+    """g-fujisan の3D（site/fuji3d → dist/fuji3d。約3MB）。押すまで読み込まない。広い画面では記事の中で開き、スマホと JavaScript が動かないときは3Dのページへ移る"""
+    return '''<figure class="g-fig g-3d"><a class="g-3d-open" href="fuji3d/index.html"><img src="assets/img/g-fujisan-village.jpg" width="1200" height="675" alt="夜の富士山が噴火し、ふもとの須走村に火の石が降っている想定CG" loading="lazy" decoding="async"><span class="btn">3Dを見る（約2分）</span></a>
+<figcaption>想定CG。実際の映像ではありません。通信量は約3MBです。地形は国土地理院の標高タイルを加工して作成<span class="g-credit">3D：火事速作成</span></figcaption></figure>
+<script>(function(){var a=document.querySelector('.g-3d-open');if(!a)return;a.addEventListener('click',function(e){if(innerWidth<760||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+var f=document.createElement('iframe');f.src=a.getAttribute('href');f.title='富士山噴火の3D';f.allow='fullscreen; autoplay';a.replaceWith(f);});})();</script>'''
 
 
 def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None):
@@ -367,7 +376,7 @@ def guide_pages():
 <section class="section"><h2>原因と、燃え広がった理由</h2>
 <ul>
 <li><strong>強い南風</strong>：最大瞬間風速は27.2m/s。風下へ火の粉が飛びました。</li>
-<li><strong>飛び火</strong>：火の粉が離れた建物の屋根などに燃え移り、<strong>10か所で同時に</strong>燃え広がりました。消防が1か所を抑えても、別の場所から火が出る状態でした。</li>
+<li><strong>飛び火</strong>：火の粉が離れた建物の屋根などに燃え移り、<strong>10か所で同時に</strong>燃え広がりました。消防が1か所を抑えても、別の場所から火が出る状態でした。離れた場所に火がつくことは、噴火でも起きています（<a href="g-fujisan.html">富士山が噴火したら、火事は起きる？</a>）。</li>
 <li><strong>古い木造の建物が密集</strong>：火元の一帯は、昔ながらの木造の建物が多く、火に弱い区画でした。</li>
 <li><strong>水が足りない</strong>：消火栓や防火水槽の水だけでは足りず、地元の建設会社のコンクリートミキサー車などで水を運びました。</li>
 </ul>
@@ -502,7 +511,7 @@ def guide_pages():
 <li>避難するときに時間があれば、感震ブレーカーがあっても<strong>自分でブレーカーを切って</strong>から出る</li>
 </ul></section>
 <section class="section"><h2>あわせて読みたい備え</h2>
-<p>家の火事に早く気づくための<a href="g-jukeiki.html">住宅用火災警報器（火災報知器）の交換は10年が目安</a>、小さな火を消すための<a href="g-shokaki.html">住宅用消火器の選び方</a>もどうぞ。強い風の日に燃え広がった火事の例は<a href="g-taika-itoigawa.html">糸魚川大火</a>にまとめています。</p></section>''',
+<p>家の火事に早く気づくための<a href="g-jukeiki.html">住宅用火災警報器（火災報知器）の交換は10年が目安</a>、小さな火を消すための<a href="g-shokaki.html">住宅用消火器の選び方</a>もどうぞ。強い風の日に燃え広がった火事の例は<a href="g-taika-itoigawa.html">糸魚川大火</a>に、噴火と火事の関係は<a href="g-fujisan.html">富士山が噴火したら、火事は起きる？</a>にまとめています。</p></section>''',
      [('総務省消防庁「消防の動き」2024年12月号 感震ブレーカーの普及推進', 'https://www.fdma.go.jp/publication/ugoki/items/rei_0612_07.pdf'),
       ('総務省消防庁「消防の動き」2025年4月号 感震ブレーカーの普及推進について（令和6年度報告等）', 'https://www.fdma.go.jp/publication/ugoki/items/rei_0704_13.pdf'),
       ('愛知県「感震ブレーカーを設置しましょう」', 'https://www.pref.aichi.jp/soshiki/shobohoan/kanshin-breaker01.html'),
@@ -773,6 +782,52 @@ def guide_pages():
 <p>いま近くで火事が起きていないかは、<a href="map.html">火事マップ</a>や<a href="index.html">町名検索</a>でたしかめられます。</p></section>''',
      [('総務省消防庁「令和7年版 消防白書」火災種別ごとの状況', 'https://www.fdma.go.jp/publication/hakusho/r7/chapter1/section1/para1/69235.html'), ('総務省消防庁「令和7年版 消防白書」資料1-1-48 車両火災の主な出火原因', 'https://www.fdma.go.jp/publication/hakusho/r7/document/69420.html'), ('総務省消防庁「令和7年版 消防白書」火災の現状', 'https://www.fdma.go.jp/publication/hakusho/r7/chapter1/section1/para1/69229.html')],
      [('119', '119番通報の伝え方'), ('stats', '火事が多い月・時期・時間帯・曜日は？'), ('cause', '火事の原因ランキング')]),
+    # 富士山の噴火と火事（2026-12-22・運営者の依頼。3D は site/fuji3d）。東京の1日約15件は data/raw/tfd_2026-12-22.json の年の累計 5,339件（12月21日まで）÷355日の固定値
+    ('fujisan', '富士山が噴火したら火事は起きる？1707年に燃えた村と、東京に降る灰', '富士山が噴火したら、火事は起きる？',
+     '1707年の富士山の噴火では、火口から約10km離れた須走村で37軒の家が焼けました。火元は空から落ちた熱い石です。東京に灰が降ると火事はふえるのか、国の資料と東京消防庁の速報（1日約15件）で調べました。実測の地形で作った3Dつき。',
+     '1707年12月16日、富士山が噴火しました。その夜、火口から<strong>約10km</strong>はなれた村で、大きな火事が起きています。山から遠い村で、<strong>いったい何が火元になった</strong>のでしょう？',
+     '''<section class="section"><h2>答え合わせ。村の火元は、何だった？</h2>
+<p>正解は、<strong>空から落ちてきた熱い石</strong>です。</p>
+<p>場所は須走村（すばしりむら）。いまの静岡県小山町（おやまちょう）です。石は、中に火をふくんでいました。落ちるとくだけて、炎が出たと、当時の人が書き残しています。</p>
+<p>まず夕方の4時ごろ、神社の神主の家が焼けました。夜中の0時ごろには、別の家の屋根にも焼けた石が落ちます。その火が風で広がり、大火事になりました。</p>
+<p>焼けた家は<strong>37軒</strong>。残った39軒も、地震や、積もった石と砂の重みで倒れました。</p>
+<p>村の人は、降る石をよけて避難しました。多くの人が亡くなったという記録は、見つかっていません。</p></section>
+<section class="section"><h2>3Dで見る。村が燃えた夜</h2>
+<p>その夜を、3Dにしました。山や湖の形は、<strong>国土地理院が測った本物の高さ</strong>でできています。</p>
+<!--part:d3-->
+<p>「燃えた村」の場面で、富士山と村の近さを見てください。ドラッグすると、見る向きを変えられます。</p>
+<p class="small muted">家の並びや火の位置、噴煙、灰、溶岩は想像で作っています。噴火の予測ではありません。</p></section>
+<section class="section"><h2>ほかの火山でも、家は燃えている？</h2>
+<p>はい。気象庁の記録には、噴火で起きた火事がいくつも残っています。</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>噴火</th><th>火元</th><th>起きたこと</th></tr></thead><tbody>
+<tr><td>1895年 霧島山</td><td>飛んできた石</td><td>22軒から出火</td></tr>
+<tr><td>1983年 三宅島</td><td>溶岩など</td><td>約400棟が埋まる・焼ける</td></tr>
+</tbody></table></div>
+<p>つまり、火山の近くでは<strong>「石」と「溶岩」</strong>が火元になります。では、100kmはなれた東京ではどうでしょう？</p></section>
+<section class="section"><h2>東京に灰が降ったら、火事はふえる？</h2>
+<!--part:q2-->
+<p>安心しましたか？ でも、気をつけたいことが1つあります。<strong>ふだんの火事は、灰の日にも起きる</strong>ということです。</p>
+<p>東京消防庁の発表を数えると、東京では今年、<strong>1日に約15件</strong>の火事が起きています。</p>
+<!--part:f1-->
+<p>火事速が12月に記録した12日分では、少ない日で7件、多い日で23件。<strong>0件の日はありませんでした。</strong>10月末からの29日分で見ても、いちばん少ない日が7件です。灰が降る日だけ、火事が休んでくれるとは思えません。</p>
+<p>いっぽう、道路はどうなるでしょう？ 雨の日に灰が<strong>3cm以上</strong>積もると、前か後ろの2つのタイヤだけで進む車は、走れなくなるとされています。ごくわずかな灰でも、地上の電車は止まります。</p>
+<p>国は、消防車などが通る大事な道から先に灰をどける考えです。それでも内閣府の簡単な計算では、大事な道の2車線をあけ終わるのは、噴火から<strong>4日目の朝</strong>。止まった車をどける時間などは入っていないので、もっとかかるかもしれません。</p>
+<p>ふだんでも、建物の火事はすぐには終わりません。火事速が東京以外の地域のお知らせ271組を調べると、鎮火のお知らせまで<a href="g-chinka.html">真ん中で約69分</a>でした。灰の日は、<strong>火を出さないこと</strong>がいつもより大切です。</p></section>
+<section class="section"><h2>灰が降る日に、家でできる3つのこと</h2>
+<ol>
+<li><strong>火のそばを離れない。</strong>こんろやストーブは、使い終わったらすぐ消します（<a href="g-stove.html">ストーブの火事の防ぎ方</a>）。</li>
+<li><strong>警報器と消火器を、いま見ておく。</strong>火は小さいうちに気づくのがいちばんです（<a href="g-jukeiki.html">火災警報器の点検</a>・<a href="g-shokaki.html">消火器の選び方</a>）。</li>
+<li><strong>水と食べものを備えておく。</strong>灰の多い日に、買い物へ出なくてすみます。</li>
+</ol>
+<p>火山に近い町では、灰より先に<strong>避難</strong>です。市や町のハザードマップで、自分の家の場所を見ておきましょう。</p>
+<p>火事を見つけたら、灰の日でも119番です（<a href="g-119.html">119番通報の伝え方</a>）。いま起きている火事は<a href="map.html">火事マップ</a>で見られます。</p>
+<details class="g-data"><summary>数字の出どころと、わからないこと</summary>
+<ul class="plain"><li>東京の「1日に約15件」：東京消防庁の日ごとの速報から。2026年1月1日〜12月21日の5,339件を355日で割りました（東京消防庁が受け持つ地域の数で、確定した数ではありません）。グラフは、火事速が保存できた12月1日〜21日の12日分です。保存できなかった日は入っていません。</li>
+<li>須走村の39軒には、お寺3つをふくみます。35軒・38軒と書かれた史料もあります。</li>
+<li>灰の日に消防車が何分おくれるかは、資料が見つからず、わかりません。</li>
+<li>火事速は、静岡県と山梨県の消防のお知らせを、まだ自動で読みとれていません。報道された火事はのせています。</li></ul></details></section>''',
+     [('内閣府「1707 富士山宝永噴火 報告書」（第2章・第3章・第4章）', 'https://www.bousai.go.jp/kyoiku/kyokun/kyoukunnokeishou/rep/1707_houei_fujisan_funka/index.html'), ('内閣府「首都圏における広域降灰対策ガイドライン」（2025年3月）', 'https://www.bousai.go.jp/kazan/shiryo/pdf/honbun.pdf'), ('気象庁「日本活火山総覧」火山災害の表', 'https://www.data.jma.go.jp/vois/data/filing/souran/main/disaster_table.pdf'), ('静岡県「富士山ハザードマップ（令和3年3月改定）」', 'https://www.pref.shizuoka.jp/bosaikinkyu/sonae/kazanfunka/fujisankazan/1030190.html'), ('国土地理院「地理院タイル一覧」（標高タイルを加工して3Dの地形を作成）', 'https://maps.gsi.go.jp/development/ichiran.html'), ('東京消防庁「日ごとの災害の速報」', 'https://www.tfd.metro.tokyo.lg.jp/learning/elib/nikkan.html')],
+     [('chinka', '火事が消えるまで、何分かかる？'), ('taika-itoigawa', '糸魚川大火（2016年）'), ('119', '119番通報の伝え方')]),
     # 火事が消えるまでの時間（2026-12-21）。数字は data/raw/official_archive.json（2026-12-21 8:39 取得）を数えた固定値（id が o-b- のものだけ。受付サーバーの記録は出動と鎮火を1件にまとめるので除く）
     ('chinka', '火事は何分で消える？鎮火までの時間と「鎮圧」「鎮火」の違い', '火事が消えるまで、何分かかる？',
      '火事速が記録した消防のお知らせ608組で、「出動」から「鎮火」のお知らせまでの時間を調べました。真ん中は約36分。建物の火事は約69分、車の火事は約23分でした。「鎮圧」と「鎮火」の違い、国の統計、消えるまでに気をつけることもまとめます。',
@@ -833,6 +888,13 @@ def guide_pages():
      [('kajidoko', '今どこで火事か調べる方法'), ('taika-itoigawa', '糸魚川大火（2016年）とは'), ('119', '119番通報の伝え方'), ('stats', '火事が多い月・時期・時間帯・曜日は？')]),
     ]
     ART = {
+      'fujisan': {'hero': photo('fujisan'),
+        'quiz': g_quiz('火口から約10kmはなれた村で、火元になったのは？', ['流れてきた溶岩', '空から落ちてきた熱い石', 'かまどの火の消し忘れ'], 1, '熱い石が家の屋根に落ちて、火がつきました。この噴火では、溶岩は流れ出ていません。', 'クイズ 1'),
+        'points': ['1707年の噴火で、<strong>火元になったもの</strong>は？', '<strong>実測の地形の3D</strong>で見る、1707年の噴火の夜', '東京に灰が降ったら、<strong>火事はふえる</strong>？', '灰の日に、<strong>家でできる3つのこと</strong>'],
+        'parts': {'d3': fuji3d_box(),
+                  'f1': fig(art_cols([('1日', 12), ('3', 7), ('6', 20), ('7', 8), ('8', 23), ('10', 17), ('13', 17), ('15', 12), ('16', 15), ('17', 13), ('20', 13), ('21', 12)], '東京の1日ごとの火事（2026年12月）', 2, '火事速が保存した12日分・単位：件'), '東京消防庁の速報を火事速が保存して集計（確定した数ではありません）'),
+                  'q2': g_quiz('東京に灰が降りはじめたら、火事はどうなる？', ['すぐに急にふえる', 'すぐにふえるとは考えにくい', 'ほとんどなくなる'], 1, '内閣府の資料では、火山から遠い地域で、灰による火事がすぐにふえるとは考えにくいとされています。大きな地震とは、そこがちがいます。', 'クイズ 2')},
+        'tip': ['3つのこと']},
       'chinka': {'hero': photo('chinka'),
         'quiz': g_quiz('消防が出動してから鎮火のお知らせまで、だいたい何分？', ['約15分', '約36分', '約90分'], 1, '火事速が記録した608組のお知らせを短い順にならべると、真ん中は約36分でした。', 'クイズ 1'),
         'points': ['火事は<strong>何分くらいで消える</strong>？（火事速の記録608組で調べました）', '建物・車・ごみ。<strong>長くかかる火事はどれ</strong>？', '「<strong>鎮圧</strong>」と「<strong>鎮火</strong>」は何が違う？', '消えるまで、近くの人は<strong>何に気をつける</strong>？'],
