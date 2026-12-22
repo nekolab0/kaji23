@@ -99,6 +99,7 @@ m['rpm'] = None   # AdSense の数字はまだ取っていない
 SOCIAL_SRC = ['x', 'bsky', 'misskey', 'mastodon', 'threads', 'instagram', 'facebook', 'tiktok', 'youtube', 'note', 'hatena']
 # 参照元のホストは「そのドメインか、そのサブドメイン」で数える（go.bsky.app・www.threads.com・kajisoku.hatenadiary.jp・www.facebook.com などの漏れを防ぐ。2026-12-01・ops/refhosts.py）
 from refhosts import REF_DOMAINS as REF_HOSTS, ref_counts
+from pagesrc import summarize as summarize_pagesrc, line as pagesrc_line
 AI_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'www.perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'search.brave.com']
 def social_clicks():
     try:
@@ -155,6 +156,9 @@ if sc is not None:
         m['social_visits_7d'][row['src']] = m['social_visits_7d'].get(row['src'], 0) + row['n']
 m['social_referer_pv_7d'] = None if an is None else ref_counts(refs)
 m['ai_referer_pv_7d'] = None if an is None else {h: refs[h] for h in AI_HOSTS if refs.get(h)}
+# ページごとの来訪の出どころ（2026-12-22・backlog 8.0。ops/pagesrc.py。取れていない日は None）
+PAGESRC_PATHS = ['/town.html', '/fire.html']
+m['page_sources_7d'] = {path: summarize_pagesrc(((an or {}).get('page_sources') or {}).get(path)) for path in PAGESRC_PATHS}
 
 # ---- D. 有事の速さ（情報源の時刻 → 火事のページが最初に生成されるまで）
 seen = load('data/raw/fire_first_seen.json', {})
@@ -363,6 +367,13 @@ md = f"""# 今日の数字（{m['date']}）
 |---|---|---|
 """ + ''.join(f"| {k} | {'不明' if m['social_visits_7d'] is None else m['social_visits_7d'].get(k, 0)} | {'不明' if m['social_referer_pv_7d'] is None else m['social_referer_pv_7d'].get(k, '―')} |\n" for k in SOCIAL_SRC) + f"""
 AI からの来訪（参照元の PV）：{'不明' if m['ai_referer_pv_7d'] is None else ('、'.join(f'{h} {n}' for h, n in m['ai_referer_pv_7d'].items()) or 'なし')}
+
+## ページごとの来訪の出どころ（直近7日）
+人の来訪か、JavaScript を動かす自動の巡回かを見分ける材料（ops/pagesrc.py）。「参照元なし」で多いブラウザ・国は ブラウザ/OS/端末/国 PV。1つに偏る・1訪問1ページばかり・特定の日に固まるなら、自動の巡回を疑う。日ごとは 月-日:PV(うち参照元なし)。「不明」は Cloudflare から取れていない回。
+
+| ページ | PV | 参照元なし | 参照元なしで多いブラウザ・国 | 日ごと |
+|---|---|---|---|---|
+""" + ''.join(pagesrc_line(path, m['page_sources_7d'][path]) for path in PAGESRC_PATHS) + f"""
 
 ## 型ごとの登録（URL 検査）
 「知っている」は、登録・検出・クロール済みなど、Google が URL を知っている数。「読みに来た」は、クロールの日付がある数。

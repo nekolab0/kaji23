@@ -1,0 +1,54 @@
+"""ops/pagesrc.py のテスト（PR の check で動く。python3 ops/pagesrc_test.py）"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pagesrc import summarize, line
+
+ng = []
+def eq(name, got, want):
+    if got != want:
+        ng.append(f'NG {name}: 期待 {want!r} ・結果 {got!r}')
+
+eq('データなし', summarize(None), None)
+eq('データなしの行', line('/town.html', None), '| /town.html | 不明 | 不明 | 不明 | 不明 |\n')
+
+ps = {
+    'by_day_ref': [
+        {'date': '2026-12-15', 'host': '', 'pageviews': 10, 'visits': 10},
+        {'date': '2026-12-15', 'host': 't.co', 'pageviews': 5, 'visits': 5},
+        {'date': '2026-12-16', 'host': '', 'pageviews': 80, 'visits': 79},
+        {'date': '2026-12-16', 'host': 'kajisoku.jp', 'pageviews': 5, 'visits': 1},
+    ],
+    'noref_by_ua': [
+        {'browser': 'Chrome', 'os': 'Linux', 'device': 'desktop', 'country': 'US', 'pageviews': 72, 'visits': 72},
+        {'browser': 'MobileSafari', 'os': 'iOS', 'device': 'mobile', 'country': 'JP', 'pageviews': 18, 'visits': 17},
+    ],
+}
+s = summarize(ps)
+eq('PV', s['pageviews'], 100)
+eq('参照元なし', s['noref_pageviews'], 90)
+eq('割合', s['noref_share'], 0.9)
+eq('日ごと', s['by_day'], [{'date': '2026-12-15', 'pageviews': 15, 'noref': 10}, {'date': '2026-12-16', 'pageviews': 85, 'noref': 80}])
+eq('参照元', s['top_hosts'], [('t.co', 5), ('kajisoku.jp', 5)])
+eq('1位の偏り', s['noref_top_ua_share'], 0.8)
+eq('1訪問のページ', s['noref_pages_per_visit'], 1.01)
+eq('一部', s['partial'], False)
+l = line('/town.html', s)
+for part in ('| /town.html | 100 |', '90（90%）', 'Chrome/Linux/desktop/US 72', '1位が 80%', '12-16:85(80)'):
+    if part not in l:
+        ng.append(f'NG 行に {part!r} がない：{l!r}')
+
+# 行が上限ちょうどなら「一部」と出す
+full = {'by_day_ref': [{'date': '2026-12-15', 'host': f'h{i}', 'pageviews': 1, 'visits': 1} for i in range(200)], 'noref_by_ua': []}
+s2 = summarize(full)
+eq('上限で一部', s2['partial'], True)
+eq('参照元なしが0', (s2['noref_pageviews'], s2['noref_share'], s2['noref_top_ua_share']), (0, 0.0, None))
+if '（一部）' not in line('/fire.html', s2):
+    ng.append('NG 上限のとき（一部）が出ない')
+eq('PV が0', summarize({'by_day_ref': [], 'noref_by_ua': []})['noref_share'], None)
+
+for x in ng:
+    print(x)
+if ng:
+    sys.exit(1)
+print('pagesrc: すべて合格')
