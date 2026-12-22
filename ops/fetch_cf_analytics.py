@@ -40,6 +40,34 @@ out = {
     'top_paths': [{'path': x['dimensions']['requestPath'], 'pageviews': x['count'], 'visits': x['sum']['visits']} for x in a['paths']],
     'top_referers': [{'host': x['dimensions']['refererHost'], 'pageviews': x['count']} for x in a['refs']],
 }
+# ---- ページ×参照元×日と、参照元なしの来訪のブラウザ・国（2026-12-22・backlog 8.0）
+# town.html の PV と「参照元なし」が同じ時期に急に増えた。人の来訪か、JavaScript を動かす自動の巡回かを見分ける材料。
+# 項目名の誤りや Cloudflare 側の変更で失敗しても、上の基本の数字は今までどおり保存する（page_sources を入れないだけ）。
+SRC_PATHS = ['/town.html', '/fire.html']
+Q2 = '''query($acc: String!, $ft: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!, $fn: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
+  viewer { accounts(filter: {accountTag: $acc}) {
+    byDayRef: rumPageloadEventsAdaptiveGroups(limit: 200, filter: $ft, orderBy: [count_DESC]) { count sum { visits } dimensions { date refererHost } }
+    noref: rumPageloadEventsAdaptiveGroups(limit: 30, filter: $fn, orderBy: [count_DESC]) { count sum { visits } dimensions { userAgentBrowser userAgentOS deviceType countryName } }
+  } } }'''
+def page_sources(path):
+    ft = dict(flt, requestPath=path)
+    fn = dict(ft, refererHost='')
+    r2 = requests.post('https://api.cloudflare.com/client/v4/graphql', timeout=60,
+                       headers={'Authorization': f'Bearer {tok}'}, json={'query': Q2, 'variables': {'acc': acc, 'ft': ft, 'fn': fn}})
+    d2 = r2.json()
+    if d2.get('errors') or not d2.get('data'):
+        raise RuntimeError(json.dumps(d2.get('errors'), ensure_ascii=False)[:300])
+    a2 = d2['data']['viewer']['accounts'][0]
+    return {
+        'by_day_ref': [{'date': x['dimensions']['date'], 'host': x['dimensions']['refererHost'], 'pageviews': x['count'], 'visits': x['sum']['visits']} for x in a2['byDayRef']],
+        'noref_by_ua': [{'browser': x['dimensions']['userAgentBrowser'], 'os': x['dimensions']['userAgentOS'], 'device': x['dimensions']['deviceType'],
+                         'country': x['dimensions']['countryName'], 'pageviews': x['count'], 'visits': x['sum']['visits']} for x in a2['noref']],
+    }
+try:
+    out['page_sources'] = {path: page_sources(path) for path in SRC_PATHS}
+except Exception as e:
+    print('ページごとの参照元の取得に失敗（基本の数字は保存する）：', str(e)[:300])
+
 p = Path(__file__).resolve().parent / 'analytics' / 'latest.json'
 p.parent.mkdir(parents=True, exist_ok=True)
 p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
