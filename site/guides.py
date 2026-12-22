@@ -6,7 +6,7 @@ exec((SITE / 'guide_art.py').read_text(encoding='utf-8'))   # 図・イラスト
 
 GUIDE_UPDATED = '2026-11-05'   # 一覧ページ用
 # 記事ごとの公開日・更新日（記事を足しても、ほかの記事の更新日は変わらないように）
-GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-12-03'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-12-08'), 'coverage': ('2026-12-08', '2026-12-08'), 'stove': ('2026-12-09', '2026-12-09'), 'nenmatsu': ('2026-12-16', '2026-12-16'), 'kuruma': ('2026-12-20', '2026-12-20')}
+GUIDE_DATES = {'kajidoko': ('2026-11-05', '2026-11-08'), 'siren': ('2026-11-05', '2026-11-08'), '119': ('2026-11-05', '2026-11-08'), 'cause': ('2026-11-05', '2026-11-08'), 'taika-itoigawa': ('2026-11-08', '2026-11-08'), 'stats': ('2026-11-09', '2026-11-09'), 'jukeiki': ('2026-11-29', '2026-12-03'), 'shokaki': ('2026-11-29', '2026-11-29'), 'kanshin': ('2026-11-29', '2026-11-29'), 'kasai-hoken': ('2026-11-29', '2026-12-08'), 'coverage': ('2026-12-08', '2026-12-08'), 'stove': ('2026-12-09', '2026-12-09'), 'nenmatsu': ('2026-12-16', '2026-12-16'), 'kuruma': ('2026-12-20', '2026-12-20'), 'chinka': ('2026-12-22', '2026-12-22')}
 GUIDE_OG = []   # og.js で記事ごとの OG 画像を作るための情報
 
 # 外部のフリー素材（写真AC・イラストAC）。1200×675 に整えて site/assets/img/ に置き、dist/assets/img/ へコピーする
@@ -22,6 +22,7 @@ PHOTOS = {
     'jukeiki': ('g-jukeiki.jpg', '天井に付いた白い住宅用火災警報器と「火災警報器、10年たっていませんか？」の文字', 'Canva（デザイン DAHcuLCAcG0 を書き出し）'),
     'stove': ('g-stove.jpg', '電気ストーブのそばに布団と洗濯物があるイラストと「電気ストーブも、火事になる」の文字', 'Canva（画像生成 MAHdNoiTJ4g をデザイン DAHdNwaXEJI に入れて書き出し）'),
     'kuruma': ('g-kuruma.jpg', 'ボンネットから煙が出ている車のイラストと「車から煙が出たら はなれて119番」の文字', 'いらすとや「故障した車のイラスト」 https://www.irasutoya.com/2013/07/blog-post_9910.html'),
+    'chinka': ('g-chinka.jpg', '消防士がホースで放水しているイラストと「火事が消えるまで 何分？」の文字', 'いらすとや「消防士と消防車のイラスト」 https://www.irasutoya.com/2014/02/blog-post_3352.html'),
 }
 
 def photo(slug):
@@ -134,8 +135,22 @@ o.className='g-tool-out'+(r[0]?' '+r[0]:'');o.textContent=r[1];
 }});}})();</script>'''
 
 
+def g_quiz(q, choices, ans, exp, label='クイズ'):
+    """記事の中のクイズ（2026-12-22 運営者の指示）。ans は正解の番号（0から）。exp は答えの説明（HTML）。選ぶと正解と説明が開く。JavaScript が動かなくても「答えを見る」で読める"""
+    if not 0 <= ans < len(choices): raise ValueError(f'g_quiz: 正解の番号が選択肢の外です（{q}）')
+    lis = ''.join(f'<li><button type="button" class="g-quiz-c"{" data-ok" if i == ans else ""}>{esc(c)}</button></li>' for i, c in enumerate(choices))
+    return (f'<div class="g-quiz"><p class="g-quiz-h">{esc(label)}</p><p class="g-quiz-q">{esc(q)}</p><ul class="g-quiz-cs">{lis}</ul>'
+            f'<p class="g-quiz-r" role="status" aria-live="polite"></p><details><summary>答えを見る</summary><p><strong>答え：{esc(choices[ans])}</strong></p><p>{exp}</p></details></div>')
+
+
+G_QUIZ_JS = '''<script>document.querySelectorAll('.g-quiz').forEach(function(z){var b=z.querySelectorAll('.g-quiz-c');b.forEach(function(c){c.addEventListener('click',function(){
+var ok=c.hasAttribute('data-ok');b.forEach(function(x){x.disabled=true;if(x.hasAttribute('data-ok'))x.classList.add('ok');});if(!ok)c.classList.add('ng');
+z.querySelector('.g-quiz-r').textContent=ok?'正解です！':'残念！正解はこちら';z.querySelector('details').open=true;});});});</script>'''
+
+
 def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None):
-    """読み物のページ。art: {'hero': SVG, 'points': [要点], 'figs': {見出しの一部: 図のHTML}, 'warn': [見出しの一部], 'tip': [見出しの一部]}"""
+    """読み物のページ。art: {'hero': SVG, 'points': [要点], 'figs': {見出しの一部: 図のHTML}, 'warn': [見出しの一部], 'tip': [見出しの一部],
+    'quiz': 冒頭のクイズ（g_quiz）, 'parts': {名前: HTML}}。parts は本文の <!--part:名前--> の場所に入る（図をクイズの答えより後に出したいときなど）"""
     art = art or {}
     # 見出しに番号の id を振り、目次を作る。図は対応する見出しの直後に差し込む
     toc, n = [], [0]
@@ -146,6 +161,7 @@ def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None)
     body2 = _re.sub(r'<h2>(.*?)</h2>', h2, body)
     for k in art.get('warn', []): body2 = _re.sub(r'<section class="section">(<h2 id="h\d+">[^<]*' + _re.escape(k) + ')', r'<section class="section g-warn">\1', body2)
     for k in art.get('tip', []): body2 = _re.sub(r'<section class="section">(<h2 id="h\d+">[^<]*' + _re.escape(k) + ')', r'<section class="section g-tip">\1', body2)
+    body2 = _re.sub(r'<!--part:([\w-]+)-->', lambda m: art['parts'][m.group(1)], body2)
     mins = max(1, round(_plain_len(body) / 500))
     pts = ''.join(f'<li>{p_}</li>' for p_ in art.get('points', []))
     points = f'<aside class="g-points" aria-label="この記事でわかること"><p class="g-points-h">この記事でわかること</p><ul>{pts}</ul></aside>' if pts else ''
@@ -164,9 +180,11 @@ def guide_article(slug, title, h1, desc, lead, body, sources, related, art=None)
 </div></section>
 <div class="wrap article">
 {hero}
+{art.get('quiz', '')}
 {points}
 {toc_html}
 {body2}
+{G_QUIZ_JS if 'class="g-quiz"' in body2 + art.get('quiz', '') else ''}
 {aff_box(slug)}
 {cta}
 {_src(sources)}
@@ -266,7 +284,7 @@ def guide_pages():
 <section class="section"><h2>1. 消防本部の「案内ダイヤル」に電話する</h2>
 <p>多くの消防本部は、いま出動している火災・災害を自動音声で案内する電話（災害案内ダイヤル・テレホンサービス）を用意しています。いちばん確実な一次情報です。全国の番号は<a href="dial-list.html">都道府県別の案内ダイヤル一覧</a>から探せます。</p></section>
 <section class="section"><h2>2. 自治体・消防本部の「火災メール」やWebの出動情報を見る</h2>
-<p>市町村によっては、火災が起きると町名入りでメールを配信したり、Webに出動情報を載せたりしています。住んでいる地域で登録しておくと、次から真っ先に分かります。各市区町村のページに、わかっている公式の出動情報ページを載せています。</p></section>
+<p>市町村によっては、火災が起きると町名入りでメールを配信したり、Webに出動情報を載せたりしています。住んでいる地域で登録しておくと、次から真っ先に分かります。各市区町村のページに、わかっている公式の出動情報ページを載せています。「鎮火」のお知らせが出るまでの時間は<a href="g-chinka.html">火事が消えるまで、何分かかる？</a>で紹介しています。</p></section>
 <section class="section"><h2>3. 火事速で町名を検索する</h2>
 <p>{SITE_NAME}では、<a href="index.html">トップの検索</a>から都道府県・市区町村・町名を入れると、その町の火事の報道、消防の発表、近所の人のサイレン・煙の報告をまとめて見られます。気づいたことをボタンひとつで共有することもできます。</p>
 <p>よく見る町は、ページの「火事を通知で受け取る」ボタンで登録しておくと、次に火事があったときに通知が届きます。</p></section>
@@ -355,7 +373,7 @@ def guide_pages():
 </ul>
 <p>国の検討会は「糸魚川市が特に強風の多い地域というわけではない」としています。つまり、<strong>強い風の日に古い木造の家が集まる地域なら、どこでも起こりうる</strong>火事でした。</p></section>
 <section class="section"><h2>消防の活動</h2>
-<p>糸魚川市の消防だけでは足りず、新潟県内17、長野県1、富山県1の<strong>計19の消防本部</strong>が応援に駆けつけました。強風の中の活動で、消防団員11人が目に異物が入り、2人が釘を踏み抜いてけがをしています。放水に使った消防団の小型ポンプの約3割に不具合が出たこと、携帯無線が足りず指示が届きにくかったことも、課題として報告されました。</p></section>
+<p>糸魚川市の消防だけでは足りず、新潟県内17、長野県1、富山県1の<strong>計19の消防本部</strong>が応援に駆けつけました。強風の中の活動で、消防団員11人が目に異物が入り、2人が釘を踏み抜いてけがをしています。放水に使った消防団の小型ポンプの約3割に不具合が出たこと、携帯無線が足りず指示が届きにくかったことも、課題として報告されました。ほかの火事が消えるまでの時間は<a href="g-chinka.html">火事が消えるまで、何分かかる？</a>にまとめています。</p></section>
 <section class="section"><h2>その後の10年で変わったこと</h2>
 <p>この火事を受けて、国（総務省消防庁）は2017年5月に報告書をまとめ、全国の消防に次のような対策を求めました。</p>
 <ul>
@@ -755,8 +773,73 @@ def guide_pages():
 <p>いま近くで火事が起きていないかは、<a href="map.html">火事マップ</a>や<a href="index.html">町名検索</a>でたしかめられます。</p></section>''',
      [('総務省消防庁「令和7年版 消防白書」火災種別ごとの状況', 'https://www.fdma.go.jp/publication/hakusho/r7/chapter1/section1/para1/69235.html'), ('総務省消防庁「令和7年版 消防白書」資料1-1-48 車両火災の主な出火原因', 'https://www.fdma.go.jp/publication/hakusho/r7/document/69420.html'), ('総務省消防庁「令和7年版 消防白書」火災の現状', 'https://www.fdma.go.jp/publication/hakusho/r7/chapter1/section1/para1/69229.html')],
      [('119', '119番通報の伝え方'), ('stats', '火事が多い月・時期・時間帯・曜日は？'), ('cause', '火事の原因ランキング')]),
+    # 火事が消えるまでの時間（2026-12-21）。数字は data/raw/official_archive.json（2026-12-21 8:39 取得）を数えた固定値（id が o-b- のものだけ。受付サーバーの記録は出動と鎮火を1件にまとめるので除く）
+    ('chinka', '火事は何分で消える？鎮火までの時間と「鎮圧」「鎮火」の違い', '火事が消えるまで、何分かかる？',
+     '火事速が記録した消防のお知らせ608組で、「出動」から「鎮火」のお知らせまでの時間を調べました。真ん中は約36分。建物の火事は約69分、車の火事は約23分でした。「鎮圧」と「鎮火」の違い、国の統計、消えるまでに気をつけることもまとめます。',
+     'とつぜんですが、クイズです。近くで火事が起きて、消防車が出動しました。<strong>「鎮火（ちんか）しました」というお知らせが出るまで、何分くらい</strong>だと思いますか？',
+     '''<section class="section"><h2>答え合わせ。何分で消えた？</h2>
+<p>正解は、<strong>約36分</strong>でした。思ったより早かったですか？ それとも、長かったですか？</p>
+<p>これは、火事速が記録している消防のお知らせで調べた時間です。同じ火事の「出動しました」と「鎮火しました」がそろったものを、<strong>608組</strong>見つけました。短い順にならべた、ちょうど真ん中が約36分です。</p>
+<p><strong>3件に2件</strong>は、1時間以内に鎮火のお知らせが出ていました。</p>
+<p>でも、3時間をこえた火事も<strong>37組</strong>（約6％）ありました。この差は、どこから来るのでしょう？</p></section>
+<section class="section"><h2>建物と車、どれだけ違う？</h2>
+<p>何が燃えたかで分けてみると、はっきり違いが出ました。ここで、もう1問です。</p>
+<!--part:q2-->
+<!--part:f1-->
+<p>種類がわかる5つの地域の<strong>どこで見ても</strong>、いちばん長いのは建物でした。</p>
+<p>では、建物の火事だけを、時間ごとに分けてみます。</p>
+<!--part:f2-->
+<p>1時間以内に終わったのは、<strong>半分より少し下</strong>。2時間をこえたものも<strong>約21％</strong>ありました。5件に1件くらいです。</p>
+<p class="small muted">お知らせには、燃えた広さや、時間がかかった理由はのっていません。このため、なぜ長いのかは、この記録だけではわかりません。</p>
+<details class="g-data"><summary>くわしい数字と、集計の方法</summary>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>種類</th><th>組</th><th>真ん中</th><th>1時間以内</th></tr></thead><tbody>
+<tr><td>建物</td><td class="num">271</td><td class="num">約69分</td><td class="num">46％</td></tr>
+<tr><td>ごみ・草など</td><td class="num">164</td><td class="num">約26分</td><td class="num">84％</td></tr>
+<tr><td>車</td><td class="num">45</td><td class="num">約23分</td><td class="num">91％</td></tr>
+<tr><td>山林</td><td class="num">18</td><td class="num">約37分</td><td class="num">67％</td></tr>
+<tr><td>ぜんぶ</td><td class="num">608</td><td class="num">約36分</td><td class="num">66％</td></tr>
+</tbody></table></div>
+<p class="small muted">「ぜんぶ」には、「火災」とだけ書かれた109組と、船の1組も入っています。「ごみ・草など」は、消防が「その他の火災」と書いたものです。山林は数が少ないので、目安です。</p>
+<p class="small muted">集計の方法：火事速が記録した消防本部・自治体のお知らせ（2023年11月〜2026年11月はじめの分、2026年12月21日8時39分取得）を使いました。「出動」と「鎮火」の両方がまとまって残っている、宮崎県・滋賀県の湖北地域・彦根市・長野県上田市・新潟県上越市・福島県の会津若松地方の6つです。同じ消防・同じ町で、出動のあと12時間以内に出た鎮火を1組にしました。鎮火の記録1,030件のうち、組にできたのは608件（約6割）です。町名がない火事、12時間をこえた火事、出動と鎮火が1つの記録にまとまっていて時間がわからない火事などは、入っていません。全国のすべての火事ではありません。</p>
+<p class="small muted">始まりは、お知らせに発生や通報の時刻が書かれていればその時刻、なければお知らせが出た時刻です。終わりは、鎮火のお知らせが出た時刻です。本文に火が消えた時刻が書かれたお知らせ14件で確かめると、鎮火のお知らせは、実際に消えてから1〜22分あと（真ん中は約6分）に出ていました。このため、本当に消えるまでの時間は、ここに書いた時間より少し短いと考えられます。</p>
+</details></section>
+<section class="section"><h2>長くかかった火事は、どれだけ広い？</h2>
+<p>燃えた広さは、国（総務省消防庁）の統計でわかります。2023年の建物の火事9,898件を、消防が<strong>水をかけはじめてから</strong>鎮火までの時間で分けたものです。</p>
+<ul>
+<li><strong>5分以内</strong>に消えた火事：1件あたり約2㎡。たたみ1枚と少しです</li>
+<li><strong>1時間半をこえた</strong>火事：約171㎡。なんと、<strong>たたみ約100枚分</strong>です</li>
+</ul>
+<p>しかも、1時間半をこえた火事は<strong>約42％</strong>。めずらしいことではありません。1時間以内に消えた火事も、同じ約42％でした。</p>
+<p class="small muted">広さは、燃えた床の面積の平均です。たたみ1枚を約1.65㎡として計算しました。</p></section>
+<section class="section"><h2>「鎮圧」と「鎮火」、実は違います</h2>
+<p>ニュースで聞く「鎮圧（ちんあつ）」と「鎮火（ちんか）」。2つの言葉があるのを、ご存じですか？ どちらも「火が消えた」と聞こえますが、実は、意味が違うんです。</p>
+<ul>
+<li><strong>鎮圧</strong>：火の勢いをおさえて、もう<strong>広がる</strong>心配がなくなったこと。まだ火や煙が残っていることがあります</li>
+<li><strong>鎮火</strong>：もう一度<strong>燃えだす</strong>おそれがないと、現場の消防の責任者が決めたこと</li>
+</ul>
+<p>つまり、「鎮圧」はまだ途中。炎が見えなくなっても、消防の仕事は続きます。かべの中や、くずれた物の下に火が残っていないかを調べて、残った火を消していくのです。</p>
+<p>では、鎮圧から鎮火まで、どれくらいかかると思いますか？ 2016年の<a href="g-taika-itoigawa.html">糸魚川大火</a>では、火が出てから鎮圧まで約11時間、鎮火までは約30時間。広がる心配がなくなってからも、<strong>さらに20時間近く</strong>かかりました。</p>
+<p class="small muted">「鎮圧」は川崎市消防局の決まり、「鎮火」は国の統計の説明をもとに、やさしく書きました。</p></section>
+<section class="section"><h2>消えるまでに、気をつけること</h2>
+<ol>
+<li><strong>見に行かない</strong>：気になっても、がまんです。消防車やホースのじゃまになります。けむりをすう危険もあります</li>
+<li><strong>けむりが来たら、窓をしめる</strong>：けむりを家に入れないようにします</li>
+<li><strong>火の粉が飛んできたら、にげる用意をする</strong>：消防や警察の人の言うことを聞きます</li>
+<li><strong>「消えましたか」と119番に聞かない</strong>：助けがいる人の電話が、つながりにくくなります</li>
+</ol>
+<p>鎮火したかどうかは、市町村の火災メールや、消防の<a href="dial-list.html">案内ダイヤル</a>でわかることがあります。調べ方は<a href="g-kajidoko.html">今どこで火事か調べる方法</a>にまとめています。</p>
+<p>火事は、小さいうちに気づくことが大切です。<a href="g-jukeiki.html">火災警報器</a>が鳴るか、今日たしかめてみてください。</p></section>''',
+     [('総務省消防庁「令和6年版 消防白書」資料1-1-46 建物火災の鎮火所要時間別1件当たり焼損状況等', 'https://www.fdma.go.jp/publication/hakusho/r6/document/68179.html'), ('川崎市消防局「再燃火災防止要綱」（鎮圧・鎮火の意味）', 'https://www.city.kawasaki.jp/templates/outline/cmsfiles/contents/0000007/7487/sainenboushiyoukou.pdf')],
+     [('kajidoko', '今どこで火事か調べる方法'), ('taika-itoigawa', '糸魚川大火（2016年）とは'), ('119', '119番通報の伝え方'), ('stats', '火事が多い月・時期・時間帯・曜日は？')]),
     ]
     ART = {
+      'chinka': {'hero': photo('chinka'),
+        'quiz': g_quiz('消防が出動してから鎮火のお知らせまで、だいたい何分？', ['約15分', '約36分', '約90分'], 1, '火事速が記録した608組のお知らせを短い順にならべると、真ん中は約36分でした。', 'クイズ 1'),
+        'points': ['火事は<strong>何分くらいで消える</strong>？（火事速の記録608組で調べました）', '建物・車・ごみ。<strong>長くかかる火事はどれ</strong>？', '「<strong>鎮圧</strong>」と「<strong>鎮火</strong>」は何が違う？', '消えるまで、近くの人は<strong>何に気をつける</strong>？'],
+        'parts': {'q2': g_quiz('建物の火事は、車の火事の何倍くらい時間がかかる？', ['ほとんど同じ', '約1.5倍', '約3倍'], 2, '車は約23分、建物は約69分。鎮火のお知らせまでに、3倍の時間がかかっていました（どちらも真ん中の時間）。', 'クイズ 2'),
+                  'f1': fig(art_bars([('建物', 69), ('ごみ・枯れ草', 26), ('車', 23)], '鎮火のお知らせまでの時間（真ん中）', unit='分'), '火事速の記録（建物271組・ごみや枯れ草など164組・車45組）'),
+                  'f2': fig(art_cols([('〜30分', 71), ('〜1時間', 55), ('〜2時間', 87), ('〜3時間', 35), ('3時間〜', 23)], '建物の火事が鎮火するまで', 5, '火事速の記録271組・単位：組'), '火事速の記録（6つの消防・自治体の分だけ）')},
+        'warn': ['気をつけること']},
       'kuruma': {'hero': photo('kuruma') or art_kuruma_hero(),
         'points': ['車の火事は全国で<strong>1年に3,546件</strong>（1日に約10件）', '原因でいちばん多いのは<strong>排気管</strong>。次が電気機器・車の中の配線', '火事速の記録では、車の火事の<strong>6割が朝9時〜夕方6時</strong>。夜中はとても少ない', '<strong>平日は土日の約1.4倍</strong>。建物の火事は曜日でほとんど変わらない', '煙が出たら、<strong>止めて・おりて・はなれて・119番</strong>'],
         'figs': {'1位は排気管': fig(art_bars([('排気管', 636), ('電気機器', 316), ('車の配線', 311), ('放火', 178), ('たばこ', 138)], '車の火事の原因（全国・2024年）'), '出典：総務省消防庁「令和7年版 消防白書」（この5つ以外の原因と、不明・調査中の1,967件は図に入れていません）'),
