@@ -25,7 +25,7 @@ https://kajisoku.jp/f-n-pse5kpo.html
 
 ```
 【火事】12月22日 15:51ごろ、北海道中標津町で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-o-2wyrxsg.html
+https://kajisoku.jp/f-n-nuu7mmd.html
 #火事 #中標津
 ```
 
