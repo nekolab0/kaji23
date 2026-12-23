@@ -505,6 +505,19 @@ def taika_block(p, c):
             f'<p><a href="{x[0]}"><b>{esc(x[1])}</b></a>　{esc(x[2])}</p></section>')
 
 # ---------- 市区町村（23区以外） ----------
+def city_news_empty(p, c):
+    """直近30日の報道が0件のときの文。消防の発表の記録があれば、いちばん新しいものと記録の欄へ案内する
+    （2026-12-23・SEO 担当の条件：直近30日の件数は書かない。「最後の火事」と読める言い方をしない。年を必ず書く）"""
+    base = f'直近30日に、{esc(c)}の火事の報道は見つかっていません。'
+    rs = records_in(p, c)
+    r = next((q for q in rs if q.get('official')), None)
+    if not r: return base
+    k = rec_kind(r)
+    what = '火事' if k in ('', 'その他火災') else k if k.endswith('火災') else f'{k}の火事'
+    place = (r['city'][len(c):] if r['city'] != c and r['city'].startswith(c) else '') + r['town']
+    return (f'{base}{SITE_NAME}にある消防の発表でいちばん新しいのは、{jday(r["day"])}の{esc(place) + "の" if place else ""}{esc(what)}です'
+            f'（収録分だけで、すべての火事ではありません）。<a href="#rec">{esc(c)}の火事の記録（{len(rs)}件）を見る →</a>')
+
 def city_page(p, c):
     code = CODE_OF.get((p, c))
     par = WARD_PARENT.get((p, c))
@@ -535,7 +548,7 @@ def city_page(p, c):
 </section>
 <section class="section" aria-labelledby="news">
   <h2 id="news">{esc(c)}で報道された火事</h2>
-  {news_list_jp(news_in(pref=p, city=c), empty=f'直近30日に、{c}の火事の報道は見つかっていません。', show_pref=False)}
+  {news_list_jp(news_in(pref=p, city=c), empty=city_news_empty(p, c), show_pref=False)}
 </section>
 {dial_block(p, c)}
 {trend_section(p, c)}{city_records(p, c)}
@@ -619,8 +632,16 @@ def rec_kind(r):
     if b and b != '建物不明': return b
     k = o.get('kind') or r.get('kind') or ''
     return '' if k in ('', '火災') else k
+_ABSORBED_INTO = set(NEWS_ABSORBED.values())   # 報道を添えた消防の発表のページ（site/absorb.py）
+def from_news(r):
+    """報道で知った火事か。r['x']（報道のくわしい情報）は news.json にある間しか付かないので、古い火事は番号（n-）で見分ける（2026-12-23）"""
+    return bool(r['x']) or r['fid'].startswith('n-') or r['fid'] in _ABSORBED_INTO
 def rec_src(r):
-    return '報道' if r['x'] else '消防の発表' if r.get('official') else '消防の記録'
+    return '報道' if r['x'] else '消防の発表' if r.get('official') else '報道'
+def inc_id(r):
+    """受付サーバーに口コミ・報告を聞くときの番号。報道は n- つきのまま、消防の発表は o- を外す。さかのぼった分（o-b-）はサーバーにない"""
+    f = r['fid']
+    return f if f.startswith('n-') else '' if f.startswith('o-b-') else f[2:]
 def has_page(r): return r['fid'].startswith(('n-', 'o-'))
 def record_list(rs, show_city=True, cls='news-item'):
     lis = []
@@ -636,7 +657,7 @@ def pref_official_recent(p, days=7):
     """都道府県ページ：直近7日の、消防の発表だけでわかった火事（報道された火事は上の一覧にある）。
     新しい火事のページへ、トップから2クリックで届くようにする（自動改善 E004）"""
     since = (datetime.datetime.now(JST) - datetime.timedelta(days=days)).date().isoformat()
-    rs = [r for r in records_in(p) if r['day'] >= since and has_page(r) and not r['x']]
+    rs = [r for r in records_in(p) if r['day'] >= since and has_page(r) and r.get('official') and not r['x']]
     if not rs: return ''
     return (f'<section class="section" aria-labelledby="ofc"><h2 id="ofc">{esc(p)}で消防の発表があった火事（直近{days}日・{len(rs)}件）</h2>'
             + record_list(rs).replace('<ul class="news">', '<ul class="news" data-collapse="5">', 1)
@@ -685,7 +706,7 @@ def fire_og(r, place, k, hurt=''):
         recent = False
     if recent:
         image = f'og/f/{name}.png'
-        if not any(f['name'] == name for f in FIRE_OG): FIRE_OG.append({'name': name, 'place': place, 'what': what, 'at': at, 'src': '報道' if r['x'] else '消防の発表',
+        if not any(f['name'] == name for f in FIRE_OG): FIRE_OG.append({'name': name, 'place': place, 'what': what, 'at': at, 'src': rec_src(r),
                         'status': o.get('status') or '', 'hurt': hurt})
     return {'title': title, 'desc': desc, 'image': image}
 
@@ -714,6 +735,9 @@ def static_fire_page(r):
     if x:
         lead = f'{jday(day)}、{place}で{(k + "の") if k else ""}火事が報道されました。{hurt}{off_line}詳しくは報道各社の記事をご覧ください。'
         kind_label = '報道された火事'
+    elif not o:   # 報道のくわしい情報（記事へのリンクなど）が残っていない火事。多くは保存期間（30日）が過ぎたもの。消防の発表はないので、消防のページへは案内しない
+        lead = f'{jday(day)}、{place}で火事が報道されました。記事へのリンクはのせていません。'
+        kind_label = '報道された火事'
     else:
         lead = f'{jday(day)}、{place}付近で{k or "火災"}が発生しました。{off_line}最新の状況は出典の消防本部のページでご確認ください。'
         kind_label = '消防の発表'
@@ -736,13 +760,13 @@ def static_fire_page(r):
              f'<p class="small"><a href="{esc(city_file(p, c))}">{esc(c)}の火事情報を見る →</a>'
              + (f'　<a href="{esc(town_href(p, c, t))}">{esc(t)}の火事情報を見る →</a>' if t else '') + '</p></section>') if rel or t else '')
     title = f'{place}の火事（{jmd(day)}）{"・" + k if k else ""}｜{SITE_NAME}'
-    desc = (f'{jday(day)}、{place}の火事。' + (f'種別：{k}。' if k else '') + hurt + ('報道元' if x else '消防本部の発表') + 'と、近所の人の目撃報告・口コミをまとめています。')
+    desc = (f'{jday(day)}、{place}の火事。' + (f'種別：{k}。' if k else '') + hurt + ('報道元' if x else '消防本部の発表' if o else '報道の記録') + 'と、近所の人の目撃報告・口コミをまとめています。')
     ld = [bc_ld(cr + [(f'{jmd(day)}の火事', None)])]
     og = fire_og(r, place, k, hurt)
     return fire_page({'alert': fire_alert(p, c), 'name': fire_href(r['fid'])[:-5], 'title': title, 'desc': desc, 'kind': kind_label, 'h1': f'{place}の火事（{jmd(day)}）',
                       'og_title': og['title'], 'og_desc': og['desc'], 'og_image': og['image'],
                       'lead': lead, 'news': news_html, 'crumb': crumb_html, 'after': after, 'ld': ld,
-                      'id': r['fid'] if x else ('' if r['fid'].startswith('o-b-') else r['fid'][2:]), 'pref': p, 'city': c, 'town': t,
+                      'id': inc_id(r), 'pref': p, 'city': c, 'town': t,
                       **_fire_pt(p, c, t)})   # さかのぼった分は受付サーバーに火事がない
 
 def static_town_page(p, c, t):
