@@ -473,6 +473,12 @@ const valOf = src => { const m = z2h(String(src).split('＝').pop()).replace(/,/
   const smSkip = fs.existsSync(path.join(DIST, 'data', '_sitemap_skip.json')) ? JSON.parse(fs.readFileSync(path.join(DIST, 'data', '_sitemap_skip.json'), 'utf8')).length : 0;   // サイトマップから外したページ（90日より前の火事・記録の薄い町と市区町村。build.py の thin_pages）
   if (smN < allPages.length - smSkip - 5 || /<loc>[^<]*[^\x21-\x7e][^<]*<\/loc>/.test(sm)) meta.push(`サイトマップ ${smN}件`);
   if (!fs.existsSync(path.join(DIST, 'robots.txt'))) meta.push('robots.txtがない');
+  // 火事のページの案内先：東京都以外の火事に、東京消防庁の番号を出さない（2026-12-23 まで全国のページに出ていた）
+  const wrongTel = fs.readdirSync(DIST).filter(f => /^f-.*\.html$/.test(f)).filter(f => {
+    const h = fs.readFileSync(path.join(DIST, f), 'utf8'), m = h.match(/data-pref="([^"]*)"/);
+    return m && m[1] !== '東京都' && /<div class="alert"[^>]*>(?:(?!<\/div>)[\s\S])*03-3212-2119/.test(h);
+  });
+  if (wrongTel.length) meta.push(`東京都以外の火事のページに東京消防庁の番号：${wrongTel.length}件（例 ${wrongTel[0]}）`);
   add('R5 タイトル・見出し・説明文・OGP画像・正規URL・サイトマップ', !meta.length, meta.slice(0, 10).join(' / ') || `${allPages.length}ページすべてにあり、サイトマップ${smN}件`);
   add('R6 表示されている数字＝データ', !numbers.length, numbers.join(' / ') || '23区の統計と58署のカードすべて一致');
   add('R7 全国の検索・現在地', !searchBad.length, searchBad.join(' / ') || '「中区」→名古屋・横浜・堺の中区と町、「神奈川」→神奈川県、町名まで続けて入力、23区の町は町ページへ、同名の府中市は両方、Enterで移動、現在地→赤羽西の町ページ・投稿欄に東京都/北区/赤羽西2丁目');

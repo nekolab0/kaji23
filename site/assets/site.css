@@ -423,6 +423,8 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .map-pop{font-size:14px;line-height:1.6}
 .map-pref{font-size:16px;margin:18px 0 6px}
 .sec-head .map-link{font-size:14px;font-weight:700}
+.now-sum{margin:6px 0 14px}
+.now-sum .small{display:block;margin-top:2px}
 
 /* 町ごとの火事の傾向（site/trend.py） */
 .trend .tr-h3 { font-size: 15px; margin: 14px 0 6px; display: flex; align-items: center; gap: 6px; }
