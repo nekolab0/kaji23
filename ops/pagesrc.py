@@ -54,3 +54,49 @@ def line(path, s):
     day = ' '.join(f"{d['date'][5:]}:{d['pageviews']}({d['noref']})" for d in s['by_day']) or 'なし'
     share = '―' if s['noref_share'] is None else f"{int(s['noref_share'] * 100)}%"
     return f"| {path} | {s['pageviews']}{'（一部）' if s['partial'] else ''} | {s['noref_pageviews']}（{share}） | {ua} | {day} |\n"
+
+
+LIMIT_AUDIENCE = 1000    # fetch_cf_analytics.py の audience の limit
+
+
+def audience(rows):
+    """サイト全体の 日×国×ブラウザ（audience）を、日本から・海外から・国が不明 に分ける。取れていなければ None（2026-12-23・E041）
+
+    日本語の町の火事のサイトなので、海外からの PV は自動の巡回が多いとみる（12/22：town.html の参照元なしは中国・米国のブラウザ不明が8割）。
+    ただし海外の PV がすべて巡回とは言えず、日本からの PV がすべて人とも言えない。「人の PV」とは呼ばず、国で分けた数字として出す。
+    """
+    if not rows:
+        return None
+    out = {'jp': 0, 'jp_visits': 0, 'jp_unknown_browser': 0, 'overseas': 0, 'overseas_unknown_browser': 0, 'no_country': 0}
+    days, countries = {}, {}
+    for r in rows:
+        n, c = r['pageviews'], (r.get('country') or '').strip()
+        unknown = (r.get('browser') or 'Unknown') == 'Unknown'
+        d = days.setdefault(r['date'], [0, 0])
+        d[1] += n
+        if c == 'JP':
+            out['jp'] += n
+            out['jp_visits'] += r.get('visits') or 0
+            out['jp_unknown_browser'] += n if unknown else 0
+            d[0] += n
+        elif c in ('', 'XX', 'Unknown'):
+            out['no_country'] += n
+        else:
+            out['overseas'] += n
+            out['overseas_unknown_browser'] += n if unknown else 0
+            countries[c] = countries.get(c, 0) + n
+    out['total'] = out['jp'] + out['overseas'] + out['no_country']
+    out['top_overseas'] = sorted(countries.items(), key=lambda x: -x[1])[:3]
+    out['by_day'] = [{'date': k, 'jp': v[0], 'pageviews': v[1]} for k, v in sorted(days.items())]
+    out['partial'] = len(rows) >= LIMIT_AUDIENCE
+    return out
+
+
+def audience_line(a):
+    """ops/metrics/latest.md の「今日の数字」の1行"""
+    if a is None:
+        return '| うち日本からの PV・訪問（7日） | 不明 |\n'
+    top = '・'.join(f'{c} {n}' for c, n in a['top_overseas']) or 'なし'
+    day = ' '.join(f"{d['date'][5:]}:{d['jp']}" for d in a['by_day'])
+    return (f"| うち日本からの PV・訪問（7日） | {a['jp']}・{a['jp_visits']}{'（一部）' if a['partial'] else ''}（うちブラウザ不明 {a['jp_unknown_browser']}。日ごと {day}）。"
+            f"海外 {a['overseas']}（うちブラウザ不明 {a['overseas_unknown_browser']}。{top}）・国が不明 {a['no_country']} |\n")

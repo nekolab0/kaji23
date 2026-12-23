@@ -99,7 +99,7 @@ m['rpm'] = None   # AdSense の数字はまだ取っていない
 SOCIAL_SRC = ['x', 'bsky', 'misskey', 'mastodon', 'threads', 'instagram', 'facebook', 'tiktok', 'youtube', 'note', 'hatena']
 # 参照元のホストは「そのドメインか、そのサブドメイン」で数える（go.bsky.app・www.threads.com・kajisoku.hatenadiary.jp・www.facebook.com などの漏れを防ぐ。2026-12-01・ops/refhosts.py）
 from refhosts import REF_DOMAINS as REF_HOSTS, ref_counts
-from pagesrc import summarize as summarize_pagesrc, line as pagesrc_line
+from pagesrc import summarize as summarize_pagesrc, line as pagesrc_line, audience, audience_line
 AI_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'www.perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'search.brave.com']
 def social_clicks():
     try:
@@ -159,6 +159,9 @@ m['ai_referer_pv_7d'] = None if an is None else {h: refs[h] for h in AI_HOSTS if
 # ページごとの来訪の出どころ（2026-12-22・backlog 8.0。ops/pagesrc.py。取れていない日は None）
 PAGESRC_PATHS = ['/town.html', '/fire.html']
 m['page_sources_7d'] = {path: summarize_pagesrc(((an or {}).get('page_sources') or {}).get(path)) for path in PAGESRC_PATHS}
+# 日本からの PV と海外からの PV を分ける（2026-12-23・E041）。合計の pageviews_7d と目標の判定は変えない
+m['audience_7d'] = audience((an or {}).get('audience'))
+m['pageviews_jp_7d'] = m['audience_7d']['jp'] if m['audience_7d'] else None
 
 # ---- D. 有事の速さ（情報源の時刻 → 火事のページが最初に生成されるまで）
 seen = load('data/raw/fire_first_seen.json', {})
@@ -343,7 +346,7 @@ md = f"""# 今日の数字（{m['date']}）
 | インデックス登録 | {f(m['indexed'])}（調べた {f(m['inspected'])}／サイトマップ {f(m['sitemap_urls'])}） |
 | 検索クリック（直近7日） | {m['clicks_7d']}（1日 {m['clicks_per_day_7d']}、表示 {m['impressions_7d']}、最終日 {f(m['gsc_last_day'])}） |
 | PV・訪問（直近7日） | {f(m['pageviews_7d'])}・{f(m['visits_7d'])}（1訪問 {f(m['pages_per_visit_7d'])} ページ） |
-| 掲載までの分数（中央値・90%） | {f(m['publish_minutes_median_7d'], '分')}・{f(m['publish_minutes_p90_7d'], '分')}（30分以内 {f(m['publish_within_30m_7d'])}、{m['publish_samples_7d']}件） |
+{audience_line(m['audience_7d'])}| 掲載までの分数（中央値・90%） | {f(m['publish_minutes_median_7d'], '分')}・{f(m['publish_minutes_p90_7d'], '分')}（30分以内 {f(m['publish_within_30m_7d'])}、{m['publish_samples_7d']}件） |
 | 報道のページの掲載まで6時間超（7日） | {f(m['news_over_6h_7d'])}（{m['news_samples_7d']}件） |
 | 掲載件数（7日平均） | {m['fires_per_day_7d']}件/日（前の7日 {m['fires_per_day_prev7d']}） |
 | 報道の検索の取りこぼし | {'不明（data/raw/news_queries.json がまだない）' if m['news_saturated_last'] is None else f"直近の回で100件の頭打ち {len(m['news_saturated_last'])}本{'（' + '・'.join(m['news_saturated_last'][:6]) + '）' if m['news_saturated_last'] else ''}・7日で取得失敗のあった回 {f(m['news_failed_runs_7d'])}/{f(m['news_query_runs_7d'])}{news_retry_note}"} |
@@ -398,7 +401,7 @@ md += f"\n索引（sitemap.xml）を Google が読んだ日：{m['sitemap_index_
 
 # 1日1行（同じ日は上書き）
 cols = ['date', 'stage', 'indexed', 'inspected', 'clicks_7d', 'impressions_7d', 'pageviews_7d', 'visits_7d', 'pages_per_visit_7d',
-        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d', 'push_devices', 'push_areas', 'push_multi_devices', 'reports_7d', 'comments_7d', 'push_sent_24h', 'news_followup_suspects_7d']
+        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d', 'push_devices', 'push_areas', 'push_multi_devices', 'reports_7d', 'comments_7d', 'push_sent_24h', 'news_followup_suspects_7d', 'pageviews_jp_7d']
 hp = OUT / 'history.csv'
 hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
 hist = [r for r in hist if r['date'] != m['date']] + [{c: ('' if m.get(c) is None else m.get(c)) for c in cols}]
