@@ -156,12 +156,14 @@ def fire_alert(p, c):
     par = WARD_PARENT.get((p, c)); name = par or c
     d = DIAL.get(f'{p}|{c}') or (DIAL.get(f'{p}|{par}') if par else None) or {}
     if d.get('tel'):
-        t = d['tel'][0]
-        how = f'{esc(name)}の案内ダイヤル <a class="num" href="tel:{esc(t.replace("-", ""))}">{esc(t)}</a> へ'
+        nums = ' または '.join(f'<a class="num" href="tel:{esc(t.replace("-", ""))}">{esc(t)}</a>' for t in d['tel'])   # 番号が2つの市は両方出す
+        how = f'{esc(name)}の案内ダイヤル {nums} へ'
     elif d.get('web'):
         how = f'<a href="{esc(d["web"][0])}" target="_blank" rel="noopener">{esc(name)}の消防の出動情報（公式）</a>へ'
     else: return ALERT_JP
-    return ALERT_JP.replace('火事かどうかの確認だけで119番にかけないでください。', f'出動中の火事を確かめたいときは、{how}（119番は使わないでください）。')
+    old = '火事かどうかの確認だけで119番にかけないでください。'
+    if old not in ALERT_JP: raise SystemExit('fire_alert: ALERT_JP の文が変わり、案内先を差し込めません')
+    return ALERT_JP.replace(old, f'出動中の火事を確かめたいときは、{how}（119番は使わないでください）。')
 
 # ---------- 検索索引（町名12万件を、2文字ごとの分割ファイルに） ----------
 N_SHARDS = 512
@@ -250,9 +252,9 @@ def now_summary(now=None, hours=24):
     if not prefs: return ''
     n = sum(prefs.values())
     top = [(p, k) for p, k in sorted(prefs.items(), key=lambda v: (-v[1], v[0]))[:3] if k > 1]
-    many = '多いのは' + '、'.join(f'<a href="{esc(pref_file(p))}">{esc(p)}</a>（{k}件）' for p, k in top) + 'です。' if top else ''
+    many = '記録が多いのは' + '、'.join(f'<a href="{esc(pref_file(p))}">{esc(p)}</a>（{k}件）' for p, k in top) + 'です。' if top else ''
     return (f'<!--live--><p class="now-sum">{jtime(now.isoformat())}時点で、直近{hours}時間に報道・消防の発表から集めた火事の記録は、全国で<b>{n}件</b>です。{many}'
-            '<span class="small muted">火事速が集めた分だけで、すべての火事ではありません。同じ火事の記録が重なることもあります。</span></p><!--/live-->')
+            '<span class="small muted">火事速が集めた分だけで、すべての火事ではありません。同じ火事の記録が重なることもあります。記録の多さは、情報を公開している消防の多さにも左右されます（<a href="g-coverage.html">記録の読み方</a>）。</span></p><!--/live-->')
 
 def index_page(full=True):
     regions = ''.join(

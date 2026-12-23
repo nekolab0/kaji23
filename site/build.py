@@ -399,7 +399,7 @@ def org_ld():
     return o
 def site_ld():
     """WebSite（検索結果に出るサイト名。トップだけに置く）"""
-    return {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "alternateName": ["かじそく", "kajisoku.jp"],
+    return {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE_URL + "/#website", "name": SITE_NAME, "alternateName": ["かじそく", "kajisoku.jp"],
             "url": SITE_URL + '/', "inLanguage": "ja", "publisher": ORG_REF}
 def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=None, og_title=None, og_desc=None):
     """og_title・og_desc：SNS のカードにだけ出す件別の文（<title>・description は変えない。火事のページで使う）"""
@@ -435,7 +435,7 @@ def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=N
     if ADS_CLIENT:
         head += f'\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={esc(ADS_CLIENT)}" crossorigin="anonymous"></script>'
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "inLanguage": "ja",
-          "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE_URL + '/', "publisher": ORG_REF}}
+          "isPartOf": {"@type": "WebSite", "@id": SITE_URL + "/#website", "name": SITE_NAME, "url": SITE_URL + '/', "publisher": ORG_REF}}
     head += f'\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
     for x in (ld_extra or []):
         head += f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>'
@@ -941,9 +941,9 @@ def dial_page():
 <p class="lead">「今のサイレンは火事？」と気になっても、確認のために119番へかけるのはやめましょう。本当の通報がつながりにくくなります。迷ったときは次の順で。</p></section>
 <section class="section"><ol class="steps">
 <li><span><strong>火や煙が見える・焦げたにおいが強い</strong><br>すぐに119番。住所と目印を落ち着いて伝えます。</span></li>
-<li><span><strong>出動中の火事を確かめたい</strong><br>東京消防庁の{esc(fi["name"])}へ。{esc(fi["note"])}<br><span class="tel-big">{esc(fi["tel"])}</span><span class="small muted">（{esc(fi["area"])}）</span></span></li>
-<li><span><strong>具合が悪い人がいて、救急車を呼ぶか迷う</strong><br>{esc(ems["name"])}へ。{esc(ems["note"])}<br><span class="tel-big">{esc(ems["tel"])}</span><span class="small muted">（つながらない場合 {esc(ems["alt"])}）</span></span></li>
-<li><span><strong>近所で何が起きているか知りたい</strong><br><a href="towns.html">町名で探す</a>と、近所の人の目撃報告と口コミが見られます。気づいたことを報告することもできます。</span></li>
+<li><span><strong>出動中の火事を確かめたい</strong><br>お住まいの地域の消防の案内ダイヤルへ。<a href="dial-list.html">全国の案内ダイヤルを都道府県から探す →</a><br>東京23区は、東京消防庁の{esc(fi["name"])}へ。{esc(fi["note"])}<br><span class="tel-big">{esc(fi["tel"])}</span><span class="small muted">（{esc(fi["area"])}）</span></span></li>
+<li><span><strong>具合が悪い人がいて、救急車を呼ぶか迷う</strong><br>救急安心センター（#7119）へ。使えない地域もあります。<a href="https://www.fdma.go.jp/mission/enrichment/appropriate/appropriate007.html" target="_blank" rel="noopener">使える地域を消防庁のサイトで確かめる ↗</a><br><span class="tel-big">{esc(ems["tel"])}</span><span class="small muted">（東京でつながらない場合 {esc(ems["alt"])}）</span></span></li>
+<li><span><strong>近所で何が起きているか知りたい</strong><br><a href="index.html">トップで町名を探す</a>と、近所の人の目撃報告と口コミが見られます。気づいたことを報告することもできます。</span></li>
 </ol>
 <p class="small muted">電話番号の出典：<a href="{esc(contacts["url"])}" target="_blank" rel="noopener">{esc(contacts["source"])}</a>（{jdate(contacts["checked"])}確認）。電話番号の表示は、タップしても発信できない場合があります。</p></section>
 <section class="section"><h2>火事に気づいたら</h2>
@@ -952,9 +952,10 @@ def dial_page():
 <div class="stat"><span class="k">消す</span><span class="d" style="color:var(--ink);font-size:15px">初期消火は火が天井に届くまで。無理だと思ったらすぐ離れる。</span></div>
 <div class="stat"><span class="k">逃げる</span><span class="d" style="color:var(--ink);font-size:15px">煙を吸わないよう姿勢を低く。取りに戻らない。</span></div>
 </div>
-<p><a href="{TFD}/" target="_blank" rel="noopener">東京消防庁のサイトで詳しく見る ↗</a>　<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータル ↗</a></p></section>
+<p><a href="{TFD}/" target="_blank" rel="noopener">東京の方：東京消防庁のサイトで詳しく見る ↗</a>　<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータル ↗</a></p>
+<p><a href="g-siren.html">サイレンの音の意味 →</a>　<a href="g-kajidoko.html">今どこで火事か調べる方法 →</a></p></section>
 </div>'''
-    return page('dial', f'サイレンが聞こえたら：119番と災害情報案内の使い分け（東京23区）｜{SITE_NAME}', '火事かどうかの確認に119番は使わないで。東京消防庁の災害情報案内（03-3212-2119）と救急相談センター（#7119）の使い分け。', body)
+    return page('dial', f'サイレンが聞こえたら：119番にかける前に確かめること（電話の使い分け）｜{SITE_NAME}', '「今のサイレンは火事？」の確認に119番は使わないで。出動中の火事を確かめる消防の案内ダイヤル（全国の一覧へ）、救急車を呼ぶか迷ったときの#7119、119番にかけるときの使い分けをまとめました。', body)
 
 # ---------- 出典 ----------
 def about_page(report):

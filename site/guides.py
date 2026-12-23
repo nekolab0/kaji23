@@ -941,6 +941,6 @@ def dial_pages():
     pages['dial-list.html'] = page('dial-list', f'【都道府県別】火災・災害の案内ダイヤル（テレホンサービス）一覧｜{SITE_NAME}',
         f'全国{sum(len(v) for v in by_pref.values())}市区町村の、消防本部の火災・災害の案内ダイヤル（出動中の火災を自動音声で案内する電話番号）を都道府県別にまとめています。',
         f'''<section class="hero"><div class="wrap"><p class="crumb"><a href="index.html">トップ</a> ／ <a href="guide.html">火事の調べ方・備え</a> ／ 案内ダイヤル一覧</p>
-<h1>火災・災害の案内ダイヤル一覧</h1><p class="lead">都道府県を選ぶと、市区町村ごとの番号が見られます。東京23区は東京消防庁の災害情報案内（<a href="dial.html">サイレンが聞こえたら</a>）をご覧ください。</p></div></section>
+<h1>火災・災害の案内ダイヤル一覧</h1><p class="lead">都道府県を選ぶと、市区町村ごとの番号が見られます。東京23区の番号と、119番との使い分けは「<a href="dial.html">サイレンが聞こえたら</a>」をご覧ください。</p></div></section>
 <div class="wrap"><section class="section"><div class="town-grid">{links}</div></section></div>''', ld_extra=[bc_ld([('火事の調べ方・備え', 'guide.html'), ('案内ダイヤル一覧', None)])])
     return pages
