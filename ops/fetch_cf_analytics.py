@@ -67,6 +67,21 @@ try:
     out['page_sources'] = {path: page_sources(path) for path in SRC_PATHS}
 except Exception as e:
     print('ページごとの参照元の取得に失敗（基本の数字は保存する）：', str(e)[:300])
+# ---- サイト全体の 日×国×ブラウザ（2026-12-23・E041）。海外からの自動の巡回とみられる分を分けて PV を見るため。失敗しても基本の数字は保存する。
+Q3 = '''query($acc: String!, $f: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
+  viewer { accounts(filter: {accountTag: $acc}) {
+    aud: rumPageloadEventsAdaptiveGroups(limit: 1000, filter: $f, orderBy: [count_DESC]) { count sum { visits } dimensions { date countryName userAgentBrowser } }
+  } } }'''
+try:
+    r3 = requests.post('https://api.cloudflare.com/client/v4/graphql', timeout=60,
+                       headers={'Authorization': f'Bearer {tok}'}, json={'query': Q3, 'variables': {'acc': acc, 'f': flt}})
+    d3 = r3.json()
+    if d3.get('errors') or not d3.get('data'):
+        raise RuntimeError(json.dumps(d3.get('errors'), ensure_ascii=False)[:300])
+    out['audience'] = [{'date': x['dimensions']['date'], 'country': x['dimensions']['countryName'], 'browser': x['dimensions']['userAgentBrowser'],
+                        'pageviews': x['count'], 'visits': x['sum']['visits']} for x in d3['data']['viewer']['accounts'][0]['aud']]
+except Exception as e:
+    print('国とブラウザの取得に失敗（基本の数字は保存する）：', str(e)[:300])
 
 p = Path(__file__).resolve().parent / 'analytics' / 'latest.json'
 p.parent.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pagesrc import summarize, line
+from pagesrc import summarize, line, audience, audience_line
 
 ng = []
 def eq(name, got, want):
@@ -54,6 +54,20 @@ eq('打ち切りの印', s3['ua_partial'], True)
 if '上位30組まで' not in line('/town.html', s3):
     ng.append('NG 打ち切りのとき「上位30組まで」が出ない')
 eq('PV が0', summarize({'by_day_ref': [], 'noref_by_ua': []})['noref_share'], None)
+
+# 国とブラウザ（E041）
+eq('国：データなし', (audience(None), audience([])), (None, None))
+eq('国：データなしの行', audience_line(None), '| うち日本からの PV・訪問（7日） | 不明 |\n')
+R = lambda date, country, browser, pv, v: {'date': date, 'country': country, 'browser': browser, 'pageviews': pv, 'visits': v}
+au = audience([R('2026-12-16', 'CN', 'Unknown', 150, 150), R('2026-12-16', 'JP', 'MobileSafari', 100, 70), R('2026-12-15', 'JP', 'Unknown', 4, 4),
+               R('2026-12-15', 'US', 'Chrome', 20, 18), R('2026-12-15', None, None, 3, 3), R('2026-12-15', 'XX', 'Chrome', 2, 2)])
+eq('国：内訳', [au[k] for k in ('jp', 'jp_visits', 'jp_unknown_browser', 'overseas', 'overseas_unknown_browser', 'no_country', 'total')], [104, 74, 4, 170, 150, 5, 279])
+eq('国：日ごと', au['by_day'], [{'date': '2026-12-15', 'jp': 4, 'pageviews': 29}, {'date': '2026-12-16', 'jp': 100, 'pageviews': 250}])
+eq('国：上位', au['top_overseas'], [('CN', 150), ('US', 20)])
+for part in ('104・74（うち', '12-15:4 12-16:100', '海外 170（うちブラウザ不明 150。CN 150・US 20）', '国が不明 5'):
+    if part not in audience_line(au):
+        ng.append(f'NG 国の行に {part!r} がない：{audience_line(au)!r}')
+eq('国：上限で一部', audience([R('2026-12-15', 'JP', f'B{i}', 1, 1) for i in range(1000)])['partial'], True)
 
 for x in ng:
     print(x)
