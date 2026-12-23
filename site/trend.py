@@ -57,7 +57,7 @@ def trend_of(p, c):
     hours = [h for h in (_official_hour(r) for r in rs) if h is not None]
     t = {'p': p, 'c': c, 'all': len(rs), 'town_total': sum(towns.values()), 'towns': towns, 'colored': colored,
          'short_towns': sum(1 for n in towns.values() if not trend_bin(n)), 'short_recs': sum(n for n in towns.values() if not trend_bin(n)),
-         'n_official': sum(1 for r in rs if r.get('official')), 'n_news': sum(1 for r in rs if r['x']),
+         'n_official': sum(1 for r in rs if r.get('official')), 'n_news': sum(1 for r in rs if from_news(r)),
          'first': min((r['day'] for r in rs), default=None), 'hours': hours}
     t['show'] = t['town_total'] >= TREND_MIN_CITY
     _TREND_CACHE[k] = t

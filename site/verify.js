@@ -479,6 +479,17 @@ const valOf = src => { const m = z2h(String(src).split('＝').pop()).replace(/,/
     return m && m[1] !== '東京都' && /<div class="alert"[^>]*>(?:(?!<\/div>)[\s\S])*03-3212-2119/.test(h);
   });
   if (wrongTel.length) meta.push(`東京都以外の火事のページに東京消防庁の番号：${wrongTel.length}件（例 ${wrongTel[0]}）`);
+  // 火事のページの番号と出どころ：報道は n- つき、消防の発表は o- なしで受付サーバーに聞く（違うと口コミが 404 になる）。
+  // 発表のない報道の火事を「消防の発表・記録」と書かない（2026-12-23 まで、保存期間が過ぎた報道で起きていた）
+  const badId = [], badSrc = [];
+  for (const f of fs.readdirSync(DIST).filter(f => /^f-[no]-.*\.html$/.test(f))) {
+    const h = fs.readFileSync(path.join(DIST, f), 'utf8'), id = (h.match(/<div data-fire[^>]* data-id="([^"]*)"/) || [])[1] || '';
+    if (!h.includes('<div data-fire')) continue;   // 引っ越し案内のページ
+    if (f.startsWith('f-n-') ? !id.startsWith('n-') : id.startsWith('o-')) badId.push(f);
+    if (/（消防の記録）/.test(h) || (f.startsWith('f-n-') && /出典の消防本部のページでご確認/.test(h) && !/の出動を発表しました/.test(h))) badSrc.push(f);
+  }
+  if (badId.length) meta.push(`火事のページの番号が受付サーバーと合わない：${badId.length}件（例 ${badId[0]}）`);
+  if (badSrc.length) meta.push(`報道の火事を消防の発表・記録と書いている：${badSrc.length}件（例 ${badSrc[0]}）`);
   add('R5 タイトル・見出し・説明文・OGP画像・正規URL・サイトマップ', !meta.length, meta.slice(0, 10).join(' / ') || `${allPages.length}ページすべてにあり、サイトマップ${smN}件`);
   add('R6 表示されている数字＝データ', !numbers.length, numbers.join(' / ') || '23区の統計と58署のカードすべて一致');
   add('R7 全国の検索・現在地', !searchBad.length, searchBad.join(' / ') || '「中区」→名古屋・横浜・堺の中区と町、「神奈川」→神奈川県、町名まで続けて入力、23区の町は町ページへ、同名の府中市は両方、Enterで移動、現在地→赤羽西の町ページ・投稿欄に東京都/北区/赤羽西2丁目');
