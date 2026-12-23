@@ -149,6 +149,20 @@ def news_in(pref=None, city=None, town=None):
 ALERT_JP = '''<div class="alert" role="note"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9e2914" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
 <p><strong>火や煙が見えたらすぐ119番。</strong>火事かどうかの確認だけで119番にかけないでください。現場には近づかないでください。</p></div>'''
 
+def fire_alert(p, c):
+    """火事のページの注意文。確かめる先は、その市区町村の案内ダイヤルか消防の出動情報ページにする
+    （2026-12-23：全国のページに東京消防庁の番号が出ていた）。どちらもなければ番号を出さない"""
+    if is23(p, c): return ALERT
+    par = WARD_PARENT.get((p, c)); name = par or c
+    d = DIAL.get(f'{p}|{c}') or (DIAL.get(f'{p}|{par}') if par else None) or {}
+    if d.get('tel'):
+        t = d['tel'][0]
+        how = f'{esc(name)}の案内ダイヤル <a class="num" href="tel:{esc(t.replace("-", ""))}">{esc(t)}</a> へ'
+    elif d.get('web'):
+        how = f'<a href="{esc(d["web"][0])}" target="_blank" rel="noopener">{esc(name)}の消防の出動情報（公式）</a>へ'
+    else: return ALERT_JP
+    return ALERT_JP.replace('火事かどうかの確認だけで119番にかけないでください。', f'出動中の火事を確かめたいときは、{how}（119番は使わないでください）。')
+
 # ---------- 検索索引（町名12万件を、2文字ごとの分割ファイルに） ----------
 N_SHARDS = 512
 def knorm(s): return s.replace('ヶ', 'ケ').replace('ｹ', 'ケ')
@@ -185,7 +199,7 @@ def town_files(out_dir):
     for code, towns_ in TOWNS_JP.items():
         (out_dir / 't' / f'{code}.js').write_text(f'__kajiTowns("{code}",{json.dumps(towns_, ensure_ascii=False, separators=(",", ":"))});', encoding='utf-8')
 
-def national_search(placeholder='都道府県・市区町村・町名で検索（例：神奈川県、名古屋市、中区栄）', autofocus=False):
+def national_search(placeholder='市区町村・町名（例：中区栄）', autofocus=False):
     return (f'<div class="nsearch" data-nsearch><label for="nq" class="sr">都道府県・市区町村・町名で検索</label>'
             f'<input id="nq" type="search" inputmode="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="nq-list" aria-autocomplete="list" placeholder="{esc(placeholder)}"{" autofocus" if autofocus else ""}>'
             '<ul id="nq-list" class="nq-list" role="listbox" hidden></ul>'
@@ -222,6 +236,24 @@ def crumbs(*items):
     return f'<nav class="crumbs" aria-label="パンくず">{" ／ ".join(parts)}</nav>'
 
 # ---------- トップ（全国） ----------
+def now_summary(now=None, hours=24):
+    """トップの「いま」の欄の要約（生成した時点の件数。検索エンジン・AI 検索が本文だけで答えを読めるように。2026-12-23）
+    数えるのは報道と消防の発表の記録だけ（利用者の報告は含めない）。毎回変わるので、サイトマップの lastmod の比較から外す印（live）で囲む"""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    since = now - datetime.timedelta(hours=hours)
+    prefs = collections.Counter()
+    for r in RECORDS:
+        try: t = datetime.datetime.fromisoformat(((r['x'] or {}).get('first') or (r.get('official') or {}).get('at') or '').replace('Z', '+00:00'))
+        except ValueError: continue
+        if t.tzinfo is None: t = t.replace(tzinfo=JST)
+        if since <= t <= now + datetime.timedelta(minutes=10): prefs[r['pref']] += 1
+    if not prefs: return ''
+    n = sum(prefs.values())
+    top = [(p, k) for p, k in sorted(prefs.items(), key=lambda v: (-v[1], v[0]))[:3] if k > 1]
+    many = '多いのは' + '、'.join(f'<a href="{esc(pref_file(p))}">{esc(p)}</a>（{k}件）' for p, k in top) + 'です。' if top else ''
+    return (f'<!--live--><p class="now-sum">{jtime(now.isoformat())}時点で、直近{hours}時間に報道・消防の発表から集めた火事の記録は、全国で<b>{n}件</b>です。{many}'
+            '<span class="small muted">火事速が集めた分だけで、すべての火事ではありません。同じ火事の記録が重なることもあります。</span></p><!--/live-->')
+
 def index_page(full=True):
     regions = ''.join(
         f'<div class="region"><h3>{esc(r)}</h3><div class="town-grid">'
@@ -241,18 +273,10 @@ def index_page(full=True):
   <ul class="news mine-list"></ul>
   <p class="small"><button type="button" class="btn mine-clear">見た町の記録を消す</button></p>
 </section>
-<section class="section" aria-labelledby="ab">
-  <h2 id="ab">{SITE_NAME}でできること</h2>
-  <div class="next-grid">
-    <a class="next-card" href="map.html"><b>近くの火事を調べる</b><span class="small muted">報道、全国{len(OFFICIAL_SOURCES)}か所の消防本部・自治体の出動情報、近所の人の報告を、町ごとにまとめています。</span></a>
-    <a class="next-card" href="trend-method.html"><b>町の火事の傾向を知る</b><span class="small muted">これまでの記録から、市区町村ごとに火事の多い町や時期を見られます。数え方も公開しています。</span></a>
-    <a class="next-card" href="guide.html"><b>火事に備える</b><span class="small muted">調べ方・119番・火災警報器・消火器・火災保険など。出典を確かめて書いた読み物です。</span></a>
-  </div>
-  <p class="small muted"><a href="about.html">運営者情報</a>　<a href="editorial.html">編集方針とデータの集め方</a>　<a href="contact.html">お問い合わせ</a></p>
-</section>
 {featured_block()}
 <section class="section" aria-labelledby="now">
   <div class="sec-head"><h2 id="now">いま・直近24時間の火事</h2><span class="small muted live-updated"></span><a class="map-link" href="map.html">地図で見る →</a></div>
+  {now_summary()}
   <div class="two-col">
     {live_jp(empty='いま上がっている報告はありません。サイレンや煙に気づいたら、右の欄から知らせてください。')}
     {post_panel(title='サイレン・煙・火に気づいたら', note='全国どこからでも送れます。同じ場所の近くの人の報告とまとめて「火事のページ」ができ、近所の人と共有できます。消防への通報にはなりません。')}
@@ -262,6 +286,15 @@ def index_page(full=True):
   <h2 id="recent">最近報道された火事</h2>
   {news_list_jp(recent, empty='直近30日の火事の報道は見つかっていません。')}
   {NEWS_NOTE_JP}
+</section>
+<section class="section" aria-labelledby="ab">
+  <h2 id="ab">{SITE_NAME}でできること</h2>
+  <div class="next-grid">
+    <a class="next-card" href="map.html"><b>近くの火事を調べる</b><span class="small muted">報道、全国{len(OFFICIAL_SOURCES)}か所の消防本部・自治体の出動情報、近所の人の報告を、町ごとにまとめています。</span></a>
+    <a class="next-card" href="trend-method.html"><b>町の火事の傾向を知る</b><span class="small muted">これまでの記録から、市区町村ごとに火事の多い町や時期を見られます。数え方も公開しています。</span></a>
+    <a class="next-card" href="guide.html"><b>火事に備える</b><span class="small muted">調べ方・119番・火災警報器・消火器・火災保険など。出典を確かめて書いた読み物です。</span></a>
+  </div>
+  <p class="small muted"><a href="about.html">運営者情報</a>　<a href="editorial.html">編集方針とデータの集め方</a>　<a href="contact.html">お問い合わせ</a></p>
 </section>
 <section class="section" id="regions" aria-labelledby="rg">
   <h2 id="rg">地域から探す</h2>
@@ -282,7 +315,7 @@ def index_page(full=True):
 </div>'''
     title = f'{SITE_NAME}｜今どこで火事？全国の火事の目撃情報・速報を町名でリアルタイムに'
     desc = '今どこで火事？サイレンや煙に気づいたら地名で検索。全国の火事の目撃報告・口コミ・報道を、都道府県・市区町村・町ごとにリアルタイムでまとめています。'
-    return page('index', title, desc, body, full=full, ld_extra=[org_ld()])
+    return page('index', title, desc, body, full=full, ld_extra=[org_ld(), site_ld()])
 
 # ---------- 直近24時間の主な火事と、X 用の投稿文（自動改善 E014） ----------
 # PV の多くは X で共有された火事のページから来る（2026-11-18 の top_paths）。目立つ火事をトップの上に出し、
@@ -704,7 +737,7 @@ def static_fire_page(r):
     desc = (f'{jday(day)}、{place}の火事。' + (f'種別：{k}。' if k else '') + hurt + ('報道元' if x else '消防本部の発表') + 'と、近所の人の目撃報告・口コミをまとめています。')
     ld = [bc_ld(cr + [(f'{jmd(day)}の火事', None)])]
     og = fire_og(r, place, k, hurt)
-    return fire_page({'name': fire_href(r['fid'])[:-5], 'title': title, 'desc': desc, 'kind': kind_label, 'h1': f'{place}の火事（{jmd(day)}）',
+    return fire_page({'alert': fire_alert(p, c), 'name': fire_href(r['fid'])[:-5], 'title': title, 'desc': desc, 'kind': kind_label, 'h1': f'{place}の火事（{jmd(day)}）',
                       'og_title': og['title'], 'og_desc': og['desc'], 'og_image': og['image'],
                       'lead': lead, 'news': news_html, 'crumb': crumb_html, 'after': after, 'ld': ld,
                       'id': r['fid'] if x else ('' if r['fid'].startswith('o-b-') else r['fid'][2:]), 'pref': p, 'city': c, 'town': t,

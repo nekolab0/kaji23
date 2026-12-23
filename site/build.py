@@ -397,6 +397,10 @@ def org_ld():
          "logo": f'{SITE_URL}/icon-512.png', "sameAs": [u for _, u in SOCIAL_ACCOUNTS]}
     if '@' in CONTACT: o["email"] = CONTACT
     return o
+def site_ld():
+    """WebSite（検索結果に出るサイト名。トップだけに置く）"""
+    return {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "alternateName": ["かじそく", "kajisoku.jp"],
+            "url": SITE_URL + '/', "inLanguage": "ja", "publisher": ORG_REF}
 def page(name, title, desc, body, og_image='og/index.png', full=True, ld_extra=None, og_title=None, og_desc=None):
     """og_title・og_desc：SNS のカードにだけ出す件別の文（<title>・description は変えない。火事のページで使う）"""
     body = insert_ads(name, body)
@@ -793,7 +797,7 @@ def fire_page(pre=None):
   <h1 class="f-title">{esc(pre.get('h1', '火事のページ'))}</h1>
   <p class="lead f-lead">{esc(pre.get('lead', '読み込んでいます…'))}</p>
   <div class="f-stats stats"></div>
-  {ALERT}
+  {pre.get('alert') or ALERT_JP}
 </section>
 {FIRE_TOP_SECS}<section class="section f-share-sec" aria-labelledby="share" hidden>
   <h2 id="share">近所の人に知らせる</h2>
