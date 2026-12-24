@@ -248,6 +248,19 @@ if (isMain) {
       ok('例外は 500 の JSON にして、URL とエラーの文をログに残す', r.status === 500 && body.error && logged.some(l => l.includes('/api/town') && l.includes('D1 が使えない')), logged[0]);
     } finally { console.error = se; }
   }
+  // 前のリクエストの準備が終わっていなくても、次のリクエストはそれを待たずに自分で準備する（2026-12-24）
+  // 本番では、前のリクエストで作った Promise を待つと handle_cross_request_promise_resolution で決して終わらず 500 になっていた
+  {
+    const { env: e2 } = makeEnv(); let first = true;
+    const DB = { prepare: sql => { const st = e2.DB.prepare(sql); const o = { ...st,
+      bind: (...a) => { st.bind(...a); return o; },
+      run: () => { if (first) { first = false; return new Promise(() => {}); } return st.run(); } }; return o; } };
+    const env3 = { ...e2, DB };
+    handle(new Request('https://w.example/api/counts'), env3).catch(() => {});   // 1つ目は準備の途中で止まったまま
+    const second = handle(new Request('https://w.example/api/counts'), env3).then(r => r.status, e => 'error: ' + e.message);
+    const st = await Promise.race([second, new Promise(res => setTimeout(() => res('timeout'), 3000))]);
+    ok('前のリクエストの準備を待たずに応える', st === 200, st);
+  }
   results.forEach(x => console.log(`${x.ok ? 'PASS' : 'FAIL'}  ${x.name}${x.detail !== '' ? ' — ' + x.detail : ''}`));
   fs.mkdirSync(new URL('../verify/', import.meta.url), { recursive: true });
   fs.writeFileSync(new URL('../verify/worker.json', import.meta.url), JSON.stringify({ at: new Date().toISOString(), results }));
