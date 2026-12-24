@@ -57,7 +57,8 @@ def map_json(recs):
         p, c, tw = r['pref'], r['city'], r['town']
         fires.append([pt[0], pt[1], 'o' if r.get('official') else 'n', t.astimezone(JST).isoformat(timespec='minutes'),
                       p, c, tw, rec_kind(r), fire_href(r['fid']) if has_page(r) else '',
-                      town_href(p, c, tw) if tw else city_file(p, c), 1 if town_pt(p, c, tw) else 0])
+                      town_href(p, c, tw) if tw else city_file(p, c), 1 if town_pt(p, c, tw) else 0,
+                      1 if CODE_OF.get((p, c)) else 0])   # 最後の列：報告の欄がある場所か（区のわからない政令市は、火事のページに報告の欄が出ない）
     return {'generatedAt': datetime.datetime.now(JST).isoformat(timespec='minutes'), 'prefs': PREFS, 'fires': fires}
 
 def geo_files(out_dir):
