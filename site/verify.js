@@ -449,6 +449,22 @@ const valOf = src => { const m = z2h(String(src).split('＝').pop()).replace(/,/
       const srcs = await fp.$$eval('.f-news a', as => as.length);
       if (!nt.includes(news.incidents[0].ward) || srcs !== news.incidents[0].sources.length) flowBad.push(`報道の火事ページが不正「${nt}」`); else flowOk.push('報道の火事ページ');
     }
+    // 地図の吹き出しから報告の欄へ（24時間以内の火事だけ・E042）
+    await fp.goto('file://' + path.join(DIST, 'map.html'));
+    await fp.waitForSelector('#fire-map path.leaflet-interactive', { state: 'attached', timeout: 15000 }).catch(() => {});
+    const pops = await fp.evaluate(() => [...document.querySelectorAll('#fire-map path.leaflet-interactive')].slice(0, 20).map(m => {
+      m.dispatchEvent(new MouseEvent('click', { bubbles: true, view: window }));
+      const p = [...document.querySelectorAll('.map-pop')].pop(); if (!p) return null;
+      const f = [...p.querySelectorAll('a')].find(a => /火事のページ/.test(a.textContent)), r = p.querySelector('a.map-rep');
+      return { f: f ? f.getAttribute('href') : '', r: r ? r.getAttribute('href') : '' };
+    }));
+    if (!pops.some(p => p && p.r) || pops.some(p => !p || (p.r && p.r !== p.f + '#rep'))) flowBad.push(`地図の吹き出しの報告リンクが不正 ${JSON.stringify(pops)}`);
+    else flowOk.push(`地図の吹き出しから報告の欄へ（${pops.length}件を確認）`);
+    if (offInc) {
+      await fp.goto('file://' + path.join(DIST, 'fire.html') + '?id=' + offInc.id + '#rep');
+      await fp.waitForFunction(() => { const s = document.querySelector('.f-rep-sec'); if (!s || s.hidden) return false; const t = document.getElementById('rep').getBoundingClientRect().top; return t > 0 && t < innerHeight / 2; }, null, { timeout: 5000 })
+        .then(() => flowOk.push('#rep で報告の欄が開いた位置に出る'), () => flowBad.push('#rep で報告の欄に移動しない'));
+    }
     if (ferr.length) flowBad.push(ferr.join(' / '));
     await fc.close();
   }

@@ -48,18 +48,19 @@
             var c = g && g[city]; if (!c) return null;
             var t = baseTown(x.town), pt = (t && c[t]) || c._; if (!pt) return null;
             return { lat: pt[0], lng: pt[1], src: 'r', at: new Date(x.last), pref: pref, city: city, town: x.town || '', kind: '報告' + x.counts.total + '件',
-                     href: 'fire.html?id=' + encodeURIComponent(x.id), area: '', exact: !!(t && c[t]) };
+                     href: 'fire.html?id=' + encodeURIComponent(x.id), area: '', exact: !!(t && c[t]), rep: true };
           });
         }));
       }).then(function (a) { return a.filter(Boolean); });
     }).catch(function () { return []; });
   }
 
-  function popup(f) {
+  function popup(f, fresh) {
     var place = f.city + (f.town || '');
     var h = '<div class="map-pop"><b>' + esc(place) + (f.exact ? '' : '（場所は市区町村まで）') + '</b><br><span class="small">' + esc(hm(f.at)) + 'ごろ・' + SRC[f.src] + (f.kind ? '・' + esc(f.kind) : '') + '</span><br>';
     if (f.href) h += '<a href="' + esc(f.href) + '">火事のページ →</a> ';
     if (f.area) h += '<a href="' + esc(f.area) + '">' + esc(f.town || f.city) + 'の火事情報</a>';
+    if (f.href && f.rep && fresh) h += '<br><a class="map-rep" href="' + esc(f.href) + '#rep">見た・聞いた人はここから知らせる →</a>';   // 24時間以内の火事だけ（E042）
     return h + '</div>';
   }
   function render(fit) {
@@ -72,7 +73,7 @@
       shown.push(f);
       var fresh = age < 864e5;
       L.circleMarker([f.lat, f.lng], { radius: fresh ? 8 : 6, color: '#fff', weight: 1.5, fillColor: COLORS[f.src], fillOpacity: fresh ? 0.9 : 0.55 })
-        .bindPopup(popup(f)).addTo(layer);
+        .bindPopup(popup(f, fresh)).addTo(layer);
     });
     var c = document.querySelector('[data-map-count]');
     if (c) c.textContent = (state.pref || '全国') + '・' + (state.days === 1 ? '24時間' : state.days + '日') + '：' + shown.length + '件';
@@ -109,7 +110,7 @@
       var j = window.KAJI_MAP;
       prefs = j.prefs || [];
       fires = j.fires.map(function (a) {
-        return { lat: a[0], lng: a[1], src: a[2], at: new Date(a[3]), pref: a[4], city: a[5], town: a[6], kind: a[7], href: a[8], area: a[9], exact: !!a[10] };
+        return { lat: a[0], lng: a[1], src: a[2], at: new Date(a[3]), pref: a[4], city: a[5], town: a[6], kind: a[7], href: a[8], area: a[9], exact: !!a[10], rep: !!a[11] };
       });
       render(true);
       return liveFires().then(function (lv) {
