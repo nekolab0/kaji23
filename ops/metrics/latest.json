@@ -1,16 +1,16 @@
 {
- "date": "2026-12-23",
- "indexed": 29,
- "inspected": 267,
- "sitemap_urls": 267,
- "gsc_fetched_at": "2026-12-23T12:20+09:00",
+ "date": "2026-12-24",
+ "indexed": 30,
+ "inspected": 271,
+ "sitemap_urls": 271,
+ "gsc_fetched_at": "2026-12-24T12:23+09:00",
  "index_by_kind": {
   "main": {
    "sitemap": 62,
    "inspected": 62,
-   "indexed": 9,
-   "crawled": 12,
-   "known": 51
+   "indexed": 10,
+   "crawled": 14,
+   "known": 48
   },
   "dial": {
    "sitemap": 47,
@@ -24,14 +24,14 @@
    "inspected": 47,
    "indexed": 13,
    "crawled": 14,
-   "known": 37
+   "known": 35
   },
   "city": {
-   "sitemap": 111,
-   "inspected": 111,
+   "sitemap": 115,
+   "inspected": 115,
    "indexed": 7,
    "crawled": 7,
-   "known": 94
+   "known": 83
   },
   "town": {
    "sitemap": null,
@@ -49,73 +49,68 @@
   }
  },
  "sitemap_children_downloaded": {
-  "city": "2026-12-22",
+  "city": "2026-12-23",
   "dial": "2026-12-21",
-  "main": "2026-12-22",
-  "pref": "2026-12-22"
+  "main": "2026-12-23",
+  "pref": "2026-12-24"
  },
- "sitemap_index_downloaded": "2026-12-22",
- "sitemap_index_submitted_urls": 267,
+ "sitemap_index_downloaded": "2026-12-23",
+ "sitemap_index_submitted_urls": 270,
  "clicks_7d": 1,
- "impressions_7d": 73,
+ "impressions_7d": 75,
  "clicks_per_day_7d": 0.1,
- "gsc_last_day": "2026-12-21",
- "pageviews_7d": 2659,
- "visits_7d": 2278,
- "pages_per_visit_7d": 1.17,
+ "gsc_last_day": "2026-12-22",
+ "pageviews_7d": 2034,
+ "visits_7d": 1683,
+ "pages_per_visit_7d": 1.21,
  "rpm": null,
- "threads_token_days_left": 57,
+ "threads_token_days_left": 56,
  "threads_token_expires": "2027-02-18T04:40:03.665Z",
  "threads_token_source": "d1",
  "social_status_ok": true,
  "push_devices": 1,
  "push_areas": 1,
  "push_multi_devices": 0,
- "reports_7d": 28,
- "reporters_7d": 28,
+ "reports_7d": 31,
+ "reporters_7d": 31,
  "comments_7d": 0,
  "comments_hidden_7d": 0,
  "push_sent_24h": 0,
  "social_visits_7d": {
-  "x": 683,
-  "bsky": 6,
+  "x": 518,
+  "bsky": 5,
   "misskey": 0,
   "mastodon": 0,
-  "threads": 95,
+  "threads": 91,
   "instagram": 0,
   "facebook": 0,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0,
-  "openai": 26
+  "openai": 34
  },
  "social_referer_pv_7d": {
-  "x": 785,
+  "x": 645,
   "bsky": 6,
   "misskey": 0,
-  "threads": 93,
+  "threads": 74,
   "instagram": 0,
-  "facebook": 84,
+  "facebook": 90,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0
  },
  "ai_referer_pv_7d": {
-  "chatgpt.com": 4
+  "chatgpt.com": 2
  },
  "page_sources_7d": {
   "/town.html": {
-   "pageviews": 453,
-   "noref_pageviews": 410,
-   "noref_share": 0.91,
+   "pageviews": 282,
+   "noref_pageviews": 246,
+   "noref_share": 0.87,
    "by_day": [
-    {
-     "date": "2026-12-16",
-     "pageviews": 190,
-     "noref": 178
-    },
     {
      "date": "2026-12-17",
      "pageviews": 172,
@@ -145,16 +140,21 @@
      "date": "2026-12-22",
      "pageviews": 17,
      "noref": 9
+    },
+    {
+     "date": "2026-12-23",
+     "pageviews": 19,
+     "noref": 14
     }
    ],
    "top_hosts": [
     [
      "kajisoku.jp",
-     41
+     35
     ],
     [
      "m.baidu.com",
-     2
+     1
     ]
    ],
    "noref_top_ua": [
@@ -163,7 +163,7 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "CN",
-     "pageviews": 279
+     "pageviews": 136
     },
     {
      "browser": "Unknown",
@@ -177,24 +177,19 @@
      "os": "Windows",
      "device": "desktop",
      "country": "CN",
-     "pageviews": 53
+     "pageviews": 29
     }
    ],
-   "noref_top_ua_share": 0.68,
+   "noref_top_ua_share": 0.55,
    "noref_pages_per_visit": 1.0,
    "partial": false,
    "ua_partial": false
   },
   "/fire.html": {
-   "pageviews": 69,
-   "noref_pageviews": 8,
-   "noref_share": 0.12,
+   "pageviews": 67,
+   "noref_pageviews": 7,
+   "noref_share": 0.1,
    "by_day": [
-    {
-     "date": "2026-12-16",
-     "pageviews": 14,
-     "noref": 2
-    },
     {
      "date": "2026-12-17",
      "pageviews": 8,
@@ -224,20 +219,29 @@
      "date": "2026-12-22",
      "pageviews": 6,
      "noref": 1
+    },
+    {
+     "date": "2026-12-23",
+     "pageviews": 12,
+     "noref": 1
     }
    ],
    "top_hosts": [
     [
      "kajisoku.jp",
-     31
+     33
     ],
     [
      "t.co",
-     22
+     19
     ],
     [
      "api.kajisoku.jp",
-     8
+     7
+    ],
+    [
+     "search.yahoo.co.jp",
+     1
     ]
    ],
    "noref_top_ua": [
@@ -246,14 +250,7 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "US",
-     "pageviews": 4
-    },
-    {
-     "browser": "Chrome",
-     "os": "Windows",
-     "device": "desktop",
-     "country": "JP",
-     "pageviews": 2
+     "pageviews": 5
     },
     {
      "browser": "Unknown",
@@ -261,42 +258,44 @@
      "device": "desktop",
      "country": "CN",
      "pageviews": 1
+    },
+    {
+     "browser": "Chrome",
+     "os": "Windows",
+     "device": "desktop",
+     "country": "JP",
+     "pageviews": 1
     }
    ],
-   "noref_top_ua_share": 0.5,
+   "noref_top_ua_share": 0.71,
    "noref_pages_per_visit": 1.0,
    "partial": false,
    "ua_partial": false
   }
  },
  "audience_7d": {
-  "jp": 1610,
-  "jp_visits": 1241,
-  "jp_unknown_browser": 573,
-  "overseas": 1049,
-  "overseas_unknown_browser": 819,
+  "jp": 1462,
+  "jp_visits": 1122,
+  "jp_unknown_browser": 440,
+  "overseas": 572,
+  "overseas_unknown_browser": 425,
   "no_country": 0,
-  "total": 2659,
+  "total": 2034,
   "top_overseas": [
    [
-    "CN",
-    743
+    "US",
+    289
    ],
    [
-    "US",
-    281
+    "CN",
+    254
    ],
    [
     "SE",
-    12
+    14
    ]
   ],
   "by_day": [
-   {
-    "date": "2026-12-16",
-    "jp": 311,
-    "pageviews": 851
-   },
    {
     "date": "2026-12-17",
     "jp": 314,
@@ -326,41 +325,46 @@
     "date": "2026-12-22",
     "jp": 142,
     "pageviews": 202
+   },
+   {
+    "date": "2026-12-23",
+    "jp": 163,
+    "pageviews": 226
    }
   ],
   "partial": false
  },
- "pageviews_jp_7d": 1610,
- "publish_samples_7d": 462,
- "news_samples_7d": 342,
- "news_over_6h_7d": 0.23,
- "publish_minutes_median_7d": 50,
- "publish_minutes_p90_7d": 717,
- "publish_within_30m_7d": 0.35,
- "fires_per_day_7d": 73.3,
- "fires_per_day_prev7d": 60.0,
+ "pageviews_jp_7d": 1462,
+ "publish_samples_7d": 459,
+ "news_samples_7d": 341,
+ "news_over_6h_7d": 0.24,
+ "publish_minutes_median_7d": 46,
+ "publish_minutes_p90_7d": 706,
+ "publish_within_30m_7d": 0.37,
+ "fires_per_day_7d": 72.4,
+ "fires_per_day_prev7d": 61.1,
  "misread_suspects": [],
  "news_reused_articles": [],
- "sources_status_at": "2026-12-23T02:11:07.101Z",
+ "sources_status_at": "2026-12-24T01:42:34.654Z",
  "sources_total": 79,
  "sources_failing": [
-  "sendai（HTTP 403・8回続けて）"
+  "sendai（HTTP 403・12回続けて）"
  ],
  "fire_mail_senders": 70,
- "news_query_runs_7d": 270,
+ "news_query_runs_7d": 280,
  "news_saturated_last": [
   "火事 when:1d",
   "火災 when:1d"
  ],
  "news_failed_runs_7d": 17,
- "news_failed_first_runs_7d": 161,
- "news_retry_recovered_7d": 614,
+ "news_failed_first_runs_7d": 171,
+ "news_retry_recovered_7d": 667,
  "fo_moved_7d": 1,
  "fo_moved_total": 223,
  "news_x_use_changed_7d": 6,
- "news_x_7d": 291,
- "news_x_span_over_6h_7d": 73,
- "news_followup_suspects_7d": 13,
+ "news_x_7d": 288,
+ "news_x_span_over_6h_7d": 68,
+ "news_followup_suspects_7d": 12,
  "news_followup_examples": [
   "長崎市城山町 12-19→12-20",
   "長崎市城山町 12-21→12-22",
@@ -368,15 +372,15 @@
  ],
  "news_followups_attached_7d": 13,
  "news_followups_attached_examples": [
-  "1xbough（小松市木場町・住宅・12-18→12-19）",
   "1atcym7（長崎市城山町・住宅・12-20→12-21）",
-  "19hbpyi（山形市肴町・住宅・12-20→12-22）"
+  "19hbpyi（山形市肴町・住宅・12-20→12-22）",
+  "1v2s5aj（海老名市柏ケ谷・建物不明・12-21→12-22）"
  ],
- "pv_30d_projection": 11396,
+ "pv_30d_projection": 8717,
  "ad_revenue_est_month": {
-  "adsense_low": 1140,
-  "adsense_high": 3419,
-  "admax": 228
+  "adsense_low": 872,
+  "adsense_high": 2615,
+  "admax": 174
  },
  "revenue_status": {
   "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
@@ -397,7 +401,7 @@
  "stage": 1,
  "stage_name": "インデックス",
  "stage_metric": "indexed",
- "stage_value": 29,
+ "stage_value": 30,
  "stage_gate": 1000,
  "guard_alerts": []
 }
