@@ -12,16 +12,16 @@
 | 2026-12-23 | https://kajisoku.jp/c-長野県-上田市.html | Claude（運営者の依頼・Chrome） | |
 | 2026-12-23 | https://kajisoku.jp/c-宮崎県-都城市.html | Claude（運営者の依頼・Chrome） | |
 | 2026-12-23 | https://kajisoku.jp/c-宮崎県-延岡市.html | Claude（運営者の依頼・Chrome） | |
+| 2026-12-24 | https://kajisoku.jp/g-taika-itoigawa.html | Claude（運営者の依頼） | |
+| 2026-12-24 | https://kajisoku.jp/g-119.html | Claude（運営者の依頼） | |
+| 2026-12-24 | https://kajisoku.jp/g-siren.html | Claude（運営者の依頼） | |
+| 2026-12-24 | https://kajisoku.jp/g-kajidoko.html | Claude（運営者の依頼） | |
+| 2026-12-24 | https://kajisoku.jp/g-jukeiki.html | Claude（運営者の依頼） | |
 
-## 次に出す9件（2026-12-24 14:00 に予約ずみ・上から順）
-どれも 12/21 の検査で「検出 - 未登録」か「Google が URL を知らない」。
+## 次に出す4件（上から順・まだ予約していない）
+2026-12-24 は5件が受け付けられ、6件目の g-stats で「1日の割り当て量を超えています」と出て止めた（g-stats は受け付けられていない）。4件とも 12/21 の検査で「検出 - 未登録」か「Google が URL を知らない」。
 
-1. https://kajisoku.jp/g-taika-itoigawa.html
-2. https://kajisoku.jp/g-119.html
-3. https://kajisoku.jp/g-siren.html
-4. https://kajisoku.jp/g-kajidoko.html
-5. https://kajisoku.jp/g-jukeiki.html
-6. https://kajisoku.jp/g-stats.html
-7. https://kajisoku.jp/p-東京都.html
-8. https://kajisoku.jp/p-北海道.html
-9. https://kajisoku.jp/c-北海道-札幌市.html
+1. https://kajisoku.jp/g-stats.html
+2. https://kajisoku.jp/p-東京都.html
+3. https://kajisoku.jp/p-北海道.html
+4. https://kajisoku.jp/c-北海道-札幌市.html

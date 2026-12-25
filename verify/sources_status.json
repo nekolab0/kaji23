@@ -1,479 +1,479 @@
 {
- "at": "2026-12-23T23:19:25.476Z",
+ "at": "2026-12-25T12:39:18.872Z",
  "sources": [
   {
    "id": "sapporo",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "kyoto",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "okayama",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "chikugo-kurume",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "chikugo-omuta",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   },
   {
    "id": "chikugo-yame",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "chikugo-chikugo",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "chikugo-miyama",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "chikugo-asakura",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "sendai",
    "status": "HTTP 403",
-   "fails": 12,
+   "fails": 18,
    "last_ok": "2026-12-22T06:54:39.717Z"
   },
   {
    "id": "nagano",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "chigasaki",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   },
   {
    "id": "k-maebashi",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "k-ota",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "k-uwajima",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "k-aridagawa",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "minamiuonuma",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "a-www-nakashibetsu-jp-kurashi-bohanbosai-shobo-kasaikyujo-5987",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "a-www-city-hanamaki-iwate-jp-syoubou-1018501-1020136-1018789-h",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "a-km-fire-jp-category-saigai",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "a-www-shobo-koriyama-fukushima-jp-saigai-index-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-mito-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-tuchiura-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-ishioka-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-chikusei-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:09:41.748Z"
+   "last_ok": "2026-12-25T12:29:38.917Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-ibarakiseinan-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-joso-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-hitachiota-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-takahagi-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-kitaibaraki-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:09:41.748Z"
+   "last_ok": "2026-12-25T12:29:38.917Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-kasama-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-toride-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-kashima-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-rokkou-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-hitachiomiya-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-naka-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-kasumigaura-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-omitama-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-oarai-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:09:41.748Z"
+   "last_ok": "2026-12-25T12:29:38.917Z"
   },
   {
    "id": "a-www-ibaraki-sirei-jp-saigai-daigo-annai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   },
   {
    "id": "a-www-city-nikko-lg-jp-cgi-bin-smart-alert-php-2-detail-134697",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "a-www-seibu-saitama119-jp-disaster-hiki-saigai-pc",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   },
   {
    "id": "a-www-seibu-saitama119-jp-disaster-sakatsuru-saigai-pc",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   },
   {
    "id": "a-www-seibu-saitama119-jp-disaster-nishiiruma-saigai-pc",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "a-mama-city-ichikawa-chiba-jp-saigai",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "a-niigata119-city-niigata-lg-jp",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "a-www-nagaoka-fd-com-fire-saigai-saigaipc-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "a-www-city-uonuma-lg-jp-site-shoubou-honbu-1044806-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "a-www-okunoto-fd-jp-saigai-wajima-annai-php",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "a-www-okunoto-fd-jp-saigai-noto-annai-php",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "a-www-m-kouiki119-jp-wp-content-themes-mks-modules-jian-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "a-www-syobo-city-kasugai-aichi-jp-syobo-real-kasai-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "a-www-kinutoh-jp",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "a-www-kinutoh-jp-hekinan",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "a-www-kinutoh-jp-kariya",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "a-www-kinutoh-jp-anjo",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "a-www-kinutoh-jp-chiryu",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:09:41.748Z"
+   "last_ok": "2026-12-25T12:29:38.917Z"
   },
   {
    "id": "a-www-kinutoh-jp-takahama",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   },
   {
    "id": "a-www-city-kameyama-mie-jp-shobo-article-2015041300017",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "a-nara119-jp-fire-saigai-saigaipcnara-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:09:41.748Z"
+   "last_ok": "2026-12-25T12:29:38.917Z"
   },
   {
    "id": "a-nara119-jp-fire-saigai-saigaipcikoma-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "a-www-east-tottori-tottori-jp-fire-saigai-saigaipc-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "a-www-city-soja-okayama-jp-shobotsushin",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "a-enewp9840101-kir-jp",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "a-www-center-chikugo119-jp-fire-saigai-yanagawapcsel-html",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "a-119-city-nagasaki-nagasaki-jp-saigai",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "a-www-nagasaki-kenoukumiai-jp-syoubou-fireinfo",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "a-www-fire-miyazaki-jp-kpc-htm",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:15:41.700Z"
+   "last_ok": "2026-12-25T12:35:41.451Z"
   },
   {
    "id": "a-nagoya-fd-site2-ktaiwork-jp-cat-2",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "a-kagoshima-city-fd-site-ktaiwork-jp-cat-2",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "a-fukuyama-fd-site2-ktaiwork-jp",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:18:39.083Z"
+   "last_ok": "2026-12-25T12:38:37.984Z"
   },
   {
    "id": "a-kohoku-fd-site-ktaiwork-jp",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:09:41.748Z"
+   "last_ok": "2026-12-25T12:29:38.917Z"
   },
   {
    "id": "a-kashiwa-city-site2-ktaiwork-jp-cat-3",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:11:43.485Z"
+   "last_ok": "2026-12-25T12:31:41.475Z"
   },
   {
    "id": "a-hadano-city-site-ktaiwork-jp-cat-5",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:12:36.535Z"
+   "last_ok": "2026-12-25T12:32:37.942Z"
   },
   {
    "id": "a-ueda-city-site-ktaiwork-jp-cat-6",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:13:39.122Z"
+   "last_ok": "2026-12-25T12:33:35.453Z"
   },
   {
    "id": "a-joetsu-city-site-ktaiwork-jp-category-e7-81-ab-e7-81-bd-e6-8",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:14:43.467Z"
+   "last_ok": "2026-12-25T12:34:41.565Z"
   },
   {
    "id": "a-aizuwakamatsu-fd-site2-ktaiwork-jp",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:16:35.392Z"
+   "last_ok": "2026-12-25T12:36:43.482Z"
   },
   {
    "id": "a-miyazaki-pref-site-ktaiwork-jp-category-e6-b6-88-e9-98-b2",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:17:36.539Z"
+   "last_ok": "2026-12-25T12:37:41.505Z"
   },
   {
    "id": "a-hikone-city-site-ktaiwork-jp",
    "status": "ok",
    "fails": 0,
-   "last_ok": "2026-12-23T23:10:36.578Z"
+   "last_ok": "2026-12-25T12:30:38.966Z"
   }
  ],
  "mails": [
@@ -499,8 +499,8 @@
   },
   {
    "id": "mail-city.saitama.lg.jp",
-   "last_ok": "2026-12-23T01:37:07.842Z",
-   "items": 36
+   "last_ok": "2026-12-25T05:51:11.897Z",
+   "items": 38
   },
   {
    "id": "mail-city.kumamoto.lg.jp",
@@ -509,17 +509,17 @@
   },
   {
    "id": "mail-city.yamagata-yamagata.lg.jp",
-   "last_ok": "2026-12-23T23:11:54.886Z",
-   "items": 20
+   "last_ok": "2026-12-25T09:40:06.907Z",
+   "items": 21
   },
   {
    "id": "mail-sg-p.jp",
-   "last_ok": "2026-12-23T09:11:10.989Z",
+   "last_ok": "2026-12-25T12:23:34.633Z",
    "items": 0
   },
   {
    "id": "mail-fukushima.fukushima-fd.jp",
-   "last_ok": "2026-12-09T01:21:30.404Z",
+   "last_ok": "2026-12-24T01:51:54.127Z",
    "items": 0
   },
   {
@@ -534,7 +534,7 @@
   },
   {
    "id": "mail-city.kawaguchi.lg.jp",
-   "last_ok": "2026-12-23T02:32:08.527Z",
+   "last_ok": "2026-12-25T08:06:44.270Z",
    "items": 0
   },
   {
@@ -549,7 +549,7 @@
   },
   {
    "id": "mail-city.takashima.lg.jp",
-   "last_ok": "2026-12-17T12:05:07.923Z",
+   "last_ok": "2026-12-25T06:51:43.264Z",
    "items": 1
   },
   {
@@ -574,22 +574,22 @@
   },
   {
    "id": "mail-town.manazuru.kanagawa.jp",
-   "last_ok": "2026-12-23T22:22:24.470Z",
+   "last_ok": "2026-12-25T06:51:11.140Z",
    "items": 0
   },
   {
    "id": "mail-town.iwaizumi.lg.jp",
-   "last_ok": "2026-12-23T22:36:25.820Z",
+   "last_ok": "2026-12-25T09:31:39.831Z",
    "items": 0
   },
   {
    "id": "mail-sugumail.com",
-   "last_ok": "2026-12-23T03:00:41.704Z",
+   "last_ok": "2026-12-24T00:00:45.540Z",
    "items": 0
   },
   {
    "id": "mail-sg-m.jp",
-   "last_ok": "2026-12-23T22:39:58.305Z",
+   "last_ok": "2026-12-25T08:30:47.643Z",
    "items": 0
   },
   {
@@ -599,17 +599,17 @@
   },
   {
    "id": "mail-town.hinode.tokyo.jp",
-   "last_ok": "2026-12-23T07:29:31.859Z",
+   "last_ok": "2026-12-24T04:17:17.251Z",
    "items": 0
   },
   {
    "id": "mail-city.omachi.nagano.jp",
-   "last_ok": "2026-12-20T11:34:30.566Z",
+   "last_ok": "2026-12-25T04:12:15.801Z",
    "items": 0
   },
   {
    "id": "mail-citymail.city.koshigaya.saitama.jp",
-   "last_ok": "2026-12-23T04:24:38.070Z",
+   "last_ok": "2026-12-24T02:22:10.575Z",
    "items": 0
   },
   {
@@ -619,7 +619,7 @@
   },
   {
    "id": "mail-town.arita.saga.jp",
-   "last_ok": "2026-12-20T08:39:47.442Z",
+   "last_ok": "2026-12-25T00:28:41.889Z",
    "items": 0
   },
   {
@@ -629,12 +629,12 @@
   },
   {
    "id": "mail-city.soma.fukushima.jp",
-   "last_ok": "2026-12-23T01:00:40.610Z",
+   "last_ok": "2026-12-25T01:00:44.944Z",
    "items": 0
   },
   {
    "id": "mail-city.murakami.lg.jp",
-   "last_ok": "2026-12-23T09:01:00.378Z",
+   "last_ok": "2026-12-25T09:01:13.919Z",
    "items": 0
   },
   {
@@ -644,22 +644,22 @@
   },
   {
    "id": "mail-city.midori.gunma.jp",
-   "last_ok": "2026-12-23T05:52:53.268Z",
+   "last_ok": "2026-12-24T04:57:58.296Z",
    "items": 0
   },
   {
    "id": "mail-city.funabashi.lg.jp",
-   "last_ok": "2026-12-21T07:08:57.468Z",
+   "last_ok": "2026-12-25T11:09:34.658Z",
    "items": 0
   },
   {
    "id": "mail-city.ayabe.lg.jp",
-   "last_ok": "2026-12-15T04:45:49.451Z",
+   "last_ok": "2026-12-25T08:53:02.040Z",
    "items": 0
   },
   {
    "id": "mail-city.hanyu.lg.jp",
-   "last_ok": "2026-12-19T00:30:21.536Z",
+   "last_ok": "2026-12-25T09:00:35.810Z",
    "items": 0
   },
   {
@@ -669,12 +669,12 @@
   },
   {
    "id": "mail-city.okaya.lg.jp",
-   "last_ok": "2026-12-22T06:48:50.360Z",
+   "last_ok": "2026-12-24T02:08:26.464Z",
    "items": 0
   },
   {
    "id": "mail-hotline.city.iwata.shizuoka.jp",
-   "last_ok": "2026-12-23T11:29:26.120Z",
+   "last_ok": "2026-12-25T00:08:15.951Z",
    "items": 0
   },
   {
@@ -684,12 +684,12 @@
   },
   {
    "id": "mail-mgz.city.mizunami.gifu.jp",
-   "last_ok": "2026-12-23T09:52:40.499Z",
+   "last_ok": "2026-12-25T09:30:54.250Z",
    "items": 0
   },
   {
    "id": "mail-mobile.city.kakamigahara.gifu.jp",
-   "last_ok": "2026-12-22T07:58:34.727Z",
+   "last_ok": "2026-12-25T09:30:33.591Z",
    "items": 0
   },
   {
@@ -704,17 +704,17 @@
   },
   {
    "id": "mail-city.musashimurayama.lg.jp",
-   "last_ok": "2026-12-23T04:05:59.701Z",
+   "last_ok": "2026-12-25T01:07:16.468Z",
    "items": 0
   },
   {
    "id": "mail-mail.city.noda.chiba.jp",
-   "last_ok": "2026-12-21T05:39:39.151Z",
+   "last_ok": "2026-12-25T08:02:12.030Z",
    "items": 0
   },
   {
    "id": "mail-mail.city.nasushiobara.lg.jp",
-   "last_ok": "2026-12-22T11:26:48.665Z",
+   "last_ok": "2026-12-24T10:00:34.431Z",
    "items": 0
   },
   {
@@ -789,7 +789,7 @@
   },
   {
    "id": "mail-mail.instagram.com",
-   "last_ok": "2026-12-22T08:13:03.290Z",
+   "last_ok": "2026-12-24T09:35:36.041Z",
    "items": 0
   },
   {

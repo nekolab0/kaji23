@@ -421,6 +421,7 @@ h1, .fire-card .place b { word-break: auto-phrase; }
 .map-legend .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid #fff;box-shadow:0 0 0 1px #ccc}
 .dot.o{background:#c2341b}.dot.n{background:#e8891c}.dot.r{background:#2f6fb3}
 .map-pop{font-size:14px;line-height:1.6}
+#rep{scroll-margin-top:112px}/* 地図の吹き出しから #rep で来たとき、上に固定の見出しの帯に隠れないように（E042） */
 .map-pref{font-size:16px;margin:18px 0 6px}
 .sec-head .map-link{font-size:14px;font-weight:700}
 .now-sum{margin:6px 0 14px}

@@ -1,16 +1,16 @@
 {
- "date": "2026-12-23",
- "indexed": 29,
- "inspected": 267,
- "sitemap_urls": 267,
- "gsc_fetched_at": "2026-12-23T12:20+09:00",
+ "date": "2026-12-25",
+ "indexed": 35,
+ "inspected": 274,
+ "sitemap_urls": 274,
+ "gsc_fetched_at": "2026-12-25T12:14+09:00",
  "index_by_kind": {
   "main": {
    "sitemap": 62,
    "inspected": 62,
-   "indexed": 9,
-   "crawled": 12,
-   "known": 51
+   "indexed": 15,
+   "crawled": 19,
+   "known": 53
   },
   "dial": {
    "sitemap": 47,
@@ -24,11 +24,11 @@
    "inspected": 47,
    "indexed": 13,
    "crawled": 14,
-   "known": 37
+   "known": 42
   },
   "city": {
-   "sitemap": 111,
-   "inspected": 111,
+   "sitemap": 118,
+   "inspected": 118,
    "indexed": 7,
    "crawled": 7,
    "known": 94
@@ -49,78 +49,74 @@
   }
  },
  "sitemap_children_downloaded": {
-  "city": "2026-12-22",
+  "city": "2026-12-25",
   "dial": "2026-12-21",
-  "main": "2026-12-22",
-  "pref": "2026-12-22"
+  "main": "2026-12-24",
+  "pref": "2026-12-24"
  },
- "sitemap_index_downloaded": "2026-12-22",
- "sitemap_index_submitted_urls": 267,
+ "sitemap_index_downloaded": "2026-12-24",
+ "sitemap_index_submitted_urls": 272,
  "clicks_7d": 1,
- "impressions_7d": 73,
+ "impressions_7d": 102,
  "clicks_per_day_7d": 0.1,
- "gsc_last_day": "2026-12-21",
- "pageviews_7d": 2659,
- "visits_7d": 2278,
- "pages_per_visit_7d": 1.17,
+ "gsc_last_day": "2026-12-23",
+ "pageviews_7d": 1738,
+ "visits_7d": 1420,
+ "pages_per_visit_7d": 1.22,
  "rpm": null,
- "threads_token_days_left": 57,
+ "threads_token_days_left": 55,
  "threads_token_expires": "2027-02-18T04:40:03.665Z",
  "threads_token_source": "d1",
  "social_status_ok": true,
  "push_devices": 1,
  "push_areas": 1,
  "push_multi_devices": 0,
- "reports_7d": 28,
- "reporters_7d": 28,
+ "reports_7d": 29,
+ "reporters_7d": 29,
  "comments_7d": 0,
  "comments_hidden_7d": 0,
  "push_sent_24h": 0,
+ "worker_health": {
+  "tries": 10,
+  "fails": 0,
+  "by": {}
+ },
+ "worker_fails_of_10": 0,
  "social_visits_7d": {
-  "x": 683,
-  "bsky": 6,
+  "x": 254,
+  "bsky": 3,
   "misskey": 0,
   "mastodon": 0,
-  "threads": 95,
+  "threads": 86,
   "instagram": 0,
   "facebook": 0,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0,
-  "openai": 26
+  "openai": 31
  },
  "social_referer_pv_7d": {
-  "x": 785,
-  "bsky": 6,
+  "x": 454,
+  "bsky": 5,
   "misskey": 0,
-  "threads": 93,
+  "threads": 71,
   "instagram": 0,
-  "facebook": 84,
+  "facebook": 91,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0
  },
  "ai_referer_pv_7d": {
-  "chatgpt.com": 4
+  "chatgpt.com": 2
  },
  "page_sources_7d": {
   "/town.html": {
-   "pageviews": 453,
-   "noref_pageviews": 410,
-   "noref_share": 0.91,
+   "pageviews": 193,
+   "noref_pageviews": 159,
+   "noref_share": 0.82,
    "by_day": [
-    {
-     "date": "2026-12-16",
-     "pageviews": 190,
-     "noref": 178
-    },
-    {
-     "date": "2026-12-17",
-     "pageviews": 172,
-     "noref": 162
-    },
     {
      "date": "2026-12-18",
      "pageviews": 14,
@@ -145,16 +141,22 @@
      "date": "2026-12-22",
      "pageviews": 17,
      "noref": 9
+    },
+    {
+     "date": "2026-12-23",
+     "pageviews": 19,
+     "noref": 14
+    },
+    {
+     "date": "2026-12-24",
+     "pageviews": 83,
+     "noref": 75
     }
    ],
    "top_hosts": [
     [
      "kajisoku.jp",
-     41
-    ],
-    [
-     "m.baidu.com",
-     2
+     34
     ]
    ],
    "noref_top_ua": [
@@ -163,43 +165,33 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "CN",
-     "pageviews": 279
+     "pageviews": 67
     },
     {
      "browser": "Unknown",
      "os": "Unknown",
      "device": "desktop",
      "country": "US",
-     "pageviews": 55
+     "pageviews": 60
     },
     {
-     "browser": "Chrome",
-     "os": "Windows",
-     "device": "desktop",
-     "country": "CN",
-     "pageviews": 53
+     "browser": "MobileSafari",
+     "os": "iOS",
+     "device": "mobile",
+     "country": "JP",
+     "pageviews": 12
     }
    ],
-   "noref_top_ua_share": 0.68,
+   "noref_top_ua_share": 0.42,
    "noref_pages_per_visit": 1.0,
    "partial": false,
    "ua_partial": false
   },
   "/fire.html": {
-   "pageviews": 69,
+   "pageviews": 62,
    "noref_pageviews": 8,
-   "noref_share": 0.12,
+   "noref_share": 0.13,
    "by_day": [
-    {
-     "date": "2026-12-16",
-     "pageviews": 14,
-     "noref": 2
-    },
-    {
-     "date": "2026-12-17",
-     "pageviews": 8,
-     "noref": 2
-    },
     {
      "date": "2026-12-18",
      "pageviews": 19,
@@ -224,6 +216,16 @@
      "date": "2026-12-22",
      "pageviews": 6,
      "noref": 1
+    },
+    {
+     "date": "2026-12-23",
+     "pageviews": 12,
+     "noref": 1
+    },
+    {
+     "date": "2026-12-24",
+     "pageviews": 3,
+     "noref": 3
     }
    ],
    "top_hosts": [
@@ -233,11 +235,15 @@
     ],
     [
      "t.co",
-     22
+     15
     ],
     [
      "api.kajisoku.jp",
-     8
+     7
+    ],
+    [
+     "search.yahoo.co.jp",
+     1
     ]
    ],
    "noref_top_ua": [
@@ -246,62 +252,52 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "US",
-     "pageviews": 4
+     "pageviews": 6
+    },
+    {
+     "browser": "MobileSafari",
+     "os": "iOS",
+     "device": "mobile",
+     "country": "JP",
+     "pageviews": 1
     },
     {
      "browser": "Chrome",
      "os": "Windows",
      "device": "desktop",
      "country": "JP",
-     "pageviews": 2
-    },
-    {
-     "browser": "Unknown",
-     "os": "Unknown",
-     "device": "desktop",
-     "country": "CN",
      "pageviews": 1
     }
    ],
-   "noref_top_ua_share": 0.5,
+   "noref_top_ua_share": 0.75,
    "noref_pages_per_visit": 1.0,
    "partial": false,
    "ua_partial": false
   }
  },
  "audience_7d": {
-  "jp": 1610,
-  "jp_visits": 1241,
-  "jp_unknown_browser": 573,
-  "overseas": 1049,
-  "overseas_unknown_browser": 819,
+  "jp": 1225,
+  "jp_visits": 920,
+  "jp_unknown_browser": 310,
+  "overseas": 513,
+  "overseas_unknown_browser": 376,
   "no_country": 0,
-  "total": 2659,
+  "total": 1738,
   "top_overseas": [
    [
-    "CN",
-    743
+    "US",
+    287
    ],
    [
-    "US",
-    281
+    "CN",
+    195
    ],
    [
     "SE",
-    12
+    18
    ]
   ],
   "by_day": [
-   {
-    "date": "2026-12-16",
-    "jp": 311,
-    "pageviews": 851
-   },
-   {
-    "date": "2026-12-17",
-    "jp": 314,
-    "pageviews": 589
-   },
    {
     "date": "2026-12-18",
     "jp": 365,
@@ -326,57 +322,66 @@
     "date": "2026-12-22",
     "jp": 142,
     "pageviews": 202
+   },
+   {
+    "date": "2026-12-23",
+    "jp": 163,
+    "pageviews": 226
+   },
+   {
+    "date": "2026-12-24",
+    "jp": 77,
+    "pageviews": 293
    }
   ],
   "partial": false
  },
- "pageviews_jp_7d": 1610,
- "publish_samples_7d": 462,
- "news_samples_7d": 342,
- "news_over_6h_7d": 0.23,
- "publish_minutes_median_7d": 50,
- "publish_minutes_p90_7d": 717,
- "publish_within_30m_7d": 0.35,
- "fires_per_day_7d": 73.3,
- "fires_per_day_prev7d": 60.0,
+ "pageviews_jp_7d": 1225,
+ "publish_samples_7d": 440,
+ "news_samples_7d": 325,
+ "news_over_6h_7d": 0.21,
+ "publish_minutes_median_7d": 46,
+ "publish_minutes_p90_7d": 664,
+ "publish_within_30m_7d": 0.37,
+ "fires_per_day_7d": 69.6,
+ "fires_per_day_prev7d": 60.7,
  "misread_suspects": [],
  "news_reused_articles": [],
- "sources_status_at": "2026-12-23T02:11:07.101Z",
+ "sources_status_at": "2026-12-25T01:55:13.404Z",
  "sources_total": 79,
  "sources_failing": [
-  "sendai（HTTP 403・8回続けて）"
+  "sendai（HTTP 403・16回続けて）"
  ],
  "fire_mail_senders": 70,
- "news_query_runs_7d": 270,
+ "news_query_runs_7d": 275,
  "news_saturated_last": [
-  "火事 when:1d",
   "火災 when:1d"
  ],
  "news_failed_runs_7d": 17,
- "news_failed_first_runs_7d": 161,
- "news_retry_recovered_7d": 614,
+ "news_failed_first_runs_7d": 160,
+ "news_retry_recovered_7d": 552,
  "fo_moved_7d": 1,
  "fo_moved_total": 223,
- "news_x_use_changed_7d": 6,
- "news_x_7d": 291,
- "news_x_span_over_6h_7d": 73,
- "news_followup_suspects_7d": 13,
+ "news_x_use_changed_7d": 4,
+ "news_x_7d": 275,
+ "news_x_span_over_6h_7d": 61,
+ "news_followup_suspects_7d": 11,
  "news_followup_examples": [
   "長崎市城山町 12-19→12-20",
   "長崎市城山町 12-21→12-22",
   "長崎市西立神町 12-20→12-21"
  ],
- "news_followups_attached_7d": 13,
+ "news_followups_attached_7d": 14,
  "news_followups_attached_examples": [
-  "1xbough（小松市木場町・住宅・12-18→12-19）",
-  "1atcym7（長崎市城山町・住宅・12-20→12-21）",
-  "19hbpyi（山形市肴町・住宅・12-20→12-22）"
+  "19hbpyi（山形市肴町・住宅・12-20→12-22）",
+  "1v2s5aj（海老名市柏ケ谷・建物不明・12-21→12-22）",
+  "17j3yku（山形市肴町・住宅・12-22→12-24）"
  ],
- "pv_30d_projection": 11396,
+ "pv_30d_projection": 7449,
  "ad_revenue_est_month": {
-  "adsense_low": 1140,
-  "adsense_high": 3419,
-  "admax": 228
+  "adsense_low": 745,
+  "adsense_high": 2235,
+  "admax": 149
  },
  "revenue_status": {
   "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
@@ -397,7 +402,7 @@
  "stage": 1,
  "stage_name": "インデックス",
  "stage_metric": "indexed",
- "stage_value": 29,
+ "stage_value": 35,
  "stage_gate": 1000,
  "guard_alerts": []
 }

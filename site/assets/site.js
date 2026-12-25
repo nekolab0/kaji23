@@ -740,6 +740,12 @@
       var vv = el('span', { class: 'v' }, v); s.appendChild(vv); if (d) s.appendChild(el('span', { class: 'd' }, d)); return s;
     };
     var setText = function (sel, t) { $(sel, fire).textContent = t; };
+    // 地図の吹き出しから来た人（#rep）を報告の欄へ送る。欄はあとから開き、上に地図や経過も入るので、人が触るまで2回だけ合わせ直す（E042）
+    var jumpToReport = function () {
+      var moved = false, stop = function () { moved = true; }, go = function () { if (!moved) $('#rep', fire).scrollIntoView(); };
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, stop, { passive: true, once: true }); });
+      go(); setTimeout(go, 800); setTimeout(go, 2000);
+    };
     // 火事のページの投稿欄（場所はこの火事に固定。ボタンで報告／口コミを書く）
     var makePanel = function (pref, city, town) {
       var r = el('div', { class: 'panel post', 'data-post': '', 'data-inc': id, 'data-pref': pref, 'data-city': city, 'data-town': town || '' });
@@ -1046,6 +1052,7 @@
       if (!past && API && AREAS.prefs[pref] && AREAS.prefs[pref].indexOf(ward) >= 0) {
         $('.f-rep-sec', fire).hidden = false;
         var r = makePanel(pref, ward, town); $('.f-report', fire).appendChild(r); initPanel(r);
+        if (location.hash === '#rep') jumpToReport();
       }
       // 口コミの一覧
       if (past) { /* 上で案内済み */ } else {
