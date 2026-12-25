@@ -126,7 +126,16 @@ export function liveNews(site, pages, since) {
 }
 
 // 初回アクセス時に表を作り、ハッシュ用の塩をランダムに作って保存する（手作業の設定を不要にする）
-let ready = null;
+// 準備（表づくりと塩）の結果だけを覚える。Promise そのものは次のリクエストに持ち越さない。
+// 前のリクエストで作った Promise を後のリクエストで待つと、Cloudflare の handle_cross_request_promise_resolution の
+// 決まりで「決して終わらない」扱いになり、例外で 500 を返していた（2026-12-24・呼び出しの94%が500）
+let ready = null;   // { env, salt }
+async function ensureSetup(env) {
+  if (ready && ready.env === env) return ready.salt;
+  const salt = await setup(env);   // このリクエストの中で作って待つ（同時の初回が重なっても表づくりは何度でも安全）
+  ready = { env, salt };
+  return salt;
+}
 async function setup(env) {
   const run = sql => env.DB.prepare(sql).run();
   await run(`CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, ward TEXT NOT NULL, town TEXT,
@@ -231,8 +240,7 @@ export function visitOf(request, now = new Date()) {
 }
 async function countShareClick(request, env, now) {
   const c = shareClickOf(request, now); if (!c) return;
-  if (!ready || ready.env !== env) { const p = setup(env); ready = { env, p }; p.catch(() => { ready = null; }); }
-  await ready.p;
+  await ensureSetup(env);
   await env.DB.prepare('INSERT INTO share_clicks (day, inc, src, campaign, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day, inc, src, campaign) DO UPDATE SET n = n + 1')
     .bind(c.day, c.inc, c.src, c.campaign).run();
 }
@@ -262,8 +270,7 @@ export async function handle(request, env, now = new Date()) {
   // ただし共有用ページ /f/ は X などのカード取得（robots.txt に従う）が読めるように開ける。/f/ 自体は noindex で検索に出さない（2026-11-23）
   if (request.method === 'GET' && url.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /f/\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   if (request.method === 'GET' && url.pathname === '/') return new Response(null, { status: 301, headers: { Location: 'https://kajisoku.jp/', 'X-Robots-Tag': 'noindex' } });
-  if (!ready || ready.env !== env) { const p = setup(env); ready = { env, p }; p.catch(() => { ready = null; }); }
-  const salt = await ready.p;
+  const salt = await ensureSetup(env);
   const DB = env.DB;
   const iso = now.toISOString();
   const ago = ms => new Date(now - ms).toISOString();
