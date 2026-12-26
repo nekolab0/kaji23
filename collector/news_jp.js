@@ -214,7 +214,7 @@ function extractFireNewsJP(items, geo, opts = {}) {
     // 町名: 市区町村名の直後、またはタイトル中の3文字以上の町名
     const after = title.slice(hit.at + hit.name.length);
     let city = hit.city, code = hit.code, town = null;
-    const findTown = c => (geo.towns[c] || []).find(t => after.replace(/^[のでにな・ 　]/, '').startsWith(t)) || (geo.towns[c] || []).find(t => t.length >= 3 && title.includes(t)) || null;
+    const findTown = c => (geo.towns[c] || []).find(t => after.replace(/^[のでにな・ 　]/, '').startsWith(t)) || (geo.towns[c] || []).find(t => t.length >= 3 && townInTitle(title, t, hit)) || null;
     if (hit.parent) {   // 「横浜市」だけのとき: 町名から区を決める（決まらなければ市のまま）
       const found = hit.wards.map(w => ({ w, c: geo.codeOf[hit.pref + '|' + w] })).map(x => ({ ...x, t: (geo.towns[x.c] || []).find(t => after.startsWith(t)) })).filter(x => x.t);
       if (found.length === 1) { city = found[0].w; code = found[0].c; town = found[0].t; }
@@ -249,6 +249,21 @@ function extractFireNewsJP(items, geo, opts = {}) {
   // 取り出した記事（link・公開時刻）。news_run.mjs が「一度見た記事」の記録（data/raw/news_links.json）に使う。JSON には出ない
   Object.defineProperty(incidents, 'articles', { value: out.map(n => [n.link, n.pub]) });
   return incidents;
+}
+// 見出しの途中にある町名を探すとき、都道府県・市区町村の名前の一部を町名と読まない（2026-12-26・E044）。
+// 市区町村と同じ名前の町があると、「藤井寺市で火災」が藤井寺市藤井寺、「江戸川区で火事」が江戸川区江戸川の火事になっていた。
+// 地名の中にない場所に出てくるか、すぐ後ろに「○丁目」があるときだけ町名とする（「江戸川区江戸川で」のように市区町村名のすぐ後ろに続く町名は、findTown が先に読む）
+function townInTitle(title, town, hit) {
+  const words = new Set();
+  const add = w => { words.add(w); if (w !== '北海道') words.add(w.replace(/[都府県市区町村]$/, '')); };
+  const city = hit.city.replace(/（.*）$/, ''), ward = city.match(/^(.+市)(.+区)$/);
+  [hit.pref, city, ...(ward ? [ward[1], ward[2]] : [])].forEach(add);
+  for (let i = title.indexOf(town); i >= 0; i = title.indexOf(town, i + 1)) {
+    if (/^(?:[0-9]+|[一二三四五六七八九十]+)丁目/.test(title.slice(i + town.length))) return true;
+    const end = i + town.length;
+    if (![...words].some(w => { for (let j = title.indexOf(w); j >= 0 && j <= i; j = title.indexOf(w, j + 1)) if (j + w.length >= end) return true; return false; })) return true;
+  }
+  return false;
 }
 // 「市・町・村」を省いた市町村名を探す。前は区切り（文頭・記号・空白）、後ろは助詞・記号・「市」「駅」・文末のときだけ
 function shortHit(title, geo, prefHit) {
