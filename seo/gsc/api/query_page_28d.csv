@@ -7,7 +7,6 @@ query,page,clicks,impressions,ctr,position
 火事 どこ ネット,https://kajisoku.jp/,0,2,0,40.5
 火事どこ,https://kajisoku.jp/,0,2,0,91
 火事速報,https://kajisoku.jp/,0,2,0,238.5
-火災 情報,https://kajisoku.jp/,0,2,0,202
 秋田 ニュース 速報 火事,https://kajisoku.jp/p-%E7%A7%8B%E7%94%B0%E7%9C%8C.html,1,2,0.5,54.5
 うるま 市 火事 速報,https://kajisoku.jp/p-%E6%B2%96%E7%B8%84%E7%9C%8C.html,0,1,0,73
 どこ火事,https://kajisoku.jp/,0,1,0,83
@@ -17,8 +16,10 @@ query,page,clicks,impressions,ctr,position
 今 どこ 火事,https://kajisoku.jp/,0,1,0,93
 今の火事 どこで すか,https://kajisoku.jp/,0,1,0,61
 今日 の 火事 は どこ,https://kajisoku.jp/,0,1,0,65
+今日 火事どこ,https://kajisoku.jp/,0,1,0,31
 今日火事どこ,https://kajisoku.jp/,0,1,0,71
 伊豆の国 市 サイレン 今,https://kajisoku.jp/,0,1,0,69
+内子町 火事 リアルタイム,https://kajisoku.jp/p-%E6%84%9B%E5%AA%9B%E7%9C%8C.html,0,1,0,44
 千葉 火事 今,https://kajisoku.jp/p-%E5%8D%83%E8%91%89%E7%9C%8C.html,0,1,0,72
 合志市 火事 リアルタイム,https://kajisoku.jp/,0,1,0,82
 名護市 火事 リアルタイム,https://kajisoku.jp/p-%E6%B2%96%E7%B8%84%E7%9C%8C.html,0,1,0,67
@@ -30,6 +31,7 @@ query,page,clicks,impressions,ctr,position
 島根県 火事,https://kajisoku.jp/p-%E5%B3%B6%E6%A0%B9%E7%9C%8C.html,0,1,0,65
 島根県 火事速報,https://kajisoku.jp/p-%E5%B3%B6%E6%A0%B9%E7%9C%8C.html,0,1,0,71
 川越町 火事 リアルタイム,https://kajisoku.jp/,0,1,0,50
+市川市 防災 速報,https://kajisoku.jp/c-%E5%8D%83%E8%91%89%E7%9C%8C-%E5%B8%82%E5%B7%9D%E5%B8%82.html,0,1,0,85
 府中市 サイレン 今日,https://kajisoku.jp/c-%E5%BA%83%E5%B3%B6%E7%9C%8C-%E5%BA%9C%E4%B8%AD%E5%B8%82.html,0,1,0,49
 松山市 火事 速報 今,https://kajisoku.jp/c-%E6%84%9B%E5%AA%9B%E7%9C%8C-%E6%9D%BE%E5%B1%B1%E5%B8%82.html,0,1,0,75
 松山市 火事速報 今,https://kajisoku.jp/c-%E6%84%9B%E5%AA%9B%E7%9C%8C-%E6%9D%BE%E5%B1%B1%E5%B8%82.html,0,1,0,76
@@ -43,6 +45,7 @@ query,page,clicks,impressions,ctr,position
 栃木県 火事 今日,https://kajisoku.jp/p-%E6%A0%83%E6%9C%A8%E7%9C%8C.html,0,1,0,85
 栃木県 火事 速報 今日,https://kajisoku.jp/p-%E6%A0%83%E6%9C%A8%E7%9C%8C.html,0,1,0,92
 沖縄 サイレン 今日,https://kajisoku.jp/p-%E6%B2%96%E7%B8%84%E7%9C%8C.html,0,1,0,68
+沖縄市 火事 リアルタイム,https://kajisoku.jp/p-%E6%B2%96%E7%B8%84%E7%9C%8C.html,0,1,0,87
 沖縄県 火事 リアルタイム,https://kajisoku.jp/p-%E6%B2%96%E7%B8%84%E7%9C%8C.html,0,1,0,81
 津市 火事 どこ,https://kajisoku.jp/c-%E4%B8%89%E9%87%8D%E7%9C%8C-%E6%B4%A5%E5%B8%82.html,0,1,0,69
 津市 火事どこ,https://kajisoku.jp/c-%E4%B8%89%E9%87%8D%E7%9C%8C-%E6%B4%A5%E5%B8%82.html,0,1,0,72
@@ -53,7 +56,6 @@ query,page,clicks,impressions,ctr,position
 潟 上市 火事 リアルタイム,https://kajisoku.jp/p-%E7%A7%8B%E7%94%B0%E7%9C%8C.html,0,1,0,51
 火事 どこ 速報,https://kajisoku.jp/,0,1,0,58
 火事 ニュース 速報,https://kajisoku.jp/,0,1,0,87
-火事 リアルタイム 近く,https://kajisoku.jp/,0,1,0,17
 火事 情報,https://kajisoku.jp/,0,1,0,87
 火事 火災,https://kajisoku.jp/,0,1,0,71
 火事 近く,https://kajisoku.jp/meguro.html,0,1,0,15
@@ -64,6 +66,7 @@ query,page,clicks,impressions,ctr,position
 火事今,https://kajisoku.jp/,0,1,0,38
 火事情報,https://kajisoku.jp/,0,1,0,99
 火災 どこ,https://kajisoku.jp/,0,1,0,86
+火災 情報,https://kajisoku.jp/,0,1,0,206
 火災どこ,https://kajisoku.jp/,0,1,0,82
 火災今,https://kajisoku.jp/,0,1,0,78
 現在 火事情報,https://kajisoku.jp/,0,1,0,81
