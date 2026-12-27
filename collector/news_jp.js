@@ -104,7 +104,9 @@ function harmFlags(title) {
   return { injured: cs.some(c => INJ_WORD.test(c)), dead: cs.some(c => DEAD_WORD.test(c)) };
 }
 // 続報の見出しの語（身元・原因・逮捕など）。見出しは保存せず、attachFollowups が前の回の火事に添えてよいかの判断だけに使う（2026-12-13・PR #129 の検証役の指摘）
-const FOLLOWUP_WORD = /身元|判明|その後|原因|逮捕|容疑|送検|書類送|出火元|現場検証|実況見分|遺体|亡くなったのは|死亡したのは|特定/;
+const FOLLOWUP_WORD = /身元|判明|その後|原因|逮捕|容疑|送検|書類送|出火元|現場検証|実況見分|遺体|亡くなったのは|死亡したのは|特定|続報|第[2-9２-９二三四五六七八九]報|一夜明け/;
+// 新しい火事らしい見出しの語。続報の語がなくこの語がある記事は、前の火事から24時間未満でも添えない（2026-12-27・E045・SEO 担当の条件）
+const FRESH_WORD = /速報|消火活動|延焼中|炎上中|現在も|再び|相次|連続/;
 const SENSITIVE = /自殺|死のう|心中|自ら火|焼身/; // 文言は表示しない（事実の抽出だけに使う）
 const BUILDING = [['共同住宅', /共同住宅|アパート|マンション|団地/], ['住宅', /住宅|民家|一軒家|戸建/], ['飲食店', /飲食店|店舗|ラーメン|居酒屋|レストラン/],
   ['ビル', /ビル|雑居/], ['工場・倉庫', /工場|倉庫|作業場/], ['車両', /車両|車が|乗用車|トラック|バス/], ['施設', /グループホーム|施設|病院|学校|寺|神社/],
@@ -229,7 +231,7 @@ function extractFireNewsJP(items, geo, opts = {}) {
     if (/^https?:\/\//.test(source)) { try { source = new URL(source).hostname.replace(/^www\./, ''); } catch (e) {} }
     out.push({ pref: hit.pref, city, parent: !code, town, chome, building,
       ...harmFlags(title), sensitive: SENSITIVE.test(title),
-      pub: pub.toISOString(), source, link: it.link, followup: FOLLOWUP_WORD.test(title) });
+      pub: pub.toISOString(), source, link: it.link, followup: FOLLOWUP_WORD.test(title), fresh: FRESH_WORD.test(title) });
   }
   // 同じ火事をまとめる: 同じ市区町村で、町名が一致（または片方が不明）し、建物が矛盾せず、近い時刻
   out.sort((a, b) => a.pub.localeCompare(b.pub));
@@ -325,12 +327,14 @@ function rememberNews(known, pairs, now = new Date(), keepDays = 30) {
 }
 // 前の回までに別の火事（別の id）に使った記事を、今回の火事から外す。外したら記事が残らない火事は捨てる。
 // 続報の記事だけが検索結果に残った回に、その記事の公開日で同じ火事を別の日の火事として作っていた（2026-11-19 墨田区向島・11-20 山形市印役町。
-// ops/metrics.py の「同じ記事が別の日の火事になっている」）。prev は news.json の火事、fresh は今回の extractFireNewsJP の結果。外した記事の数を返す
-function dropReattributed(fresh, prev) {
+// ops/metrics.py の「同じ記事が別の日の火事になっている」）。prev は news.json の火事、fresh は今回の extractFireNewsJP の結果。外した記事の数を返す。
+// attached（link のキー → 火事の id）は attachFollowups が前の火事に添えた記事。媒体は3つまでしか残らないので、prev だけではわからない分をこれで補う（2026-12-27）
+function dropReattributed(fresh, prev, attached = {}) {
   const owner = new Map();
   for (const x of prev) for (const s of x.sources || []) {
     const k = newsLinkKey(s.link); if (!owner.has(k)) owner.set(k, new Set()); owner.get(k).add(x.id);
   }
+  for (const [k, id] of Object.entries(attached)) { if (!owner.has(k)) owner.set(k, new Set()); owner.get(k).add(id); }
   let n = 0;
   for (let i = fresh.length - 1; i >= 0; i--) {
     const x = fresh[i], ms = x.members || x.sources;
@@ -353,26 +357,32 @@ function dropReattributed(fresh, prev) {
 // 1回の取り込みの中では、同じ市区町村・同じ町名・建物が食い違わない・最初の記事から72時間以内の記事を1つの火事にまとめている。
 // ところが前の火事の記事が検索結果から落ちた回に続報だけが来ると、続報の公開日で新しい火事（新しい id・新しいページ）になっていた
 // （長崎市城山町の住宅が 12/7・8 に2件など。ops/metrics.py の「続報を別の火事にした疑い」）。同じ決め方を前の回の火事にも当てる。
-// 添えるのは、今回新しい id になった町名つきの火事で、記事がすべて続報の見出しのものだけ。前の火事も町名つきで、丁目がわかるなら同じで、今回の取り込みに前の火事が別に出ていないとき。
+// 添えるのは、今回新しい id になった町名つきの火事で、次のどちらか（reason）のもの（2026-12-27・E045 で②を足した）。
+//   ① word：記事がすべて続報の見出し（前の火事の最初の時刻から72時間未満）
+//   ② day：前の火事の最初の時刻から24時間未満で、「速報」など新しい火事らしい見出し（FRESH_WORD）が1つもない。翌朝の記事だけが残った回に、同じ火事の別ページができていた
+// 前の火事も町名つきで、丁目がわかるなら同じで、今回の取り込みに前の火事が別に出ていないとき。
 // 前の火事の id・key・最初の時刻を使い、けが人・死亡の印は前の火事のものを残す。添えた数を返す。
 // log（配列）を渡すと、添えた組み合わせ（前の id・場所・建物・続報の最初の時刻）を足す（SEO 担当の条件・別の火事をまとめた疑いをあとで数える）
-function attachFollowups(fresh, prev, log = null) {
+// attached（オブジェクト）を渡すと、添えた記事（link のキー → 前の火事の id）を足す。次の回に dropReattributed へ渡すと、同じ記事が新しい id にならない
+function attachFollowups(fresh, prev, log = null, attached = null) {
   const prevIds = new Set(prev.map(p => p.id)), freshIds = new Set(fresh.map(x => x.id)), taken = new Set();
   const sameBuilding = (a, b) => a === b || a === '建物不明' || b === '建物不明';
   let n = 0;
   for (const x of fresh) {
     if (prevIds.has(x.id) || !x.town || !x.first) continue;
-    // 記事がすべて続報の見出し（身元・原因など）のときだけ添える。「同じ町で2日後に別の住宅火災」を前の火事にまとめ、
+    // 24時間以上あいたら、記事がすべて続報の見出し（身元・原因など）のときだけ添える。「同じ町で2日後に別の住宅火災」を前の火事にまとめ、
     // 日付と死亡の印を前の火事のものにしてしまわないため（PR #129 の検証役の指摘）。members のない火事（JSON から読んだもの）は添えない
     const ms = x.members || [];
-    if (!ms.length || !ms.every(m => m.followup)) continue;
+    if (!ms.length) continue;
+    const word = ms.every(m => m.followup), maxHours = word ? 72 : ms.some(m => m.fresh && !m.followup) ? 0 : 24;
     const cands = prev.filter(p => p.town && p.first && p.pref === x.pref && p.city === x.city && p.town === x.town &&
       !freshIds.has(p.id) && !taken.has(p.id) && sameBuilding(p.building, x.building) && !(p.chome && x.chome && p.chome !== x.chome) &&
-      Math.abs(new Date(x.first) - new Date(p.first)) / 36e5 < 72);
+      Math.abs(new Date(x.first) - new Date(p.first)) / 36e5 < maxHours);
     if (!cands.length) continue;
     const p = cands.sort((a, b) => b.first.localeCompare(a.first))[0];
     taken.add(p.id);
-    if (log) log.push({ id: p.id, pref: x.pref, city: x.city, town: x.town, building: x.building, prevFirst: p.first, first: x.first, at: new Date().toISOString() });
+    if (log) log.push({ id: p.id, pref: x.pref, city: x.city, town: x.town, building: x.building, prevFirst: p.first, first: x.first, reason: word ? 'word' : 'day', at: new Date().toISOString() });
+    if (attached) for (const m of ms) attached[newsLinkKey(m.link)] = p.id;
     x.id = p.id; x.key = p.key || p.id;
     if (p.first < x.first) x.first = p.first;
     if (x.building === '建物不明') x.building = p.building;

@@ -236,6 +236,35 @@ let extra = 0;
     extra++;
     if (n6 === 1 && f6all.filter(x => x.id === 'nag0001').length === 1) ok++;
     else fails.push('前の火事の id は1件だけ ' + n6 + ' ' + JSON.stringify(f6all.map(x => x.id)));
+    // 翌日の記事（2026-12-27・E045）：前の火事の最初の時刻から24時間未満なら、続報の語がなくても添える。24時間以上・「速報」などの見出し・建物の食い違いは添えない
+    const day = (title, h) => { const f = mkF(title, h), log = []; const n = attachFollowups(f, prevF, log); return [n, f[0].id === 'nag0001', (log[0] || {}).reason || '']; };
+    const DAY = [
+      ['東京都江東区大島で住宅全焼 住民がやけど', 10, [1, true, 'day']],        // 20時間後
+      ['東京都江東区大島で住宅全焼 住民がやけど', 6, [0, false, '']],            // 24時間ちょうど
+      ['【速報】東京都江東区大島の住宅で火事', 10, [0, false, '']],              // 新しい火事らしい
+      ['東京都江東区大島の住宅で火事 消火活動続く', 10, [0, false, '']],
+      ['東京都江東区大島で再び住宅火災', 10, [0, false, '']],
+      ['東京都江東区大島のビルで火事', 10, [0, false, '']],                      // 建物が食い違う
+      ['東京都江東区亀戸の住宅で火事', 10, [0, false, '']],                      // 別の町
+      ['東京都江東区の住宅で火事', 10, [0, false, '']],                          // 町名なし
+      ['【続報】東京都江東区大島の住宅火災 現在も消火活動中', 2, [1, true, 'word']],   // 続報の語があれば72時間未満
+      ['東京都江東区大島の住宅火災 一夜明けた現場', 2, [1, true, 'word']],
+      ['【速報・第２報】東京都江東区大島の住宅で火事', 2, [1, true, 'word']],
+    ];
+    for (const [title, h, want] of DAY) {
+      const got = day(title, h); extra++;
+      if (JSON.stringify(got) === JSON.stringify(want)) ok++; else fails.push('翌日の記事 ' + title + ' ' + h + ' ' + JSON.stringify(got));
+    }
+    // 一度添えた記事は、早い記事が検索から落ちたあとの回でも新しい id の火事にならない（媒体は3つまでしか残らないので、attached の記録で外す）
+    const full = [{ ...prevF[0], sources: ['A', 'C', 'D'].map((name, i) => ({ name, link: 'https://news.google.com/rss/articles/FUX' + i + '?oc=5' })) }];
+    const art = (k, h) => ({ title: '東京都江東区大島で住宅全焼 住民がやけど', link: 'https://news.google.com/rss/articles/' + k + '?oc=5', pubDate: t(h), source: 'B' + k });
+    const run = (its, attached) => { const f = extractFireNewsJP(its, geo, { now, maxAgeHours: 48 });
+      assignNewsIds(f, full, []); dropReattributed(f, full, attached); assignNewsIds(f, full, []); const n = attachFollowups(f, full, null, attached); return [n, f.map(x => x.id)]; };
+    const att = {}, r1 = run([art('D1', 10), art('D2', 3)], att), r2 = run([art('D2', 3)], att), r3 = run([art('D2', 3)], {});
+    const r4 = run([art('D2', 3), art('D3', 2)], att);   // 添えていない記事が24時間を過ぎてから来たら、添えずに別の火事のまま（24時間は延ばさない）
+    extra++;
+    if (r1[0] === 1 && r1[1].join() === 'nag0001' && Object.keys(att).length === 2 && r2[1].length === 0 && r3[1].length === 1 && r3[1][0] !== 'nag0001' && r4[0] === 0 && r4[1].length === 1 && r4[1][0] !== 'nag0001') ok++;
+    else fails.push('添えた記事は次の回も新しい火事にしない ' + JSON.stringify([r1, r2, r3, r4, att]));
   }
 }
 // 失敗した検索は最後に1回だけやり直す（E035）。同じ記事は1件にまとめ、半分を超えて失敗した回はやり直さない
