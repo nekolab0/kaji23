@@ -44,44 +44,6 @@ https://kajisoku.jp/f-n-q3td1m1.html?utm_source=mastodon&utm_medium=social&utm_c
 【火事】12月26日 23:50ごろ、福島県いわき市平で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
 
-## 石川県金沢市長坂町（12月26日 22:35・期限 12月27日 10:35）
-
-**bsky**（リンク：https://kajisoku.jp/f-n-1gje3gd.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
-```
-【火事】12月26日 22:35ごろ、石川県金沢市長坂町で火事（車両）が報道されました。近くの方は煙や通行止めにご注意ください。
-#火事 #金沢
-```
-
-**misskey**
-```
-【火事】12月26日 22:35ごろ、石川県金沢市長坂町で火事（車両）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1gje3gd.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
-#火事 #金沢
-```
-
-**mastodon**
-```
-【火事】12月26日 22:35ごろ、石川県金沢市長坂町で火事（車両）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1gje3gd.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
-#火事 #金沢
-```
-
-**threads**（リンク：https://kajisoku.jp/f-n-1gje3gd.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月26日 22:35ごろ、石川県金沢市長坂町で火事（車両）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
-```
-
-**instagram**（画像あり）
-```
-【火事】12月26日 22:35ごろ、石川県金沢市長坂町で火事（車両）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
-#火事 #金沢
-```
-
-**facebook**（リンク：https://kajisoku.jp/f-n-1gje3gd.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
-```
-【火事】12月26日 22:35ごろ、石川県金沢市長坂町で火事（車両）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-```
-
 ## 神奈川県横浜市栄区元大橋（12月27日 6:05・期限 12月27日 18:05）
 
 **bsky**（リンク：https://kajisoku.jp/f-n-z6zk0r1.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
