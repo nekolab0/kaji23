@@ -278,6 +278,16 @@ if (isMain) {
     ok('/__poll：鍵が合えば出動情報を8ページ読む', r.status === 200 && body4.n === 8, JSON.stringify(body4));
     ok('/__poll：GET では動かない', (await handle(new Request('https://internal.invalid/__poll'), e4)).status !== 200);
   }
+  // 相手が重くて読み取りが1分を超えても、次の回は同じページを読まない（読む前に時刻を書く・2026-12-28 検証役の指摘）
+  { const { env: e5 } = makeEnv(); const t5 = new Date('2026-12-28T00:00:00Z'); let release; const gate = new Promise(r => { release = r; });
+    const slow = async () => { await gate; return new Response('', { status: 404 }); };
+    const run1 = pollSources(e5, t5, slow, 8);
+    await new Promise(r => setTimeout(r, 50));
+    const rep2 = await pollSources(e5, new Date(+t5 + 60e3), async () => new Response('', { status: 404 }), 8);
+    release(); const rep1 = await run1;
+    const ids1 = new Set(rep1.map(r => r.id));
+    ok('読み取りが1分を超えても、次の回は同じページを読まない', rep1.length === 8 && rep2.length === 8 && !rep2.some(r => ids1.has(r.id)), JSON.stringify([rep1.map(r => r.id), rep2.map(r => r.id)]));
+  }
   results.forEach(x => console.log(`${x.ok ? 'PASS' : 'FAIL'}  ${x.name}${x.detail !== '' ? ' — ' + x.detail : ''}`));
   fs.mkdirSync(new URL('../verify/', import.meta.url), { recursive: true });
   fs.writeFileSync(new URL('../verify/worker.json', import.meta.url), JSON.stringify({ at: new Date().toISOString(), results }));

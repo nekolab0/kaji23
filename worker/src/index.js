@@ -604,6 +604,8 @@ export async function pollSources(env, now = new Date(), fetcher = fetch, perRun
   const due = SOURCES.filter(src => sourceDue(st[src.id], now))
     .sort((a, b) => String((st[a.id] || {}).last_try || '').localeCompare(String((st[b.id] || {}).last_try || ''))).slice(0, perRun);
   const report = [];
+  // 読む前に「読みに行った時刻」を書く。相手が重くて1回の読み取りが1分を超えても、次の回が同じページを読まない（10分に1回までを守る）
+  for (const src of due) await DB.prepare('INSERT INTO sources (id, last_try) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET last_try = excluded.last_try').bind(src.id, now.toISOString()).run();
   for (const src of due) {
     const s = st[src.id] || {};
     let status = 'ok', items = 0, sample = null;
