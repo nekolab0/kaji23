@@ -81,6 +81,7 @@ ok('出すものがなくなったら何もしない（n-test-4 は Misskey・Ma
 
 // 1日の上限（変数で変えられる）と期限
 ok('Bluesky の1日の上限の初期値は 4（2026-12-10 に 8→4・E031）', dailyMax({}, 'bsky') === 4 && dailyMax({ SOCIAL_MAX_BSKY: '6' }, 'bsky') === 6, `${dailyMax({}, 'bsky')}`);
+ok('Threads の1日の上限の初期値は 8（2026-12-28 に 5→8・運営者の判断）', dailyMax({}, 'threads') === 8 && dailyMax({ SOCIAL_MAX_THREADS: '5' }, 'threads') === 5, `${dailyMax({}, 'threads')}`);
 env.SOCIAL_MAX_BSKY = '3';
 await enqueue(env, { items: [item(5, 60, 2000), item(6, 61, 2000)] }, at(62));
 const bsCount = () => db.prepare("SELECT COUNT(*) AS n FROM social_posts WHERE dest='bsky' AND status='ok'").get().n;
