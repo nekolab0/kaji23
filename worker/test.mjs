@@ -1,7 +1,7 @@
 // D1 を Node の組み込み SQLite で代用して、受付サーバーの動作を確認する
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
-import worker, { handle, incCard, rewriteFirePage, shareClickOf, cleanTown, baseTown, checkBody, pollSources, receiveMail, isLoop, kickBuild, sourceDue, sourceWaitMs, liveUrl } from './src/index.js';
+import worker, { handle, pollKey, incCard, rewriteFirePage, shareClickOf, cleanTown, baseTown, checkBody, pollSources, receiveMail, isLoop, kickBuild, sourceDue, sourceWaitMs, liveUrl } from './src/index.js';
 export function makeEnv() {
   const db = new DatabaseSync(':memory:');
   const D1 = { prepare: sql => { const st = db.prepare(sql); let args = []; const o = {
@@ -149,7 +149,9 @@ if (isMain) {
     ok('出動情報: 同じ場所の利用者の報告と同じ火事にまとめる', merged.length === 1 && merged[0].official === 1 && merged[0].n === 1 && merged[0].official_kind === '火災', JSON.stringify(merged));
     const car = m.db.prepare("SELECT * FROM incidents WHERE ward='札幌市南区'").get();
     ok('出動情報: 報告のない場所は新しい火事として作る', car && car.official === 1 && car.n === 0 && car.official_kind === '車両火災');
-    await pollSources(m.env, new Date(+pnow + 300e3), fetcher, 3);
+    const rep5 = await pollSources(m.env, new Date(+pnow + 300e3), fetcher, 3);
+    ok('出動情報: 5分後には同じページを読まない（10分あける）', !rep5.some(r => r.id === 'sapporo'), JSON.stringify(rep5.map(r => r.id)));
+    await pollSources(m.env, new Date(+pnow + 600e3), fetcher, 3);
     ok('出動情報: 同じ発表を二重に取り込まない', m.db.prepare('SELECT COUNT(*) n FROM official').get().n === 2);
     const inc = await (await handle(req('GET', '/api/incident?id=' + merged[0].id), m.env, pnow)).json();
     ok('出動情報: 火事のページに消防の発表と出典', inc.official.length === 1 && inc.official[0].name.includes('札幌市消防局') && inc.incident.official.kind === '火災', JSON.stringify(inc.official));
@@ -157,7 +159,8 @@ if (isMain) {
     ok('出動情報: いまの火事の一覧に出る', live.incidents.filter(x => x.official).length === 2);
     // 読めないページの間引き: 3回続けて失敗したら30分あけ、失敗するたびに倍（最長6時間）。読めたら元に戻る
     { const t0 = new Date('2026-11-03T00:00:00Z'), at = ms => new Date(+t0 + ms);
-      ok('間引き: 失敗2回までは毎回読む', sourceDue({ fails: 2, last_try: t0.toISOString() }, at(60e3)));
+      ok('間引き: 失敗2回までは10分ごとに読む', sourceDue({ fails: 2, last_try: t0.toISOString() }, at(10 * 60e3)));
+      ok('どのページも、前に読んでから10分たつまでは読まない', !sourceDue({ fails: 0, last_try: t0.toISOString() }, at(60e3)) && !sourceDue({ fails: 0, last_try: t0.toISOString() }, at(9 * 60e3 + 59e3)) && sourceDue({ fails: 0, last_try: t0.toISOString() }, at(10 * 60e3)));
       ok('間引き: 3回失敗したら29分後は読まない', !sourceDue({ fails: 3, last_try: t0.toISOString() }, at(29 * 60e3)));
       ok('間引き: 3回失敗したら30分後に読む', sourceDue({ fails: 3, last_try: t0.toISOString() }, at(30 * 60e3)));
       ok('間引き: 4回なら1時間あける', !sourceDue({ fails: 4, last_try: t0.toISOString() }, at(59 * 60e3)) && sourceDue({ fails: 4, last_try: t0.toISOString() }, at(60 * 60e3)));
@@ -260,6 +263,20 @@ if (isMain) {
     const second = handle(new Request('https://w.example/api/counts'), env3).then(r => r.status, e => 'error: ' + e.message);
     const st = await Promise.race([second, new Promise(res => setTimeout(() => res('timeout'), 3000))]);
     ok('前のリクエストの準備を待たずに応える', st === 200, st);
+  }
+  // 毎分の cron が SELF（自分自身）を通して呼ぶ口：鍵がなければ 404、鍵があれば出動情報を読む（2026-12-28）
+  { const { env: e4, db: d4 } = makeEnv();
+    let r = await handle(new Request('https://internal.invalid/__poll', { method: 'POST' }), e4);
+    ok('/__poll：鍵がなければ 404', r.status === 404, r.status);
+    r = await handle(new Request('https://internal.invalid/__poll', { method: 'POST', headers: { 'X-Poll-Key': 'wrong' } }), e4);
+    ok('/__poll：鍵が違えば 404', r.status === 404, r.status);
+    const salt4 = d4.prepare("SELECT v FROM meta WHERE k='salt'").get().v;
+    const g = globalThis.fetch; globalThis.fetch = async () => new Response('', { status: 404 });
+    try { r = await handle(new Request('https://internal.invalid/__poll', { method: 'POST', headers: { 'X-Poll-Key': await pollKey(salt4) } }), e4); }
+    finally { globalThis.fetch = g; }
+    const body4 = await r.json();
+    ok('/__poll：鍵が合えば出動情報を8ページ読む', r.status === 200 && body4.n === 8, JSON.stringify(body4));
+    ok('/__poll：GET では動かない', (await handle(new Request('https://internal.invalid/__poll'), e4)).status !== 200);
   }
   results.forEach(x => console.log(`${x.ok ? 'PASS' : 'FAIL'}  ${x.name}${x.detail !== '' ? ' — ' + x.detail : ''}`));
   fs.mkdirSync(new URL('../verify/', import.meta.url), { recursive: true });

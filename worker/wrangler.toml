@@ -17,8 +17,18 @@ binding = "AI"
 ALLOW_ORIGIN = "*"   # 独自ドメインを決めたら "https://（ドメイン）" に
 THREADS_TOKEN_ISSUED = "2026-11-29"   # Secret の THREADS_TOKEN を出した日（日本時間）。60日で切れる・24時間たつまで更新できない（worker/src/social.js）。入れ直したら日付も直す
 
+# 受付サーバーを東京（AWS ap-northeast-1）の近くで動かす（2026-12-28・運営者の依頼）。
+# 仙台市など、日本以外からの接続を止めている消防のページを日本から読むため。cron の scheduled には効かないので、
+# scheduled から下の SELF（自分自身）を通して fetch の側（/__poll）で読む。外すときは [placement] と [[services]] を消す
+[placement]
+region = "aws:ap-northeast-1"
+
+[[services]]
+binding = "SELF"
+service = "kaji23-reports"
+
 [triggers]
-crons = ["* * * * *", "17 4 * * *"]   # 毎分、消防本部の出動情報を8ページずつ読む（各ページはおよそ数十分に1回）／毎日、古い報告の明細を削除
+crons = ["* * * * *", "17 4 * * *"]   # 毎分、消防本部の出動情報を8ページずつ読む（各ページは10分に1回まで）／毎日、古い報告の明細を削除
 
 # ログの記録（Cloudflare の画面の Observability で、エラーの中身を見るため。2026-11-23〜）
 # 本番の Error rate が 39.6% と出ていて、原因を調べるのに要る。Free プランは1日20万件まで（毎分の cron と報告の受け付けで1日2万件ほどの見込み）

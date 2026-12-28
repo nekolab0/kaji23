@@ -20,7 +20,7 @@
 | 東京消防庁（23区の58署のページ・日次速報） | GitHub Actions `daily.yml` | 毎朝 日本時間6:23 | 動作中 |
 | 報道（Google ニュースの検索 RSS。全国・47都道府県・23区） | GitHub Actions `daily.yml` | 約30分ごと | 動作中 |
 | 報道の検索の記録（2026-11-22〜） | GitHub Actions `daily.yml`（報道の取得のたび） | 約30分ごと | `data/raw/news_queries.json` に検索ごとの記事数（100件＝頭打ち）・取得失敗を残す。`ops/metrics/latest.md` の「報道の検索の取りこぼし」に出る |
-| 消防本部の出動情報ページ（`worker/src/official.js`・`sources_auto.js` の一覧、79ページ） | 受付サーバー（Cloudflare Workers） | 毎分8ページずつ。3回続けて読めないページは間引く（30分→…→最長6時間、2026-11-17〜） | 動作中と見ている。2026-11-17 から、毎回の生成で `verify/sources_status.json` に読み取り状況を残し、`ops/metrics/latest.md` に「読めている／全体」を出す（最初の記録ができたかは**不明**。マージ後の生成で確かめる） |
+| 消防本部の出動情報ページ（`worker/src/official.js`・`sources_auto.js` の一覧、79ページ） | 受付サーバー（Cloudflare Workers。2026-12-28〜 東京の近くで動かす `[placement]`） | 毎分8ページずつ。**1ページは10分に1回まで**（2026-12-28〜）。3回続けて読めないページは間引く（30分→…→最長6時間、2026-11-17〜） | 動作中と見ている。2026-11-17 から、毎回の生成で `verify/sources_status.json` に読み取り状況を残し、`ops/metrics/latest.md` に「読めている／全体」を出す（最初の記録ができたかは**不明**。マージ後の生成で確かめる） |
 | 火災メール（市町村・消防本部の配信） | 受付サーバー（Cloudflare Email Routing → `worker/src/mail.js`） | 届くたび | 仕組みは実装済み。Email Routing の設定状況と、実際に届いている件数は**不明** |
 | 案内ダイヤルへの自動電話（Twilio ＋ Workers AI の文字起こし） | 受付サーバー `worker/src/phone.js` | きっかけがあるときだけ | 実装済み。Twilio の Secret が未登録のため**止まっている**（2026-11-11 時点。その後は不明） |
 | X の投稿（口コミ・未確認として表示） | 受付サーバー `worker/src/xposts.js` | 火事が起きている町だけ | 実装済み。`X_BEARER` を登録するまで動かない。登録の有無は**不明** |
