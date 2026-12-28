@@ -17,6 +17,7 @@ for (const u of urls) {
     o.status = r.status; o.final = r.url;
     const html = decode(await r.arrayBuffer(), r.headers.get('content-type'));
     o.size = html.length;
+    if (r.status >= 400) { o.body = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 800); o.server = r.headers.get('server'); }
     const lines = htmlText(html);
     o.lines = lines.filter(l => /火災|火事|出動|鎮火|\d{1,2}[月/]\d{1,2}|\d{1,2}[時:]\d{2}/.test(l)).slice(0, 60).map(l => l.slice(0, 160));
     o.links = [...html.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m => [m[1], m[2].replace(/<[^>]+>/g, '').trim().slice(0, 50)])
