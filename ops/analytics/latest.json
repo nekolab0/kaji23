@@ -1,21 +1,16 @@
 {
- "fetchedAt": "2026-12-27T02:22+00:00",
+ "fetchedAt": "2026-12-28T02:51+00:00",
  "range": [
-  "2026-12-20",
-  "2026-12-26"
+  "2026-12-21",
+  "2026-12-27"
  ],
- "pageviews_7d": 1586,
- "visits_7d": 1302,
+ "pageviews_7d": 1636,
+ "visits_7d": 1343,
  "daily": [
   {
-   "date": "2026-12-20",
-   "pageviews": 219,
-   "visits": 167
-  },
-  {
    "date": "2026-12-21",
-   "pageviews": 215,
-   "visits": 169
+   "pageviews": 214,
+   "visits": 168
   },
   {
    "date": "2026-12-22",
@@ -34,55 +29,55 @@
   },
   {
    "date": "2026-12-25",
-   "pageviews": 188,
+   "pageviews": 187,
    "visits": 138
   },
   {
    "date": "2026-12-26",
    "pageviews": 243,
    "visits": 230
+  },
+  {
+   "date": "2026-12-27",
+   "pageviews": 271,
+   "visits": 209
   }
  ],
  "top_paths": [
   {
    "path": "/town.html",
-   "pageviews": 238,
-   "visits": 198
+   "pageviews": 228,
+   "visits": 190
   },
   {
    "path": "/",
-   "pageviews": 106,
-   "visits": 106
+   "pageviews": 101,
+   "visits": 101
   },
   {
    "path": "/map.html",
-   "pageviews": 74,
-   "visits": 36
+   "pageviews": 92,
+   "visits": 48
   },
   {
    "path": "/f-n-1d32yxd.html",
-   "pageviews": 67,
-   "visits": 67
-  },
-  {
-   "path": "/index.html",
-   "pageviews": 60,
-   "visits": 7
+   "pageviews": 69,
+   "visits": 69
   },
   {
    "path": "/fire.html",
-   "pageviews": 53,
-   "visits": 26
+   "pageviews": 59,
+   "visits": 27
   },
   {
-   "path": "/f-n-1ucydgv.html",
-   "pageviews": 30,
-   "visits": 30
+   "path": "/index.html",
+   "pageviews": 55,
+   "visits": 10
   },
   {
-   "path": "/f-n-1jdjrn6.html",
-   "pageviews": 21,
-   "visits": 21
+   "path": "/p-%E5%A4%A7%E9%98%AA%E5%BA%9C.html",
+   "pageviews": 24,
+   "visits": 23
   },
   {
    "path": "/ota.html",
@@ -90,34 +85,29 @@
    "visits": 20
   },
   {
-   "path": "/p-%E5%A4%A7%E9%98%AA%E5%BA%9C.html",
-   "pageviews": 20,
+   "path": "/f-o-mgcqysf.html",
+   "pageviews": 19,
+   "visits": 19
+  },
+  {
+   "path": "/c-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82.html",
+   "pageviews": 19,
    "visits": 19
   },
   {
    "path": "/p-%E6%9D%B1%E4%BA%AC%E9%83%BD.html",
-   "pageviews": 18,
-   "visits": 13
-  },
-  {
-   "path": "/c-%E5%8C%97%E6%B5%B7%E9%81%93-%E6%9C%AD%E5%B9%8C%E5%B8%82.html",
    "pageviews": 17,
-   "visits": 17
-  },
-  {
-   "path": "/f-n-15n040b.html",
-   "pageviews": 13,
-   "visits": 13
+   "visits": 14
   },
   {
    "path": "/f-n-1gje3gd.html",
-   "pageviews": 12,
-   "visits": 12
+   "pageviews": 14,
+   "visits": 14
   },
   {
-   "path": "/f-o-54mezum.html",
-   "pageviews": 11,
-   "visits": 11
+   "path": "/g-kajidoko.html",
+   "pageviews": 12,
+   "visits": 7
   },
   {
    "path": "/f-n-13f7juo.html",
@@ -125,37 +115,32 @@
    "visits": 10
   },
   {
-   "path": "/f-n-x76aje1.html",
-   "pageviews": 10,
-   "visits": 10
-  },
-  {
-   "path": "/f-n-srpa6o1.html",
-   "pageviews": 10,
-   "visits": 10
-  },
-  {
-   "path": "/p-%E5%AF%8C%E5%B1%B1%E7%9C%8C.html",
-   "pageviews": 9,
-   "visits": 8
-  },
-  {
-   "path": "/c-%E6%9D%B1%E4%BA%AC%E9%83%BD-%E7%AB%8B%E5%B7%9D%E5%B8%82.html",
-   "pageviews": 9,
-   "visits": 4
+   "path": "/f-o-54mezum.html",
+   "pageviews": 11,
+   "visits": 11
   },
   {
    "path": "/f-o-jj8dq86.html",
-   "pageviews": 8,
-   "visits": 8
+   "pageviews": 9,
+   "visits": 9
+  },
+  {
+   "path": "/f-n-x76aje1.html",
+   "pageviews": 9,
+   "visits": 9
   },
   {
    "path": "/f-n-q3td1m1.html",
+   "pageviews": 9,
+   "visits": 9
+  },
+  {
+   "path": "/f-n-1xrkmfk.html",
    "pageviews": 8,
    "visits": 8
   },
   {
-   "path": "/f-o-wfgzf2x.html",
+   "path": "/f-n-srpa6o1.html",
    "pageviews": 8,
    "visits": 8
   },
@@ -165,19 +150,9 @@
    "visits": 8
   },
   {
-   "path": "/f-n-1xrkmfk.html",
-   "pageviews": 8,
-   "visits": 8
-  },
-  {
    "path": "/f-n-1rhgmoc.html",
    "pageviews": 8,
    "visits": 8
-  },
-  {
-   "path": "/f-n-17j3yku.html",
-   "pageviews": 7,
-   "visits": 7
   },
   {
    "path": "/f-o-xpug8km.html",
@@ -185,60 +160,85 @@
    "visits": 7
   },
   {
-   "path": "/f-n-4ncbki1.html",
+   "path": "/c-%E5%B1%B1%E5%BD%A2%E7%9C%8C-%E5%B1%B1%E5%BD%A2%E5%B8%82.html",
+   "pageviews": 7,
+   "visits": 6
+  },
+  {
+   "path": "/f-n-17j3yku.html",
+   "pageviews": 7,
+   "visits": 7
+  },
+  {
+   "path": "/f-o-hfgheyr.html",
+   "pageviews": 7,
+   "visits": 7
+  },
+  {
+   "path": "/f-n-wkttpb1.html",
+   "pageviews": 6,
+   "visits": 5
+  },
+  {
+   "path": "/p-%E5%9F%BC%E7%8E%89%E7%9C%8C.html",
    "pageviews": 6,
    "visits": 6
   },
   {
-   "path": "/g-cause.html",
+   "path": "/c-%E5%A4%A7%E9%98%AA%E5%BA%9C-%E5%B2%AC%E7%94%BA.html",
    "pageviews": 6,
-   "visits": 5
+   "visits": 6
+  },
+  {
+   "path": "/fuji3d/",
+   "pageviews": 6,
+   "visits": 6
   }
  ],
  "top_referers": [
   {
    "host": "",
-   "pageviews": 847
+   "pageviews": 923
   },
   {
    "host": "kajisoku.jp",
-   "pageviews": 284
+   "pageviews": 293
   },
   {
    "host": "t.co",
-   "pageviews": 168
+   "pageviews": 170
   },
   {
    "host": "www.bing.com",
-   "pageviews": 84
-  },
-  {
-   "host": "l.threads.com",
-   "pageviews": 80
+   "pageviews": 92
   },
   {
    "host": "www.facebook.com",
-   "pageviews": 55
+   "pageviews": 47
+  },
+  {
+   "host": "l.threads.com",
+   "pageviews": 43
   },
   {
    "host": "m.facebook.com",
-   "pageviews": 33
+   "pageviews": 27
   },
   {
    "host": "search.yahoo.co.jp",
-   "pageviews": 12
+   "pageviews": 16
+  },
+  {
+   "host": "m.baidu.com",
+   "pageviews": 7
   },
   {
    "host": "chatgpt.com",
    "pageviews": 6
   },
   {
-   "host": "m.baidu.com",
-   "pageviews": 4
-  },
-  {
    "host": "duckduckgo.com",
-   "pageviews": 3
+   "pageviews": 4
   },
   {
    "host": "bing.com",
@@ -246,10 +246,6 @@
   },
   {
    "host": "www.google.com",
-   "pageviews": 2
-  },
-  {
-   "host": "lm.facebook.com",
    "pageviews": 2
   },
   {
@@ -261,7 +257,7 @@
    "pageviews": 1
   },
   {
-   "host": "go.bsky.app",
+   "host": "lm.facebook.com",
    "pageviews": 1
   }
  ],
@@ -281,10 +277,10 @@
      "visits": 44
     },
     {
-     "date": "2026-12-20",
+     "date": "2026-12-27",
      "host": "",
-     "pageviews": 27,
-     "visits": 27
+     "pageviews": 18,
+     "visits": 18
     },
     {
      "date": "2026-12-26",
@@ -329,13 +325,13 @@
      "visits": 0
     },
     {
-     "date": "2026-12-20",
+     "date": "2026-12-23",
      "host": "kajisoku.jp",
-     "pageviews": 7,
+     "pageviews": 5,
      "visits": 0
     },
     {
-     "date": "2026-12-23",
+     "date": "2026-12-27",
      "host": "kajisoku.jp",
      "pageviews": 5,
      "visits": 0
@@ -345,6 +341,12 @@
      "host": "kajisoku.jp",
      "pageviews": 3,
      "visits": 0
+    },
+    {
+     "date": "2026-12-27",
+     "host": "search.yahoo.co.jp",
+     "pageviews": 1,
+     "visits": 1
     },
     {
      "date": "2026-12-26",
@@ -359,32 +361,32 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "CN",
-     "pageviews": 96,
-     "visits": 96
+     "pageviews": 79,
+     "visits": 79
     },
     {
      "browser": "Unknown",
      "os": "Unknown",
      "device": "desktop",
      "country": "US",
-     "pageviews": 66,
-     "visits": 66
+     "pageviews": 70,
+     "visits": 70
     },
     {
      "browser": "MobileSafari",
      "os": "iOS",
      "device": "mobile",
      "country": "JP",
-     "pageviews": 15,
-     "visits": 15
+     "pageviews": 20,
+     "visits": 20
     },
     {
      "browser": "Chrome",
      "os": "Windows",
      "device": "desktop",
      "country": "CN",
-     "pageviews": 12,
-     "visits": 12
+     "pageviews": 9,
+     "visits": 9
     },
     {
      "browser": "Edge",
@@ -399,19 +401,19 @@
      "os": "Android",
      "device": "mobile",
      "country": "JP",
-     "pageviews": 2,
-     "visits": 2
+     "pageviews": 4,
+     "visits": 4
     },
     {
-     "browser": "SamsungInternet",
-     "os": "Android",
+     "browser": "Unknown",
+     "os": "Unknown",
      "device": "mobile",
      "country": "JP",
      "pageviews": 1,
      "visits": 1
     },
     {
-     "browser": "ChromeMobileWebview",
+     "browser": "SamsungInternet",
      "os": "Android",
      "device": "mobile",
      "country": "JP",
@@ -431,6 +433,12 @@
   "/fire.html": {
    "by_day_ref": [
     {
+     "date": "2026-12-27",
+     "host": "kajisoku.jp",
+     "pageviews": 11,
+     "visits": 0
+    },
+    {
      "date": "2026-12-23",
      "host": "kajisoku.jp",
      "pageviews": 8,
@@ -441,12 +449,6 @@
      "host": "t.co",
      "pageviews": 6,
      "visits": 6
-    },
-    {
-     "date": "2026-12-20",
-     "host": "kajisoku.jp",
-     "pageviews": 6,
-     "visits": 0
     },
     {
      "date": "2026-12-21",
@@ -503,6 +505,12 @@
      "visits": 2
     },
     {
+     "date": "2026-12-27",
+     "host": "",
+     "pageviews": 2,
+     "visits": 2
+    },
+    {
      "date": "2026-12-22",
      "host": "",
      "pageviews": 1,
@@ -511,12 +519,6 @@
     {
      "date": "2026-12-23",
      "host": "search.yahoo.co.jp",
-     "pageviews": 1,
-     "visits": 1
-    },
-    {
-     "date": "2026-12-20",
-     "host": "t.co",
      "pageviews": 1,
      "visits": 1
     },
@@ -545,8 +547,16 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "US",
-     "pageviews": 5,
-     "visits": 5
+     "pageviews": 6,
+     "visits": 6
+    },
+    {
+     "browser": "Chrome",
+     "os": "MacOSX",
+     "device": "desktop",
+     "country": "JP",
+     "pageviews": 1,
+     "visits": 1
     },
     {
      "browser": "MobileSafari",
@@ -599,11 +609,11 @@
    "visits": 117
   },
   {
-   "date": "2026-12-20",
-   "country": "JP",
-   "browser": "MobileSafari",
-   "pageviews": 70,
-   "visits": 30
+   "date": "2026-12-27",
+   "country": "CN",
+   "browser": "Unknown",
+   "pageviews": 74,
+   "visits": 74
   },
   {
    "date": "2026-12-23",
@@ -611,6 +621,13 @@
    "browser": "MobileSafari",
    "pageviews": 62,
    "visits": 40
+  },
+  {
+   "date": "2026-12-27",
+   "country": "JP",
+   "browser": "MobileSafari",
+   "pageviews": 61,
+   "visits": 35
   },
   {
    "date": "2026-12-21",
@@ -653,13 +670,6 @@
    "browser": "Edge",
    "pageviews": 38,
    "visits": 18
-  },
-  {
-   "date": "2026-12-20",
-   "country": "JP",
-   "browser": "Unknown",
-   "pageviews": 36,
-   "visits": 32
   },
   {
    "date": "2026-12-22",
@@ -711,18 +721,11 @@
    "visits": 24
   },
   {
-   "date": "2026-12-20",
+   "date": "2026-12-27",
    "country": "JP",
-   "browser": "ChromeMobileWebview",
-   "pageviews": 28,
-   "visits": 21
-  },
-  {
-   "date": "2026-12-20",
-   "country": "CN",
-   "browser": "Unknown",
+   "browser": "Edge",
    "pageviews": 26,
-   "visits": 26
+   "visits": 8
   },
   {
    "date": "2026-12-26",
@@ -737,6 +740,13 @@
    "browser": "Chrome",
    "pageviews": 25,
    "visits": 25
+  },
+  {
+   "date": "2026-12-24",
+   "country": "JP",
+   "browser": "MobileSafari",
+   "pageviews": 24,
+   "visits": 15
   },
   {
    "date": "2026-12-25",
@@ -760,11 +770,18 @@
    "visits": 23
   },
   {
-   "date": "2026-12-24",
+   "date": "2026-12-27",
    "country": "JP",
-   "browser": "MobileSafari",
-   "pageviews": 24,
-   "visits": 15
+   "browser": "ChromeMobile",
+   "pageviews": 22,
+   "visits": 13
+  },
+  {
+   "date": "2026-12-27",
+   "country": "US",
+   "browser": "Unknown",
+   "pageviews": 22,
+   "visits": 22
   },
   {
    "date": "2026-12-22",
@@ -772,6 +789,13 @@
    "browser": "Chrome",
    "pageviews": 21,
    "visits": 21
+  },
+  {
+   "date": "2026-12-27",
+   "country": "JP",
+   "browser": "Safari",
+   "pageviews": 18,
+   "visits": 11
   },
   {
    "date": "2026-12-22",
@@ -809,13 +833,6 @@
    "visits": 13
   },
   {
-   "date": "2026-12-20",
-   "country": "JP",
-   "browser": "ChromeMobile",
-   "pageviews": 15,
-   "visits": 14
-  },
-  {
    "date": "2026-12-21",
    "country": "JP",
    "browser": "Chrome",
@@ -830,13 +847,6 @@
    "visits": 15
   },
   {
-   "date": "2026-12-21",
-   "country": "JP",
-   "browser": "ChromeMobileWebview",
-   "pageviews": 14,
-   "visits": 11
-  },
-  {
    "date": "2026-12-24",
    "country": "JP",
    "browser": "Unknown",
@@ -849,6 +859,13 @@
    "browser": "ChromeMobile",
    "pageviews": 14,
    "visits": 9
+  },
+  {
+   "date": "2026-12-21",
+   "country": "JP",
+   "browser": "ChromeMobileWebview",
+   "pageviews": 14,
+   "visits": 11
   },
   {
    "date": "2026-12-22",
@@ -879,6 +896,27 @@
    "visits": 3
   },
   {
+   "date": "2026-12-27",
+   "country": "JP",
+   "browser": "Unknown",
+   "pageviews": 11,
+   "visits": 10
+  },
+  {
+   "date": "2026-12-27",
+   "country": "CN",
+   "browser": "Chrome",
+   "pageviews": 11,
+   "visits": 11
+  },
+  {
+   "date": "2026-12-27",
+   "country": "JP",
+   "browser": "ChromeMobileWebview",
+   "pageviews": 11,
+   "visits": 10
+  },
+  {
    "date": "2026-12-26",
    "country": "JP",
    "browser": "ChromeMobile",
@@ -900,13 +938,6 @@
    "visits": 7
   },
   {
-   "date": "2026-12-20",
-   "country": "US",
-   "browser": "Unknown",
-   "pageviews": 10,
-   "visits": 10
-  },
-  {
    "date": "2026-12-23",
    "country": "US",
    "browser": "Chrome",
@@ -921,13 +952,6 @@
    "visits": 6
   },
   {
-   "date": "2026-12-20",
-   "country": "US",
-   "browser": "Chrome",
-   "pageviews": 8,
-   "visits": 8
-  },
-  {
    "date": "2026-12-25",
    "country": "JP",
    "browser": "Chrome",
@@ -942,13 +966,6 @@
    "visits": 6
   },
   {
-   "date": "2026-12-24",
-   "country": "US",
-   "browser": "Chrome",
-   "pageviews": 6,
-   "visits": 6
-  },
-  {
    "date": "2026-12-26",
    "country": "JP",
    "browser": "ChromeMobileWebview",
@@ -956,11 +973,32 @@
    "visits": 5
   },
   {
-   "date": "2026-12-20",
-   "country": "JP",
+   "date": "2026-12-24",
+   "country": "US",
    "browser": "Chrome",
    "pageviews": 6,
    "visits": 6
+  },
+  {
+   "date": "2026-12-23",
+   "country": "JP",
+   "browser": "Unknown",
+   "pageviews": 5,
+   "visits": 5
+  },
+  {
+   "date": "2026-12-23",
+   "country": "US",
+   "browser": "MobileSafari",
+   "pageviews": 5,
+   "visits": 5
+  },
+  {
+   "date": "2026-12-26",
+   "country": "US",
+   "browser": "Chrome",
+   "pageviews": 5,
+   "visits": 5
   },
   {
    "date": "2026-12-25",
@@ -971,30 +1009,23 @@
   },
   {
    "date": "2026-12-23",
-   "country": "US",
-   "browser": "MobileSafari",
-   "pageviews": 5,
-   "visits": 5
-  },
-  {
-   "date": "2026-12-23",
-   "country": "JP",
-   "browser": "Unknown",
-   "pageviews": 5,
-   "visits": 5
-  },
-  {
-   "date": "2026-12-26",
-   "country": "US",
-   "browser": "Chrome",
-   "pageviews": 5,
-   "visits": 5
-  },
-  {
-   "date": "2026-12-23",
    "country": "JP",
    "browser": "SamsungInternet",
    "pageviews": 5,
+   "visits": 4
+  },
+  {
+   "date": "2026-12-24",
+   "country": "US",
+   "browser": "ChromeMobile",
+   "pageviews": 4,
+   "visits": 4
+  },
+  {
+   "date": "2026-12-26",
+   "country": "JP",
+   "browser": "Chrome",
+   "pageviews": 4,
    "visits": 4
   },
   {
@@ -1005,53 +1036,11 @@
    "visits": 4
   },
   {
-   "date": "2026-12-20",
-   "country": "SE",
-   "browser": "MobileSafari",
-   "pageviews": 4,
-   "visits": 4
-  },
-  {
-   "date": "2026-12-20",
-   "country": "CN",
-   "browser": "Chrome",
-   "pageviews": 4,
-   "visits": 4
-  },
-  {
    "date": "2026-12-24",
    "country": "SE",
    "browser": "Chrome",
    "pageviews": 4,
    "visits": 4
-  },
-  {
-   "date": "2026-12-20",
-   "country": "US",
-   "browser": "MobileSafari",
-   "pageviews": 4,
-   "visits": 4
-  },
-  {
-   "date": "2026-12-26",
-   "country": "JP",
-   "browser": "Chrome",
-   "pageviews": 4,
-   "visits": 4
-  },
-  {
-   "date": "2026-12-24",
-   "country": "US",
-   "browser": "ChromeMobile",
-   "pageviews": 4,
-   "visits": 4
-  },
-  {
-   "date": "2026-12-23",
-   "country": "JP",
-   "browser": "Safari",
-   "pageviews": 3,
-   "visits": 2
   },
   {
    "date": "2026-12-23",
@@ -1061,8 +1050,8 @@
    "visits": 3
   },
   {
-   "date": "2026-12-22",
-   "country": "US",
+   "date": "2026-12-26",
+   "country": "JP",
    "browser": "Edge",
    "pageviews": 3,
    "visits": 3
@@ -1075,18 +1064,25 @@
    "visits": 3
   },
   {
-   "date": "2026-12-20",
+   "date": "2026-12-22",
    "country": "US",
-   "browser": "ChromeMobile",
+   "browser": "Edge",
    "pageviews": 3,
    "visits": 3
   },
   {
-   "date": "2026-12-26",
-   "country": "JP",
-   "browser": "Edge",
+   "date": "2026-12-27",
+   "country": "US",
+   "browser": "Chrome",
    "pageviews": 3,
    "visits": 3
+  },
+  {
+   "date": "2026-12-23",
+   "country": "JP",
+   "browser": "Safari",
+   "pageviews": 3,
+   "visits": 2
   },
   {
    "date": "2026-12-24",
@@ -1096,23 +1092,51 @@
    "visits": 2
   },
   {
-   "date": "2026-12-23",
-   "country": "FR",
-   "browser": "MobileSafari",
-   "pageviews": 2,
-   "visits": 1
+   "date": "2026-12-27",
+   "country": "JP",
+   "browser": "Chrome",
+   "pageviews": 3,
+   "visits": 3
   },
   {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "country": "SE",
-   "browser": "MobileSafari",
+   "browser": "Chrome",
    "pageviews": 2,
    "visits": 2
   },
   {
-   "date": "2026-12-22",
-   "country": "US",
-   "browser": "MobileSafari",
+   "date": "2026-12-25",
+   "country": "CN",
+   "browser": "Chrome",
+   "pageviews": 2,
+   "visits": 2
+  },
+  {
+   "date": "2026-12-24",
+   "country": "JP",
+   "browser": "Safari",
+   "pageviews": 2,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-27",
+   "country": "DE",
+   "browser": "ChromeMobile",
+   "pageviews": 2,
+   "visits": 2
+  },
+  {
+   "date": "2026-12-27",
+   "country": "SE",
+   "browser": "Chrome",
+   "pageviews": 2,
+   "visits": 2
+  },
+  {
+   "date": "2026-12-27",
+   "country": "IE",
+   "browser": "ChromeMobile",
    "pageviews": 2,
    "visits": 2
   },
@@ -1125,22 +1149,22 @@
   },
   {
    "date": "2026-12-24",
-   "country": "JP",
-   "browser": "Safari",
+   "country": "IE",
+   "browser": "Chrome",
    "pageviews": 2,
-   "visits": 1
+   "visits": 2
   },
   {
-   "date": "2026-12-25",
-   "country": "CN",
-   "browser": "Chrome",
+   "date": "2026-12-27",
+   "country": "US",
+   "browser": "ChromeMobile",
    "pageviews": 2,
    "visits": 2
   },
   {
    "date": "2026-12-22",
    "country": "SE",
-   "browser": "Chrome",
+   "browser": "MobileSafari",
    "pageviews": 2,
    "visits": 2
   },
@@ -1152,28 +1176,7 @@
    "visits": 2
   },
   {
-   "date": "2026-12-20",
-   "country": "SE",
-   "browser": "Chrome",
-   "pageviews": 2,
-   "visits": 2
-  },
-  {
-   "date": "2026-12-24",
-   "country": "IE",
-   "browser": "Chrome",
-   "pageviews": 2,
-   "visits": 2
-  },
-  {
-   "date": "2026-12-20",
-   "country": "IE",
-   "browser": "Edge",
-   "pageviews": 2,
-   "visits": 2
-  },
-  {
-   "date": "2026-12-23",
+   "date": "2026-12-22",
    "country": "SE",
    "browser": "Chrome",
    "pageviews": 2,
@@ -1181,57 +1184,22 @@
   },
   {
    "date": "2026-12-22",
-   "country": "CN",
-   "browser": "Chrome",
-   "pageviews": 1,
+   "country": "US",
+   "browser": "MobileSafari",
+   "pageviews": 2,
+   "visits": 2
+  },
+  {
+   "date": "2026-12-23",
+   "country": "FR",
+   "browser": "MobileSafari",
+   "pageviews": 2,
    "visits": 1
   },
   {
    "date": "2026-12-25",
    "country": "JP",
    "browser": "ChromeDerivative",
-   "pageviews": 1,
-   "visits": 1
-  },
-  {
-   "date": "2026-12-22",
-   "country": "US",
-   "browser": "ChromeMobile",
-   "pageviews": 1,
-   "visits": 1
-  },
-  {
-   "date": "2026-12-26",
-   "country": "JP",
-   "browser": "SamsungInternet",
-   "pageviews": 1,
-   "visits": 1
-  },
-  {
-   "date": "2026-12-26",
-   "country": "FR",
-   "browser": "Chrome",
-   "pageviews": 1,
-   "visits": 1
-  },
-  {
-   "date": "2026-12-20",
-   "country": "JP",
-   "browser": "SamsungInternet",
-   "pageviews": 1,
-   "visits": 1
-  },
-  {
-   "date": "2026-12-24",
-   "country": "GB",
-   "browser": "SamsungInternet",
-   "pageviews": 1,
-   "visits": 1
-  },
-  {
-   "date": "2026-12-23",
-   "country": "JP",
-   "browser": "Silk",
    "pageviews": 1,
    "visits": 1
   },
@@ -1243,9 +1211,30 @@
    "visits": 1
   },
   {
-   "date": "2026-12-22",
+   "date": "2026-12-26",
    "country": "JP",
-   "browser": "ChromeDerivative",
+   "browser": "SamsungInternet",
+   "pageviews": 1,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-22",
+   "country": "US",
+   "browser": "ChromeMobile",
+   "pageviews": 1,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-23",
+   "country": "JP",
+   "browser": "Silk",
+   "pageviews": 1,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-22",
+   "country": "CN",
+   "browser": "Chrome",
    "pageviews": 1,
    "visits": 1
   },
@@ -1253,6 +1242,34 @@
    "date": "2026-12-22",
    "country": "JP",
    "browser": "Safari",
+   "pageviews": 1,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-27",
+   "country": "US",
+   "browser": "MobileSafari",
+   "pageviews": 1,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-26",
+   "country": "FR",
+   "browser": "Chrome",
+   "pageviews": 1,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-24",
+   "country": "GB",
+   "browser": "SamsungInternet",
+   "pageviews": 1,
+   "visits": 1
+  },
+  {
+   "date": "2026-12-22",
+   "country": "JP",
+   "browser": "ChromeDerivative",
    "pageviews": 1,
    "visits": 1
   }

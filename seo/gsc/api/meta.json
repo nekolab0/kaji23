@@ -1,22 +1,22 @@
 {
- "fetchedAt": "2026-12-27T11:22+09:00",
+ "fetchedAt": "2026-12-28T11:51+09:00",
  "property": "sc-domain:kajisoku.jp",
  "range28d": [
-  "2026-11-28",
-  "2026-12-25"
+  "2026-11-29",
+  "2026-12-26"
  ],
- "sitemapUrls": 280,
+ "sitemapUrls": 284,
  "sitemapUrlsByKind": {
-  "main": 63,
+  "main": 64,
   "dial": 47,
   "pref": 47,
-  "city": 123
+  "city": 126
  },
- "inspectedUrls": 280,
+ "inspectedUrls": 284,
  "coverage": {
-  "送信して登録されました": 43,
-  "URL が Google に認識されていません": 78,
-  "検出 - インデックス未登録": 154,
+  "送信して登録されました": 46,
+  "URL が Google に認識されていません": 132,
+  "検出 - インデックス未登録": 101,
   "クロール済み - インデックス未登録": 5
  },
  "submittedSitemaps": [
@@ -32,7 +32,7 @@
   {
    "path": "https://kajisoku.jp/sitemap.xml",
    "lastSubmitted": "2026-12-16T08:08:28.019Z",
-   "lastDownloaded": "2026-12-26T14:43:38.111Z",
+   "lastDownloaded": "2026-12-27T12:57:31.132Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
@@ -59,7 +59,7 @@
     {
      "path": "https://kajisoku.jp/sitemap-main.xml",
      "lastSubmitted": null,
-     "lastDownloaded": "2026-12-26T04:30:33.112Z",
+     "lastDownloaded": "2026-12-27T06:27:56.210Z",
      "isPending": false,
      "errors": "0",
      "warnings": "0",
@@ -68,7 +68,7 @@
     {
      "path": "https://kajisoku.jp/sitemap-pref.xml",
      "lastSubmitted": null,
-     "lastDownloaded": "2026-12-26T05:19:44.699Z",
+     "lastDownloaded": "2026-12-27T06:51:14.332Z",
      "isPending": false,
      "errors": "0",
      "warnings": "0",
@@ -79,7 +79,7 @@
   {
    "path": "https://kajisoku.jp/sitemap-pref.xml",
    "lastSubmitted": "2026-12-16T08:08:24.696Z",
-   "lastDownloaded": "2026-12-26T05:19:44.699Z",
+   "lastDownloaded": "2026-12-27T06:51:14.332Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
@@ -97,13 +97,13 @@
   {
    "path": "https://kajisoku.jp/sitemap-main.xml",
    "lastSubmitted": "2026-12-16T08:08:03.874Z",
-   "lastDownloaded": "2026-12-26T04:30:33.112Z",
+   "lastDownloaded": "2026-12-27T06:27:56.210Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
    "submittedUrls": 63
   }
  ],
- "inspectedToday": 280,
+ "inspectedToday": 284,
  "inspectionStopped": null
 }
