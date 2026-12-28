@@ -279,3 +279,16 @@
 - **Watch Duty・Citizen**：アプリのストアの更新の説明は「改善と修正」だけで、新しい機能は確かめられなかった（https://apps.apple.com/us/app/watch-duty-wildfire-floods/id1574452924 ・ https://play.google.com/store/apps/details?id=sp0n.citizen&hl=en_US ）
 
 **kaji.news**：今週もページは開いていない（規約で自動取得が禁止）。検索で出たのは12月上旬に確かめた e-Stat の掲載だけで、変化は**不明**。
+
+## 20. 週次の「外を見る」で確かめたこと（2026-12-28）
+- **1月のコアアップデート**：12/16 22:51 UTC にダッシュボードで予告（「2027年1月に出す」・日はなし）。Google の説明は「新しさ（freshness）を含めて、内容の評価のしかたを良くする。とくに長く複雑な質問のとき」。12/27 のダッシュボードの写しでは「お知らせ」のままで、**まだ始まっていない**（12/28 の状態は**不明**）（https://www.seroundtable.com/google-preannounces-january-2027-core-update-42786.html ・ https://status.search.google.com/summary ）
+- **新しさの評価（Google の文書。PPC Land・SEJ の引用）**：ランキングの仕組みの案内（12/1 更新）に「新しい情報が期待される検索には、新しい内容を出す仕組みがある」。評価ガイド（12/10 版）は「新しい情報が要る検索では、最新の情報のあるページだけが高い評価」、偽りの日付のページは Low／Lowest、「ページを更新しただけでは高い品質にならない」。中身が大きく変わらないのに日付を変えない（https://ppc.land/google-schedules-a-third-core-update-in-three-months-this-time-on-freshness/ ・ https://searchenginejournal.com/seo-pulse-two-core-updates-rank-check-wall-ga4-ai-report/602061 ）。火事速では、火事のページの lastmod・更新日が中身の変化のときだけ動くかを確かめる（backlog 4.5）
+- **Search Console・GA4**：AI による概要・AI モードからのクリックが数えられるようになった（GA4 は 12/10・Search Console の API は 12/9。データは 2026-05-18 から）（同 SEJ）
+- **検索結果の4ページ目以降**：12/16 から、ログインしていないと4ページ目以降が見られない（順位の計測の会社の報告。Google の発表ではない）（同 SEJ）。火事速の表示は平均40〜90位の語が多く、外の順位計測は当てにしない
+- **Google の「お気に入り」（12/1）**：「優先するソース」と Discover の「フォロー」をまとめ、トップニュース・AI による概要・AI モード・Discover で上に出す。今年の利用は7倍以上、そのサイトを開く割合は2倍（Google の発表）。サイトの側の登録はなく、使う人が選ぶ（https://9to5google.com/2026/12/01/google-search-ai-favorites/ ）
+- **ウェザーニュースの投稿（11/1 の記事）**：1年（2025/11〜2026/10）で 1,913万9,494通。「リポートは普通の空でOK」と、特別なことがなくても送れると書く。ハートを送り合う「ソラトモ」、毎日送った人の皆勤賞（https://weathernews.jp/news/202610/270141/ ）
+- **Watch Duty（2026-02-19 の発表）**：消防の業務ソフト Tablet Command（1,500機関）から、機関が自分で選んで初動の情報を Watch Duty に送れる連携を春から。Watch Duty は年に1,600万人以上が使うと言う（https://www.watchduty.org/blog/watch-duty-tablet-command-public-safety-information-emergencies ）
+- **PulsePoint**：「What's New」の最新は 2025-06（出動中の車両の位置を地図に出す v4.24）で、新しい機能は確かめられなかった（https://www.pulsepoint.org/whats-new ）
+- **米国の地域ニュース（Nieman Lab 11/23・Similarweb の推計）**：7〜9月に訪問が5〜11割増えたサイトの理由は、1本の追悼記事、無料の訃報、警察の記録の週のまとめ、自治体の発表の転載、山火事の連続など。検索から来た人の滞在は平均26秒、ニュースレターからは3.5分以上（https://www.niemanlab.org/2026/11/newsletters-obits-and-the-worlds-longest-yard-sale-how-some-local-news-sites-saw-their-traffic-spike/ ）
+
+**kaji.news**：今週もページは開いていない（規約で自動取得が禁止）。変化は**不明**。
