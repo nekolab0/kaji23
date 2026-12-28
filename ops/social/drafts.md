@@ -43,3 +43,41 @@ https://kajisoku.jp/f-n-5gn4zu1.html?utm_source=mastodon&utm_medium=social&utm_c
 ```
 【火事】12月28日 11:56ごろ、富山県射水市棚田で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
+
+## 島根県出雲市今市町（12月28日 9:39・期限 12月28日 21:39）
+
+**bsky**（リンク：https://kajisoku.jp/f-n-1w29qvq.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+```
+【火事】12月28日 9:39ごろ、島根県出雲市今市町で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #出雲
+```
+
+**misskey**
+```
+【火事】12月28日 9:39ごろ、島根県出雲市今市町で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-1w29qvq.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #出雲
+```
+
+**mastodon**
+```
+【火事】12月28日 9:39ごろ、島根県出雲市今市町で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-1w29qvq.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #出雲
+```
+
+**threads**（リンク：https://kajisoku.jp/f-n-1w29qvq.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月28日 9:39ごろ、島根県出雲市今市町で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+```
+
+**instagram**（画像あり）
+```
+【火事】12月28日 9:39ごろ、島根県出雲市今市町で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #出雲
+```
+
+**facebook**（リンク：https://kajisoku.jp/f-n-1w29qvq.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月28日 9:39ごろ、島根県出雲市今市町で火事（共同住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+```
