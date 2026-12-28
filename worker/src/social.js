@@ -11,7 +11,7 @@
 export const DESTS = ['bsky', 'misskey', 'mastodon', 'threads', 'instagram', 'facebook'];
 // 初期値。SOCIAL_MAX_<DEST>（変数）で変えられる。2週続けて来訪0の配信先は半分にする（docs/growth.md 5章）
 // bsky：8→4（2026-12-10。11/30・12/7・12/10 の7日とも utm つき0・参照元0。E031）
-export const DAILY_MAX = { bsky: 4, misskey: 8, mastodon: 8, threads: 5, instagram: 2, facebook: 3 };
+export const DAILY_MAX = { bsky: 4, misskey: 8, mastodon: 8, threads: 8, instagram: 2, facebook: 3 };
 export const TEXT_MAX = { bsky: 300, misskey: 3000, mastodon: 500, threads: 500, instagram: 2200, facebook: 5000 };
 export const GAP_MIN = 20;            // 同じ配信先で、投稿と投稿の間をこの分数以上あける
 export const MAX_TRIES = 2;           // 送信に失敗した投稿は、この回数までやり直す
