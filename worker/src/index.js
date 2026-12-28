@@ -86,6 +86,7 @@ function cors(env, res) {
 }
 const json = (env, body, status = 200, extra = {}) =>
   cors(env, new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...extra } }));
+export async function pollKey(salt) { return sha256('poll|' + salt); }
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
@@ -265,6 +266,14 @@ export async function handle(request, env, now = new Date()) {
   // サイト（kajisoku.jp）の fire.html に Cloudflare のルートで割り込み、SNS のカードを火事ごとにする
   if (SITE_HOSTS.includes(url.hostname)) return request.method === 'GET' && url.pathname === '/fire.html' ? siteFirePage(request, env, now) : fetch(request);
   if (request.method === 'OPTIONS') return cors(env, new Response(null, { status: 204 }));
+  // 毎分の cron から、自分自身（Service Binding の SELF）を通して呼ぶ口。fetch の側は [placement] で日本の近くで動くので、
+  // 消防本部のページを日本から読める（cron の scheduled は placement が効かない。Cloudflare の説明）。鍵がなければ 404
+  if (request.method === 'POST' && url.pathname === '/__poll') {
+    const salt0 = await ensureSetup(env);
+    if (!salt0 || request.headers.get('X-Poll-Key') !== await pollKey(salt0)) return new Response('not found', { status: 404 });
+    const rep = await pollSources(env, now);
+    return new Response(JSON.stringify({ n: rep.length }), { headers: { 'Content-Type': 'application/json' } });
+  }
   // 受付サーバー（api.kajisoku.jp）は検索結果に出す場所ではない。検索エンジンには読まないよう伝え、
   // トップ（/）に来た人はサイトへ移す（Search Console の「見つかりませんでした（404）」対策）
   // ただし共有用ページ /f/ は X などのカード取得（robots.txt に従う）が読めるように開ける。/f/ 自体は noindex で検索に出さない（2026-11-23）
@@ -571,13 +580,20 @@ export function sourceWaitMs(s) {
   return f < 3 ? 0 : Math.min(30 * 60e3 * 2 ** (f - 3), 6 * 3600e3);
 }
 
+// 1つのページを読む間は、少なくとも10分あける（自治体・消防のサイトに迷惑をかけない。運営者の判断 2026-12-28）
+export const SOURCE_MIN_MS = 10 * 60e3;
+
 // 続けて失敗しているページを、今回読むかどうか
 export function sourceDue(s, now) {
+  if (s && s.last_try) {
+    const gap = now - new Date(s.last_try);
+    if (gap >= 0 && gap < SOURCE_MIN_MS) return false;   // 前に読んでから10分たっていない（時刻が未来・壊れているときは下へ）
+  }
   if (!s || !s.last_try || ((s.fails || 0) < 3)) return true;   // 3回目までは時刻を見ずに毎回読む（時刻が壊れていても止まらない）
   return now - new Date(s.last_try) >= sourceWaitMs(s);
 }
 
-// 1回の実行で読むページ数を絞り、古い順に回す（各ページはおよそ5〜10分に1回）
+// 1回の実行で読むページ数を絞り、古い順に回す（各ページは10分に1回まで。79ページ÷8＝約10分）
 export async function pollSources(env, now = new Date(), fetcher = fetch, perRun = 8) {
   await setup(env);
   const DB = env.DB;
@@ -588,6 +604,8 @@ export async function pollSources(env, now = new Date(), fetcher = fetch, perRun
   const due = SOURCES.filter(src => sourceDue(st[src.id], now))
     .sort((a, b) => String((st[a.id] || {}).last_try || '').localeCompare(String((st[b.id] || {}).last_try || ''))).slice(0, perRun);
   const report = [];
+  // 読む前に「読みに行った時刻」を書く。相手が重くて1回の読み取りが1分を超えても、次の回が同じページを読まない（10分に1回までを守る）
+  for (const src of due) await DB.prepare('INSERT INTO sources (id, last_try) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET last_try = excluded.last_try').bind(src.id, now.toISOString()).run();
   for (const src of due) {
     const s = st[src.id] || {};
     let status = 'ok', items = 0, sample = null;
@@ -687,7 +705,14 @@ export default {
       await env.DB.prepare('DELETE FROM reports WHERE at < ?').bind(new Date(Date.now() - KEEP_REPORT_DAYS * 864e5).toISOString()).run();
       return;
     }
-    await pollSources(env);   // 毎分: 消防本部の出動情報
+    // 毎分: 消防本部の出動情報。SELF があれば、日本の近くで動く fetch の側で読む（なければここで読む）
+    if (env.SELF) {
+      try {
+        const r = await env.SELF.fetch('https://internal.invalid/__poll', { method: 'POST', headers: { 'X-Poll-Key': await pollKey(await ensureSetup(env)) } });
+        console.log(JSON.stringify({ at: 'poll', status: r.status, placement: r.headers.get('cf-placement') || null }));
+        if (r.status !== 200) await pollSources(env);
+      } catch (e) { console.error(JSON.stringify({ at: 'poll', error: String(e && e.message || e).slice(0, 300) })); await pollSources(env); }
+    } else await pollSources(env);
     try { await pollX(env); } catch (e) {}
     try { await phoneTick(env); } catch (e) {}
     try { await pushTick(env); } catch (e) {}
