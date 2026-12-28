@@ -257,14 +257,26 @@ let extra = 0;
     }
     // 一度添えた記事は、早い記事が検索から落ちたあとの回でも新しい id の火事にならない（媒体は3つまでしか残らないので、attached の記録で外す）
     const full = [{ ...prevF[0], sources: ['A', 'C', 'D'].map((name, i) => ({ name, link: 'https://news.google.com/rss/articles/FUX' + i + '?oc=5' })) }];
-    const art = (k, h) => ({ title: '東京都江東区大島で住宅全焼 住民がやけど', link: 'https://news.google.com/rss/articles/' + k + '?oc=5', pubDate: t(h), source: 'B' + k });
-    const run = (its, attached) => { const f = extractFireNewsJP(its, geo, { now, maxAgeHours: 48 });
-      assignNewsIds(f, full, []); dropReattributed(f, full, attached); assignNewsIds(f, full, []); const n = attachFollowups(f, full, null, attached); return [n, f.map(x => x.id)]; };
-    const att = {}, r1 = run([art('D1', 10), art('D2', 3)], att), r2 = run([art('D2', 3)], att), r3 = run([art('D2', 3)], {});
-    const r4 = run([art('D2', 3), art('D3', 2)], att);   // 添えていない記事が24時間を過ぎてから来たら、添えずに別の火事のまま（24時間は延ばさない）
+    const art = (k, h, title = '東京都江東区大島で住宅全焼 住民がやけど') => ({ title, link: 'https://news.google.com/rss/articles/' + k + '?oc=5', pubDate: t(h), source: 'B' + k });
+    const run = (its, attached, old = full) => { const f = extractFireNewsJP(its, geo, { now, maxAgeHours: 48 });
+      assignNewsIds(f, old, []); dropReattributed(f, old, attached); assignNewsIds(f, old, []); const n = attachFollowups(f, old, null, attached); return [n, f.map(x => x.id)]; };
+    const same = (got, want) => JSON.stringify(got) === JSON.stringify(want), isNew = r => r[0] === 0 && r[1].length === 1 && r[1][0] !== 'nag0001';
+    // 続報の見出し：前の火事は80時間前。70時間後の記事と77時間後の記事がまとまって添えられ、次の回に77時間後の記事だけが残る
+    const old80 = [{ ...full[0], first: new Date(t(80)).toISOString() }], W = '東京都江東区大島の住宅火災 原因を調べる';
+    const att = {}, r1 = run([art('D1', 10, W), art('D2', 3, W)], att, old80), r2 = run([art('D2', 3, W)], att, old80), r3 = run([art('D2', 3, W)], {}, old80);
     extra++;
-    if (r1[0] === 1 && r1[1].join() === 'nag0001' && Object.keys(att).length === 2 && r2[1].length === 0 && r3[1].length === 1 && r3[1][0] !== 'nag0001' && r4[0] === 0 && r4[1].length === 1 && r4[1][0] !== 'nag0001') ok++;
-    else fails.push('添えた記事は次の回も新しい火事にしない ' + JSON.stringify([r1, r2, r3, r4, att]));
+    if (same(r1, [1, ['nag0001']]) && Object.keys(att).length === 2 && r2[1].length === 0 && isNew(r3)) ok++;
+    else fails.push('添えた記事は次の回も新しい火事にしない ' + JSON.stringify([r1, r2, r3, att]));
+    // 24時間未満で添えた記事も同じ。添えていない記事が24時間を過ぎてから来たら、添えずに別の火事のまま（24時間は延ばさない）
+    const attD = {}, d1 = run([art('D8', 10)], attD), d2 = run([art('D8', 10)], attD), d3 = run([art('D8', 10), art('D3', 2)], attD);
+    extra++;
+    if (same(d1, [1, ['nag0001']]) && d2[1].length === 0 && isNew(d3)) ok++;
+    else fails.push('24時間は添えた記事の時刻から延ばさない ' + JSON.stringify([d1, d2, d3, attD]));
+    // 同じ回に、24時間未満の記事と24時間以上あとの記事が1つにまとまったら、どれも添えない（2026-12-28・PR #161 の検証役の指摘）。どちらも24時間未満なら添える
+    const att5 = {}, r5 = run([art('D4', 10), art('D5', 2)], att5), r6 = run([art('D6', 10), art('D7', 7)], {});
+    extra++;
+    if (r5[0] === 0 && r5[1].length === 1 && r5[1][0] !== 'nag0001' && !Object.keys(att5).length && r6[0] === 1) ok++;
+    else fails.push('24時間は記事の1本ずつで見る ' + JSON.stringify([r5, r6, att5]));
   }
 }
 // 失敗した検索は最後に1回だけやり直す（E035）。同じ記事は1件にまとめ、半分を超えて失敗した回はやり直さない

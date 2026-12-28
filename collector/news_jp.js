@@ -359,7 +359,7 @@ function dropReattributed(fresh, prev, attached = {}) {
 // （長崎市城山町の住宅が 12/7・8 に2件など。ops/metrics.py の「続報を別の火事にした疑い」）。同じ決め方を前の回の火事にも当てる。
 // 添えるのは、今回新しい id になった町名つきの火事で、次のどちらか（reason）のもの（2026-12-27・E045 で②を足した）。
 //   ① word：記事がすべて続報の見出し（前の火事の最初の時刻から72時間未満）
-//   ② day：前の火事の最初の時刻から24時間未満で、「速報」など新しい火事らしい見出し（FRESH_WORD）が1つもない。翌朝の記事だけが残った回に、同じ火事の別ページができていた
+//   ② day：記事がすべて前の火事の最初の時刻から24時間未満で、「速報」など新しい火事らしい見出し（FRESH_WORD）が1つもない。翌朝の記事だけが残った回に、同じ火事の別ページができていた
 // 前の火事も町名つきで、丁目がわかるなら同じで、今回の取り込みに前の火事が別に出ていないとき。
 // 前の火事の id・key・最初の時刻を使い、けが人・死亡の印は前の火事のものを残す。添えた数を返す。
 // log（配列）を渡すと、添えた組み合わせ（前の id・場所・建物・続報の最初の時刻）を足す（SEO 担当の条件・別の火事をまとめた疑いをあとで数える）
@@ -374,10 +374,11 @@ function attachFollowups(fresh, prev, log = null, attached = null) {
     // 日付と死亡の印を前の火事のものにしてしまわないため（PR #129 の検証役の指摘）。members のない火事（JSON から読んだもの）は添えない
     const ms = x.members || [];
     if (!ms.length) continue;
+    // 24時間は、まとめた記事の1本ずつで見る。最初の記事だけで見ると、同じ回にまとまった後ろの記事（最初から72時間まで）が、前の火事の64時間後の別の火事でも添えられてしまう（2026-12-28・PR #161 の検証役の指摘）
     const word = ms.every(m => m.followup), maxHours = word ? 72 : ms.some(m => m.fresh && !m.followup) ? 0 : 24;
     const cands = prev.filter(p => p.town && p.first && p.pref === x.pref && p.city === x.city && p.town === x.town &&
       !freshIds.has(p.id) && !taken.has(p.id) && sameBuilding(p.building, x.building) && !(p.chome && x.chome && p.chome !== x.chome) &&
-      Math.abs(new Date(x.first) - new Date(p.first)) / 36e5 < maxHours);
+      (word ? [x.first] : ms.map(m => m.pub)).every(d => Math.abs(new Date(d) - new Date(p.first)) / 36e5 < maxHours));
     if (!cands.length) continue;
     const p = cands.sort((a, b) => b.first.localeCompare(a.first))[0];
     taken.add(p.id);
