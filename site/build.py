@@ -1273,8 +1273,9 @@ def moved_target(fn, pages):
         v = OFFICIAL.get(stem[2:])
         if v:
             p, c, t, day = (list(v) + [''] * 4)[:4]
+            # ほかの都道府県の発表（outside.py）は、同じ日・同じ市の報道（別の火事）へ送らない（SEO 担当 2026-12-29）
+            same = [] if in_other_pref(p, t) else _news_pages_on(pages, p, c, day)
             t = norm_town(p, c, t)
-            same = _news_pages_on(pages, p, c, day)
             best = [f for f in same if t and news_page_place(f)[2] == t] or same
             if best: return sorted(best)[0]
             for cand in (city_file(p, c), pref_file(p)):

@@ -70,6 +70,10 @@ function toISO(now, mo, d, h, mi) {
 // 「過去」は、茨城県の出動情報ページの「過去の火災・事故発生情報」（一覧へのリンク）を町名と読んだ誤り（2026-11-14 に修正）
 const BAD_TOWN = /消防|本部|署|から|メール|配信|情報|お知らせ|広域|組合|管内|^過去|^[）)・]|^$/;
 export const badTown = t => BAD_TOWN.test(t);
+// 町名の欄が、発表元と違う都道府県の名前で始まるか（隣の都府県へ応援に出た発表。市川市のページの「東京都江戸川区西瑞江」など）。
+// 自分の市の火事として記録・通知しないために使う（2026-12-29）。site/outside.py の in_other_pref と同じ規則
+const PREF_NAMES = Object.keys(AREAS);
+export const inOtherPref = (pref, town) => { const t = String(town || '').replace(/^の/, ''); return PREF_NAMES.some(p => p !== pref && t.startsWith(p)); };
 function findCity(line, src) {
   const names = (AREAS[src.pref] || []).slice().sort((a, b) => b.length - a.length);
   // 市区町村名が何度か出るとき（見出しと本文など）は、そのあとが町名として読める方を選ぶ
@@ -203,6 +207,7 @@ export function parseSource(html, src, now = new Date(), opts = {}) {
   const seen = new Set(), res = [];
   for (const x of items) {
     if (!AREAS[src.pref] || !AREAS[src.pref].includes(x.city)) continue;
+    if (inOtherPref(src.pref, x.town)) continue;   // 隣の都府県への応援。この市の火事ではない
     if (now - new Date(x.at) > keepMs || new Date(x.at) - now > 3600e3) continue;
     const k = (x.key || `${x.city}|${x.town}|${x.at}`) + (x.status === '誤報' ? '|誤報' : ''); if (seen.has(k)) continue; seen.add(k);
     res.push({ ...x, pref: src.pref, source: src.id });
