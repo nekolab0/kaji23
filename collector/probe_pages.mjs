@@ -7,7 +7,9 @@ const UA = 'kaji23-bot/1.0 (+https://kajisoku.jp/about.html; fire dispatch info 
 const urls = JSON.parse(fs.readFileSync(new URL('../verify/probe_pages_in.json', import.meta.url), 'utf8'));
 const out = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-for (const u of urls) {
+for (const it of urls) {
+  const u = typeof it === 'string' ? it : it.url;
+  const src = typeof it === 'string' ? { id: 'p', name: 'p', url: u, pref: '', type: 'sentence' } : { ...it, name: it.id };
   const o = { url: u };
   try {
     const origin = new URL(u).origin;
@@ -21,8 +23,8 @@ for (const u of urls) {
     o.lines = lines.filter(l => /火災|火事|出動|鎮火|\d{1,2}[月/]\d{1,2}|\d{1,2}[時:]\d{2}/.test(l)).slice(0, 60).map(l => l.slice(0, 160));
     o.links = [...html.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m => [m[1], m[2].replace(/<[^>]+>/g, '').trim().slice(0, 50)])
       .filter(([h, t]) => /火災|出動|災害|速報|info|saigai|kasai|fire|list/i.test(h + t)).slice(0, 40);
-    o.tables = (html.match(/<table[\s\S]*?<\/table>/gi) || []).slice(0, 2).map(t => t.replace(/\s+/g, ' ').slice(0, 1500));
-    try { o.parsed = parseSource(html, { id: 'p', name: 'p', url: u, pref: '', type: 'sentence' }, new Date(), { hours: 24 * 31 }).length; } catch (e) { o.parsed = 'err'; }
+    o.tables = (html.match(/<table[\s\S]*?<\/table>/gi) || []).slice(0, 2).map(t => t.replace(/\s+/g, ' ').slice(0, 1500)); o.head = html.replace(/\s+/g, ' ').slice(0, 3000);
+    try { const ps = parseSource(html, src, new Date(), { hours: 24 * 31 }); o.parsed = ps.length; o.sample = ps.slice(0, 8); } catch (e) { o.parsed = 'err'; }
   } catch (e) { o.status = 'error ' + String(e.message).slice(0, 60); }
   out.push(o); await sleep(1500);
 }
