@@ -76,5 +76,18 @@ const op = parseSource('<p>11月2日午後6時43分頃東京都江戸川区西�
 ok('ほかの都道府県の発表は捨て、自分の市の火事は残す', op.length === 1 && op[0].town === '中山1丁目', JSON.stringify(op));
 ok('ほかの都道府県か：先頭だけを見る', inOtherPref('奈良県', 'の京都府京都その他町名') && inOtherPref('千葉県', '東京都江戸川区東小岩') && !inOtherPref('宮崎県', '阿波岐原町宮崎県運転免許センター北西')
   && !inOtherPref('千葉県', '千葉県市川市中山') && !inOtherPref('宮崎県', '都北町') && !inOtherPref('千葉県', ''));
+// 茨城県: 枠のページ annai.html ではなく、終わった火事も日時つきで残る past_list.html を読む（2026-12-29・実際のページの書式）
+const isk = src('a-www-ibaraki-sirei-jp-saigai-ishioka-annai-html');
+ok('茨城: 石岡市は past_list.html を読み、時刻のある行だけを使う', isk && isk.url === 'https://www.ibaraki-sirei.jp/saigai/ishioka/past_list.html' && isk.current === false, isk && isk.url);
+ok('茨城: 19ページとも past_list.html', SOURCES.filter(s => /ibaraki-sirei/.test(s.url)).length === 19 && SOURCES.filter(s => /ibaraki-sirei/.test(s.url)).every(s => /past_list\.html$/.test(s.url)));
+const ibPast = '<html><head><meta http-equiv="Content-type" content="text/html; charset=Shift_JIS"></head><body><table border="0" cellpadding="3">'
+  + '<div align="left"><strong>その他情報 2026年11月02日14時37分ころ発生した石岡市大砂付近の調査事案は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>火災情報 2026年11月02日13時07分ころ発生した石岡市染谷付近の車両火災は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>救助情報 2026年11月02日09時40分ころ発生した石岡市柿岡付近の交通事故事案は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>火災情報 2026年11月01日16時22分ころ発生した石岡市府中４丁目付近の建物火災は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>高速火災情報 2026年11月01日19時16分ころ発生した常磐道 下り 中郷ＳＡ付近の高速火災は、活動を終了しました。<br><br><br></strong></div>';
+const ip = parseSource(ibPast, isk, now);
+ok('茨城: 火災だけ・町名と時刻（調査・事故・高速道路は捨てる）', ip.length === 2 && ip[0].city === '石岡市' && ip[0].town === '染谷' && ip[0].kind === '車両火災' && ip[0].at === '2026-11-02T04:07:00.000Z'
+  && ip[1].town === '府中4丁目' && ip[1].kind === '建物火災', JSON.stringify(ip));
 results.forEach(r => console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? ' — ' + r.detail : ''}`));
 process.exit(results.some(r => !r.ok) ? 1 : 0);

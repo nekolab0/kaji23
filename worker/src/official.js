@@ -27,7 +27,12 @@ const MANUAL_SOURCES = [
   { id: 'minamiuonuma', name: '南魚沼市消防本部（火災などの災害状況）', url: 'https://www.city.minamiuonuma.niigata.jp/shoubouhonbu/docs/disaster_info.html', pref: '新潟県', type: 'sentence' },
 ];
 // 手で書いた一覧（札幌の表など）が先、調査で見つけた全国のページ（sources_auto.js）があと
-export const SOURCES = [...MANUAL_SOURCES, ...AUTO_SOURCES.filter(a => !MANUAL_SOURCES.some(m => m.url === a.url))];
+// 茨城県の消防指令センターのページ（www.ibaraki-sirei.jp/saigai/○○/annai.html）は枠だけで、出動の行は
+// 別ページ（いま出動中＝annai_list.html、終わったもの＝past_list.html）にある。annai.html を読んでも0件だったので
+// （2026-12-29 に気づいた。11月から19ページとも火事が0件）、日時つきで終わった火事も残る past_list.html を読む。id は変えない
+export const framedListUrl = u => /^https?:\/\/www\.ibaraki-sirei\.jp\/saigai\/[a-z]+\/annai\.html$/.test(u) ? u.replace(/annai\.html$/, 'past_list.html') : u;
+const unframe = s => framedListUrl(s.url) === s.url ? s : { ...s, url: framedListUrl(s.url), current: false };
+export const SOURCES = [...MANUAL_SOURCES, ...AUTO_SOURCES.filter(a => !MANUAL_SOURCES.some(m => m.url === a.url)).map(unframe)];
 
 const KNUM = { 〇: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 const z2h = s => String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[：]/g, ':').replace(/[／]/g, '/');
