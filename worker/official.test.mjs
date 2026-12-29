@@ -71,5 +71,18 @@ const ib0 = parseSource('<h1>現在の火災・事故発生情報</h1><p>現在�
 ok('「過去の火災・事故発生情報」（リンク）は火事にしない', ib0.length === 0 && fireKind('過去の火災・事故発生情報') === null, JSON.stringify(ib0));
 const ib1 = parseSource('<p>磯浜町付近で建物火災が発生し、消防車が出動しています。</p><p><a href="annai_list.html">過去の火災・事故発生情報</a></p>', ib, now);
 ok('いま出動中のページ（時刻なし）の火事は、これまでどおり読む', ib1.length === 1 && ib1[0].city === '大洗町' && ib1[0].town === '磯浜町' && ib1[0].kind === '建物火災', JSON.stringify(ib1));
+// 茨城県: 枠のページ annai.html ではなく、終わった火事も日時つきで残る past_list.html を読む（2026-12-29・実際のページの書式）
+const isk = src('a-www-ibaraki-sirei-jp-saigai-ishioka-annai-html');
+ok('茨城: 石岡市は past_list.html を読み、時刻のある行だけを使う', isk && isk.url === 'https://www.ibaraki-sirei.jp/saigai/ishioka/past_list.html' && isk.current === false, isk && isk.url);
+ok('茨城: 19ページとも past_list.html', SOURCES.filter(s => /ibaraki-sirei/.test(s.url)).length === 19 && SOURCES.filter(s => /ibaraki-sirei/.test(s.url)).every(s => /past_list\.html$/.test(s.url)));
+const ibPast = '<html><head><meta http-equiv="Content-type" content="text/html; charset=Shift_JIS"></head><body><table border="0" cellpadding="3">'
+  + '<div align="left"><strong>その他情報 2026年11月02日14時37分ころ発生した石岡市大砂付近の調査事案は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>火災情報 2026年11月02日13時07分ころ発生した石岡市染谷付近の車両火災は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>救助情報 2026年11月02日09時40分ころ発生した石岡市柿岡付近の交通事故事案は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>火災情報 2026年11月01日16時22分ころ発生した石岡市府中４丁目付近の建物火災は、活動を終了しました。<br><br><br></strong></div>'
+  + '<div align="left"><strong>高速火災情報 2026年11月01日19時16分ころ発生した常磐道 下り 中郷ＳＡ付近の高速火災は、活動を終了しました。<br><br><br></strong></div>';
+const ip = parseSource(ibPast, isk, now);
+ok('茨城: 火災だけ・町名と時刻（調査・事故・高速道路は捨てる）', ip.length === 2 && ip[0].city === '石岡市' && ip[0].town === '染谷' && ip[0].kind === '車両火災' && ip[0].at === '2026-11-02T04:07:00.000Z'
+  && ip[1].town === '府中4丁目' && ip[1].kind === '建物火災', JSON.stringify(ip));
 results.forEach(r => console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? ' — ' + r.detail : ''}`));
 process.exit(results.some(r => !r.ok) ? 1 : 0);
