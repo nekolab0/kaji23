@@ -24,6 +24,11 @@ const MANUAL_SOURCES = [
   { id: 'k-ota', name: '太田市消防本部の災害情報（メール配信の公開ページ）', url: 'http://ota-city.site.ktaiwork.jp/', pref: '群馬県', city: '太田市', type: 'wp' },
   { id: 'k-uwajima', name: '宇和島市メール配信サービス（公開ページ・火災）', url: 'http://uwajima-city.site.ktaiwork.jp/?cat=5', pref: '愛媛県', city: '宇和島市', type: 'wp' },
   { id: 'k-aridagawa', name: '有田川町メール配信サービス（公開ページ）', url: 'https://aridagawa-town.site.ktaiwork.jp/', pref: '和歌山県', city: '有田川町', type: 'wp' },
+  // 2026-12-30：kaji.news との比べ（ops/reports/gap-kajinews-2026-12-28.md）で、公式ページから取られていて火事速になかった分
+  // 枚方寝屋川消防組合：日時が「00月00日 00時00分」と伏せて載る。いま出動中の欄だけを読み（下の「災害経過情報」は次の日にまた別の火事になるので読まない）、見つけた時刻を使う
+  { id: 'hirakata', name: '枚方寝屋川消防組合（消防出動情報）', url: 'https://hnfd119.jp/saigai/saigaipc.html', pref: '大阪府', type: 'sentence', current: true, cutAt: '災害経過情報', maskedTime: true },
+  // 鶴岡市消防本部（鶴岡市・三川町）：いま出動中だけを載せるページ。火事が出ているときの書き方はまだ見ていない（2026-12-30 は「災害は発生しておりません」）
+  { id: 'tsuruoka', name: '鶴岡市消防本部（消防・災害情報）', url: 'https://www.city.tsuruoka.lg.jp/static/fd-tsuruoka/', pref: '山形県', city: '鶴岡市', type: 'sentence', current: true },
   { id: 'minamiuonuma', name: '南魚沼市消防本部（火災などの災害状況）', url: 'https://www.city.minamiuonuma.niigata.jp/shoubouhonbu/docs/disaster_info.html', pref: '新潟県', type: 'sentence' },
 ];
 // 手で書いた一覧（札幌の表など）が先、調査で見つけた全国のページ（sources_auto.js）があと
@@ -203,6 +208,9 @@ function parseWP(html, src, now) {
 
 export function parseSource(html, src, now = new Date(), opts = {}) {
   const keepMs = (opts.hours || 48) * 3600e3;
+  // cutAt：その文字より後（過去の一覧など）は読まない／maskedTime：伏せた日時「00月00日 00時00分」は日時として読まない
+  if (src.cutAt) html = String(html).split(src.cutAt)[0];
+  if (src.maskedTime) html = String(html).replace(/0?0月0?0日\s*0?0時0?0分(?:頃|ごろ)?(?:発生した)?/g, '');
   const items = src.type === 'sapporo' ? parseSapporo(html, src, now) : src.type === 'wp' ? parseWP(html, src, now) : parseSentence(html, src, now);
   // 重複（同じ市区町村・町・時刻）を除き、48時間以内のものだけ
   const seen = new Set(), res = [];
