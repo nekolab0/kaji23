@@ -287,6 +287,10 @@ m['news_followup_examples'] = sorted(_fu)[-3:]
 _fa = list({(c.get('id'), c.get('first')): c for c in ((_nw or {}).get('followups') or []) if (c.get('at') or '')[:10] in _d7}.values())
 m['news_followups_attached_7d'] = None if _nw is None else len(_fa)
 m['news_followups_attached_examples'] = [f"{c.get('id')}（{c.get('city')}{c.get('town')}・{c.get('building')}・{(c.get('prevFirst') or '')[5:10]}→{(c.get('first') or '')[5:10]}）" for c in _fa[-3:]]
+# 続報の見出しでなく「24時間未満」で添えたもの（reason が day・2026-12-27〜・E045）は、別の火事をまとめる危険が大きいので分けて数える
+_fday = [c for c in _fa if c.get('reason') == 'day']
+m['news_followups_day_7d'] = None if _nw is None else len(_fday)
+m['news_followups_day_examples'] = [f"{c.get('id')}（{c.get('city')}{c.get('town')}・{c.get('building')}・{(c.get('prevFirst') or '')[5:16]}→{(c.get('first') or '')[5:16]}）" for c in _fday[-3:]]
 
 
 # ---- 収益（ops/revenue.json・収益担当が週1回更新。docs/revenue.md）
@@ -363,6 +367,7 @@ md = f"""# 今日の数字（{m['date']}）
 | 町名なしの報道件：用途が変わった・6時間超でまとめた（7日） | {f(m['news_x_use_changed_7d'], '件')}・{m['news_x_span_over_6h_7d']}件（町名なしの件 {m['news_x_7d']}件。別の火事が混ざった疑い） |
 | 続報を別の火事にした疑い（町名つきの報道件・7日） | {m['news_followup_suspects_7d']}件（同じ町・同じ建物で1〜{FOLLOWUP_MAX_DAYS}日後にまた火事。例：{'・'.join(m['news_followup_examples']) or 'なし'}） |
 | 前の回の火事に添えた続報（7日） | {'不明' if m['news_followups_attached_7d'] is None else str(m['news_followups_attached_7d']) + '件'}（例：{'・'.join(m['news_followups_attached_examples']) or 'なし'}） |
+| うち「24時間未満」で添えたもの（7日） | {'不明' if m['news_followups_day_7d'] is None else str(m['news_followups_day_7d']) + '件'}（例：{'・'.join(m['news_followups_day_examples']) or 'なし'}） |
 | 検査 | {'合格' if m['verify_ok'] else '不合格' if m['verify_ok'] is False else '不明'} |
 | 出動情報ページの読み取り | {f'{m["sources_total"] - len(m["sources_failing"])}/{m["sources_total"]} ページが読めている（{m["sources_status_at"]}）' if m['sources_total'] else '不明（verify/sources_status.json がまだない）'} |
 
