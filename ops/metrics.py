@@ -5,7 +5,7 @@
           ops/analytics/latest.json（Cloudflare Web Analytics。なければ回遊は「不明」）
 書くもの：ops/metrics/latest.json・latest.md（今日の数字と今の段階）、ops/metrics/history.csv（1日1行）
 """
-import csv, datetime, json, os, re, statistics, urllib.request
+import csv, datetime, json, os, re, statistics, sys, urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -98,6 +98,8 @@ m['rpm'] = None   # AdSense の数字はまだ取っていない
 # ---- 3b. 配信先ごとの来訪（docs/growth.md の C5）：utm つきのリンクから来た回数（受付サーバーの share_clicks）と、参照元のホスト（Web Analytics）
 SOCIAL_SRC = ['x', 'bsky', 'misskey', 'mastodon', 'threads', 'instagram', 'facebook', 'tiktok', 'youtube', 'note', 'hatena']
 # 参照元のホストは「そのドメインか、そのサブドメイン」で数える（go.bsky.app・www.threads.com・kajisoku.hatenadiary.jp・www.facebook.com などの漏れを防ぐ。2026-12-01・ops/refhosts.py）
+sys.path.insert(1, str(ROOT / 'site'))
+from outside import unusable   # 使わない発表（火事ではない取り込み・ほかの都道府県の発表）。下の D・掲載件数・読み誤りの疑いで使う
 from refhosts import REF_DOMAINS as REF_HOSTS, ref_counts
 import workerhealth
 from pagesrc import summarize as summarize_pagesrc, line as pagesrc_line, audience, audience_line
@@ -170,13 +172,13 @@ m['pageviews_jp_7d'] = m['audience_7d']['jp'] if m['audience_7d'] else None
 # ---- D. 有事の速さ（情報源の時刻 → 火事のページが最初に生成されるまで）
 seen = load('data/raw/fire_first_seen.json', {})
 week = set(days_back(7))
-not_fire = {f'f-{k}.html' for k, v in (load('data/raw/official_archive.json', {}) or {}).get('fires', {}).items() if v[2] == '過去'}
+not_fire = {f'f-{k}.html' for k, v in (load('data/raw/official_archive.json', {}) or {}).get('fires', {}).items() if unusable(v)}
 mins = []
 for fn, v in seen.items():
     first, src, day = v[:3]
     if len(v) > 3: continue   # ファイル名が変わった火事の前のページ（時刻は引き継ぎ先のページで数える。site/build.py の _first_seen_inherit）
     if day not in week or not first or not src: continue
-    if fn in not_fire: continue   # 火事ではない取り込み（site/nation.py の NOT_A_FIRE_TOWN）のページは数えない
+    if fn in not_fire: continue   # 火事ではない取り込み・ほかの都道府県の発表（site/outside.py）のページは数えない
     a = datetime.datetime.fromisoformat(src.replace('Z', '+00:00'))
     b = datetime.datetime.fromisoformat(first.replace('Z', '+00:00'))
     d = (b - a).total_seconds() / 60
@@ -198,7 +200,7 @@ m['publish_within_30m_7d'] = round(sum(1 for x in mins if x <= 30) / len(mins), 
 per_day = Counter()
 for v in (load('data/raw/news_archive.json', {}) or {}).get('fires', {}).values(): per_day[v[3]] += 1
 for v in (load('data/raw/official_archive.json', {}) or {}).get('fires', {}).values():
-    if v[2] != '過去': per_day[v[3]] += 1   # 「過去」は火事ではない取り込み（site/nation.py の NOT_A_FIRE_TOWN）
+    if not unusable(v): per_day[v[3]] += 1   # 火事ではない取り込み・ほかの都道府県の発表（site/outside.py）
 m['fires_per_day_7d'] = round(sum(per_day[d] for d in days_back(7)) / 7, 1)
 m['fires_per_day_prev7d'] = round(sum(per_day[d] for d in days_back(7, today - datetime.timedelta(days=8))) / 7, 1)
 
@@ -208,7 +210,7 @@ m['fires_per_day_prev7d'] = round(sum(per_day[d] for d in days_back(7, today - d
 _rep = defaultdict(set)
 _d14 = set(days_back(14))
 for v in (load('data/raw/official_archive.json', {}) or {}).get('fires', {}).values():
-    if v[2] in ('過去',) or v[3] not in _d14 or not v[5]: continue   # 「過去」は対処済み（site/nation.py の NOT_A_FIRE_TOWN）
+    if unusable(v) or v[3] not in _d14 or not v[5]: continue   # 対処済みのもの（site/outside.py）
     _rep[(v[0], v[1], v[2] or '', v[5][11:16])].add(v[3])
 m['misread_suspects'] = sorted(f"{k[0]}{k[1]} {k[2] or '（町名なし）'} 毎日{k[3]}UTC（{len(d)}日）" for k, d in _rep.items() if len(d) >= 3)
 
