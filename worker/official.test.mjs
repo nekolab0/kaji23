@@ -1,5 +1,5 @@
 // 消防の出動情報の読み取りテスト（実際のページの書式をまねた見本）
-import { parseSource, SOURCES, fireKind, townPart, robotsAllows } from './src/official.js';
+import { parseSource, SOURCES, fireKind, townPart, robotsAllows, inOtherPref } from './src/official.js';
 const now = new Date('2026-11-03T00:00:00Z'); // 日本時間 11/3 9:00
 const src = id => SOURCES.find(s => s.id === id);
 const results = []; const ok = (n, c, d = '') => results.push({ name: n, ok: !!c, detail: String(d) });
@@ -71,6 +71,11 @@ const ib0 = parseSource('<h1>現在の火災・事故発生情報</h1><p>現在�
 ok('「過去の火災・事故発生情報」（リンク）は火事にしない', ib0.length === 0 && fireKind('過去の火災・事故発生情報') === null, JSON.stringify(ib0));
 const ib1 = parseSource('<p>磯浜町付近で建物火災が発生し、消防車が出動しています。</p><p><a href="annai_list.html">過去の火災・事故発生情報</a></p>', ib, now);
 ok('いま出動中のページ（時刻なし）の火事は、これまでどおり読む', ib1.length === 1 && ib1[0].city === '大洗町' && ib1[0].town === '磯浜町' && ib1[0].kind === '建物火災', JSON.stringify(ib1));
+// 隣の都府県へ応援に出た発表は、この市の火事にしない（2026-12-29：市川市4件・奈良市と生駒市4件を自分の市の火事にしていた）
+const op = parseSource('<p>11月2日午後6時43分頃東京都江戸川区西瑞江3丁目付近で発生した火災のため、消防車が出動しています。</p><p>11月2日午後8時6分頃市川市中山1丁目付近で発生した建物火災は、鎮火いたしました。</p>', ichikawa, now);
+ok('ほかの都道府県の発表は捨て、自分の市の火事は残す', op.length === 1 && op[0].town === '中山1丁目', JSON.stringify(op));
+ok('ほかの都道府県か：先頭だけを見る', inOtherPref('奈良県', 'の京都府京都その他町名') && inOtherPref('千葉県', '東京都江戸川区東小岩') && !inOtherPref('宮崎県', '阿波岐原町宮崎県運転免許センター北西')
+  && !inOtherPref('千葉県', '千葉県市川市中山') && !inOtherPref('宮崎県', '都北町') && !inOtherPref('千葉県', ''));
 // 茨城県: 枠のページ annai.html ではなく、終わった火事も日時つきで残る past_list.html を読む（2026-12-29・実際のページの書式）
 const isk = src('a-www-ibaraki-sirei-jp-saigai-ishioka-annai-html');
 ok('茨城: 石岡市は past_list.html を読み、時刻のある行だけを使う', isk && isk.url === 'https://www.ibaraki-sirei.jp/saigai/ishioka/past_list.html' && isk.current === false, isk && isk.url);
