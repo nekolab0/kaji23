@@ -1,16 +1,16 @@
 {
- "date": "2026-12-29",
- "indexed": 51,
- "inspected": 289,
- "sitemap_urls": 289,
- "gsc_fetched_at": "2026-12-29T13:54+09:00",
+ "date": "2026-12-30",
+ "indexed": 53,
+ "inspected": 292,
+ "sitemap_urls": 292,
+ "gsc_fetched_at": "2026-12-30T12:30+09:00",
  "index_by_kind": {
   "main": {
    "sitemap": 65,
    "inspected": 65,
-   "indexed": 15,
-   "crawled": 19,
-   "known": 52
+   "indexed": 16,
+   "crawled": 20,
+   "known": 48
   },
   "dial": {
    "sitemap": 47,
@@ -24,14 +24,14 @@
    "inspected": 47,
    "indexed": 13,
    "crawled": 14,
-   "known": 40
+   "known": 33
   },
   "city": {
-   "sitemap": 130,
-   "inspected": 130,
-   "indexed": 23,
-   "crawled": 23,
-   "known": 109
+   "sitemap": 133,
+   "inspected": 133,
+   "indexed": 24,
+   "crawled": 25,
+   "known": 97
   },
   "town": {
    "sitemap": null,
@@ -51,28 +51,28 @@
  "sitemap_children_downloaded": {
   "city": "2026-12-29",
   "dial": "2026-12-21",
-  "main": "2026-12-29",
-  "pref": "2026-12-28"
+  "main": "2026-12-30",
+  "pref": "2026-12-29"
  },
- "sitemap_index_downloaded": "2026-12-28",
- "sitemap_index_submitted_urls": 287,
- "clicks_7d": 1,
+ "sitemap_index_downloaded": "2026-12-29",
+ "sitemap_index_submitted_urls": 291,
+ "clicks_7d": 0,
  "impressions_7d": 77,
- "clicks_per_day_7d": 0.1,
- "gsc_last_day": "2026-12-27",
- "pageviews_7d": 1770,
- "visits_7d": 1420,
- "pages_per_visit_7d": 1.25,
+ "clicks_per_day_7d": 0.0,
+ "gsc_last_day": "2026-12-28",
+ "pageviews_7d": 1890,
+ "visits_7d": 1550,
+ "pages_per_visit_7d": 1.22,
  "rpm": null,
- "threads_token_days_left": 57.9,
+ "threads_token_days_left": 57,
  "threads_token_expires": "2027-02-25T04:40:09.980Z",
  "threads_token_source": "d1",
  "social_status_ok": true,
  "push_devices": 1,
  "push_areas": 3,
  "push_multi_devices": 1,
- "reports_7d": 20,
- "reporters_7d": 20,
+ "reports_7d": 19,
+ "reporters_7d": 19,
  "comments_7d": 0,
  "comments_hidden_7d": 0,
  "push_sent_24h": 0,
@@ -83,26 +83,26 @@
  },
  "worker_fails_of_10": 0,
  "social_visits_7d": {
-  "x": 107,
+  "x": 89,
   "bsky": 0,
   "misskey": 0,
   "mastodon": 0,
-  "threads": 62,
-  "instagram": 0,
+  "threads": 66,
+  "instagram": 1,
   "facebook": 0,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
   "hatena": 0,
-  "openai": 35
+  "openai": 28
  },
  "social_referer_pv_7d": {
-  "x": 125,
+  "x": 89,
   "bsky": 0,
   "misskey": 0,
-  "threads": 44,
-  "instagram": 0,
-  "facebook": 82,
+  "threads": 45,
+  "instagram": 2,
+  "facebook": 71,
   "tiktok": 0,
   "youtube": 0,
   "note": 0,
@@ -113,15 +113,10 @@
  },
  "page_sources_7d": {
   "/town.html": {
-   "pageviews": 244,
-   "noref_pageviews": 206,
-   "noref_share": 0.84,
+   "pageviews": 492,
+   "noref_pageviews": 452,
+   "noref_share": 0.92,
    "by_day": [
-    {
-     "date": "2026-12-22",
-     "pageviews": 17,
-     "noref": 9
-    },
     {
      "date": "2026-12-23",
      "pageviews": 19,
@@ -151,12 +146,17 @@
      "date": "2026-12-28",
      "pageviews": 31,
      "noref": 29
+    },
+    {
+     "date": "2026-12-29",
+     "pageviews": 265,
+     "noref": 255
     }
    ],
    "top_hosts": [
     [
      "kajisoku.jp",
-     37
+     39
     ],
     [
      "search.yahoo.co.jp",
@@ -169,38 +169,33 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "CN",
-     "pageviews": 93
+     "pageviews": 210
     },
     {
      "browser": "Unknown",
      "os": "Unknown",
      "device": "desktop",
      "country": "US",
-     "pageviews": 76
+     "pageviews": 70
     },
     {
-     "browser": "MobileSafari",
-     "os": "iOS",
+     "browser": "SamsungInternet",
+     "os": "Android",
      "device": "mobile",
      "country": "JP",
-     "pageviews": 18
+     "pageviews": 20
     }
    ],
-   "noref_top_ua_share": 0.45,
+   "noref_top_ua_share": 0.46,
    "noref_pages_per_visit": 1.0,
    "partial": false,
    "ua_partial": false
   },
   "/fire.html": {
-   "pageviews": 73,
-   "noref_pageviews": 11,
-   "noref_share": 0.15,
+   "pageviews": 75,
+   "noref_pageviews": 14,
+   "noref_share": 0.19,
    "by_day": [
-    {
-     "date": "2026-12-22",
-     "pageviews": 6,
-     "noref": 1
-    },
     {
      "date": "2026-12-23",
      "pageviews": 12,
@@ -230,16 +225,21 @@
      "date": "2026-12-28",
      "pageviews": 22,
      "noref": 0
+    },
+    {
+     "date": "2026-12-29",
+     "pageviews": 8,
+     "noref": 4
     }
    ],
    "top_hosts": [
     [
      "kajisoku.jp",
-     47
+     48
     ],
     [
      "t.co",
-     14
+     12
     ],
     [
      "search.yahoo.co.jp",
@@ -252,41 +252,41 @@
      "os": "Unknown",
      "device": "desktop",
      "country": "US",
-     "pageviews": 6
-    },
-    {
-     "browser": "Chrome",
-     "os": "MacOSX",
-     "device": "desktop",
-     "country": "JP",
-     "pageviews": 1
+     "pageviews": 7
     },
     {
      "browser": "MobileSafari",
      "os": "iOS",
      "device": "mobile",
      "country": "JP",
-     "pageviews": 1
+     "pageviews": 3
+    },
+    {
+     "browser": "Unknown",
+     "os": "Unknown",
+     "device": "desktop",
+     "country": "CN",
+     "pageviews": 2
     }
    ],
-   "noref_top_ua_share": 0.55,
+   "noref_top_ua_share": 0.5,
    "noref_pages_per_visit": 1.0,
    "partial": false,
    "ua_partial": false
   }
  },
  "audience_7d": {
-  "jp": 848,
-  "jp_visits": 553,
-  "jp_unknown_browser": 80,
-  "overseas": 863,
-  "overseas_unknown_browser": 694,
+  "jp": 799,
+  "jp_visits": 507,
+  "jp_unknown_browser": 69,
+  "overseas": 1216,
+  "overseas_unknown_browser": 1052,
   "no_country": 0,
-  "total": 1711,
+  "total": 2015,
   "top_overseas": [
    [
     "CN",
-    515
+    871
    ],
    [
     "US",
@@ -294,15 +294,10 @@
    ],
    [
     "SE",
-    12
+    8
    ]
   ],
   "by_day": [
-   {
-    "date": "2026-12-22",
-    "jp": 142,
-    "pageviews": 202
-   },
    {
     "date": "2026-12-23",
     "jp": 163,
@@ -332,47 +327,50 @@
     "date": "2026-12-28",
     "jp": 153,
     "pageviews": 289
+   },
+   {
+    "date": "2026-12-29",
+    "jp": 93,
+    "pageviews": 506
    }
   ],
   "partial": false
  },
- "pageviews_jp_7d": 848,
- "publish_samples_7d": 421,
- "news_samples_7d": 307,
- "news_over_6h_7d": 0.19,
+ "pageviews_jp_7d": 799,
+ "publish_samples_7d": 440,
+ "news_samples_7d": 309,
+ "news_over_6h_7d": 0.2,
  "publish_minutes_median_7d": 35,
- "publish_minutes_p90_7d": 596,
- "publish_within_30m_7d": 0.42,
- "fires_per_day_7d": 65.0,
- "fires_per_day_prev7d": 75.0,
+ "publish_minutes_p90_7d": 697,
+ "publish_within_30m_7d": 0.43,
+ "fires_per_day_7d": 68.6,
+ "fires_per_day_prev7d": 74.6,
  "misread_suspects": [],
  "news_reused_articles": [],
- "sources_status_at": "2026-12-29T03:51:58.633Z",
+ "sources_status_at": "2026-12-30T02:27:09.864Z",
  "sources_total": 79,
- "sources_failing": [
-  "a-mama-city-ichikawa-chiba-jp-saigai（HTTP 503・6回続けて）"
- ],
+ "sources_failing": [],
  "fire_mail_senders": 70,
  "news_query_runs_7d": 283,
  "news_saturated_last": [
   "火事 when:1d",
   "火災 when:1d"
  ],
- "news_failed_runs_7d": 26,
+ "news_failed_runs_7d": 23,
  "news_failed_first_runs_7d": 155,
- "news_retry_recovered_7d": 532,
+ "news_retry_recovered_7d": 552,
  "fo_moved_7d": 0,
- "fo_moved_total": 223,
- "news_x_use_changed_7d": 4,
- "news_x_7d": 261,
- "news_x_span_over_6h_7d": 62,
- "news_followup_suspects_7d": 5,
+ "fo_moved_total": 230,
+ "news_x_use_changed_7d": 3,
+ "news_x_7d": 262,
+ "news_x_span_over_6h_7d": 61,
+ "news_followup_suspects_7d": 4,
  "news_followup_examples": [
-  "藤井寺市藤井寺 12-19→12-22",
-  "金沢市安江町 12-27→12-28",
-  "長崎市城山町 12-21→12-22"
+  "山形市西田 12-28→12-29",
+  "木更津市木更津 12-22→12-23",
+  "金沢市安江町 12-27→12-28"
  ],
- "news_followups_attached_7d": 10,
+ "news_followups_attached_7d": 9,
  "news_followups_attached_examples": [
   "wkttpb1（新発田市月岡温泉・住宅・12-22→12-24）",
   "wkttpb1（新発田市月岡温泉・建物不明・12-22→12-25）",
@@ -380,11 +378,11 @@
  ],
  "news_followups_day_7d": 0,
  "news_followups_day_examples": [],
- "pv_30d_projection": 7586,
+ "pv_30d_projection": 8100,
  "ad_revenue_est_month": {
-  "adsense_low": 759,
-  "adsense_high": 2276,
-  "admax": 152
+  "adsense_low": 810,
+  "adsense_high": 2430,
+  "admax": 162
  },
  "revenue_status": {
   "adsense": "2026-11-28 不承認（有用性の低いコンテンツ）。再申請は docs/adsense-remediation.md の条件がそろってから",
@@ -405,7 +403,7 @@
  "stage": 1,
  "stage_name": "来訪",
  "stage_metric": "pageviews_jp_7d",
- "stage_value": 848,
+ "stage_value": 799,
  "stage_gate": 2400,
  "guard_alerts": []
 }
