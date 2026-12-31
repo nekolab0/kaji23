@@ -6,6 +6,44 @@
 
 Muse の手で投稿する TikTok・YouTube ショート・note・はてなブログの週の素材は、週のまとめ（G8）ができたら `ops/social/weekly/` に出る。
 
+## 福島県いわき市小名浜島（12月31日 10:30・期限 12月31日 22:30）
+
+**bsky**（リンク：https://kajisoku.jp/f-n-1w27v2d.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+```
+【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #いわき市
+```
+
+**misskey**
+```
+【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-1w27v2d.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #いわき市
+```
+
+**mastodon**
+```
+【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-1w27v2d.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #いわき市
+```
+
+**threads**（リンク：https://kajisoku.jp/f-n-1w27v2d.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+```
+
+**instagram**（画像あり）
+```
+【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #いわき市
+```
+
+**facebook**（リンク：https://kajisoku.jp/f-n-1w27v2d.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+```
+【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+```
+
 ## 長崎県島原市下宮町（12月31日 4:53・期限 12月31日 16:53）
 
 **bsky**（リンク：https://kajisoku.jp/f-n-1wv6m6u.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
@@ -44,42 +82,42 @@ https://kajisoku.jp/f-n-1wv6m6u.html?utm_source=mastodon&utm_medium=social&utm_c
 【火事】12月31日 4:53ごろ、長崎県島原市下宮町で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
 
-## 福島県いわき市小名浜島（12月31日 10:30・期限 12月31日 22:30）
+## 山形県山形市香澄町（12月31日 9:55・期限 12月31日 21:55）
 
-**bsky**（リンク：https://kajisoku.jp/f-n-1w27v2d.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
+**bsky**（リンク：https://kajisoku.jp/f-n-z7qa501.html?utm_source=bsky&utm_medium=social&utm_campaign=fire_post）（画像あり）
 ```
-【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。
-#火事 #いわき市
+【火事】12月31日 9:55ごろ、山形県山形市香澄町で火事が報道されました。近くの方は煙や通行止めにご注意ください。
+#火事 #山形
 ```
 
 **misskey**
 ```
-【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1w27v2d.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
-#火事 #いわき市
+【火事】12月31日 9:55ごろ、山形県山形市香澄町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-z7qa501.html?utm_source=misskey&utm_medium=social&utm_campaign=fire_post
+#火事 #山形
 ```
 
 **mastodon**
 ```
-【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
-https://kajisoku.jp/f-n-1w27v2d.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
-#火事 #いわき市
+【火事】12月31日 9:55ごろ、山形県山形市香澄町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+https://kajisoku.jp/f-n-z7qa501.html?utm_source=mastodon&utm_medium=social&utm_campaign=fire_post
+#火事 #山形
 ```
 
-**threads**（リンク：https://kajisoku.jp/f-n-1w27v2d.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
+**threads**（リンク：https://kajisoku.jp/f-n-z7qa501.html?utm_source=threads&utm_medium=social&utm_campaign=fire_post）
 ```
-【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
+【火事】12月31日 9:55ごろ、山形県山形市香澄町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報はリンクから #火事
 ```
 
 **instagram**（画像あり）
 ```
-【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
-#火事 #いわき市
+【火事】12月31日 9:55ごろ、山形県山形市香澄町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報は、プロフィールのリンクから町名で検索できます。
+#火事 #山形
 ```
 
-**facebook**（リンク：https://kajisoku.jp/f-n-1w27v2d.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
+**facebook**（リンク：https://kajisoku.jp/f-n-z7qa501.html?utm_source=facebook&utm_medium=social&utm_campaign=fire_post）
 ```
-【火事】12月31日 10:30ごろ、福島県いわき市小名浜島で火事（住宅）が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
+【火事】12月31日 9:55ごろ、山形県山形市香澄町で火事が報道されました。近くの方は煙や通行止めにご注意ください。町名ごとの情報・目撃の共有はこちら
 ```
 
 ## 広島県広島市安芸区矢野西（12月31日 7:09・期限 12月31日 19:09）
