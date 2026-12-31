@@ -89,5 +89,14 @@ const ibPast = '<html><head><meta http-equiv="Content-type" content="text/html; 
 const ip = parseSource(ibPast, isk, now);
 ok('茨城: 火災だけ・町名と時刻（調査・事故・高速道路は捨てる）', ip.length === 2 && ip[0].city === '石岡市' && ip[0].town === '染谷' && ip[0].kind === '車両火災' && ip[0].at === '2026-11-02T04:07:00.000Z'
   && ip[1].town === '府中4丁目' && ip[1].kind === '建物火災', JSON.stringify(ip));
+// 枚方寝屋川（日時を「00月00日 00時00分」と伏せて載せる・2026-12-30 の実際のページの書式）
+const hk2 = '<div><span>現在発生している災害</span></div><ul><li><span>00月00日 00時00分頃 寝屋川市河北東町 付近で調査が発生。</span></li>'
+  + '<li><span>00月00日 00時00分頃 枚方市宮之阪２丁目 付近で一般建物火災が発生。</span></li><li><span>00月00日 00時00分頃 枚方市大垣内町２丁目 付近でその他火災が発生。</span></li></ul>'
+  + '<div><span>災害経過情報</span></div><ul><li><span>00月00日 00時00分頃発生した 枚方市池之宮２丁目 付近の一般建物火災は鎮火しました。</span></li></ul>';
+const hr = parseSource(hk2, src('hirakata'), now);
+ok('枚方寝屋川: いま出動中の欄の火災だけ・伏せた日時は使わず見つけた時刻', hr.length === 2 && hr[0].city === '枚方市' && hr[0].town === '宮之阪2丁目' && hr[0].kind === '建物火災' && hr[0].at === now.toISOString()
+  && hr[1].town === '大垣内町2丁目' && hr[1].kind === 'その他火災' && !hr.some(x => x.town === '池之宮2丁目'), JSON.stringify(hr));
+const ts = parseSource('<span class="TITLE">ただ今、鶴岡市・三川町で災害は発生しておりません。</span><td>現在管内では災害は発生しておりません。</td>', src('tsuruoka'), now);
+ok('鶴岡: 「災害は発生しておりません」は火事にしない', ts.length === 0, JSON.stringify(ts));
 results.forEach(r => console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? ' — ' + r.detail : ''}`));
 process.exit(results.some(r => !r.ok) ? 1 : 0);

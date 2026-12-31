@@ -41,6 +41,7 @@ export const placeName = (pref, city, town) => (pref === '東京都' && WARDS.in
 const REPORT_COOLDOWN_MIN = 10;   // 同じ人・同じ区の報告は10分に1回
 const COMMENT_COOLDOWN_SEC = 60;  // 口コミは1分に1回
 const MERGE_HOURS = 2;            // 最後の報告から2時間以内なら同じ火事
+const KEEP_LISTED_HOURS = 3;      // 時刻のないページ：前に載っているのを見てから3時間以内なら、日付が変わっても同じ発表
 const HIDE_AT_FLAGS = 3;          // 3人が通報したら非表示
 const KEEP_REPORT_DAYS = 30;      // 報告の明細は30日で削除（火事の件数と口コミは残す）
 const DEFAULT_SITE = 'https://kajisoku.jp';
@@ -546,9 +547,16 @@ export async function ingestOfficial(env, items, now = new Date()) {
       continue;
     }
     const id = x.key || `${x.source}|${x.ward || x.city}|${x.town || ''}|${x.at}`;   // 時刻のないページは「場所・種別・日付」で同じ発表とみなす
-    if (known && known.has(id)) {   // すでにある発表は、状態（鎮火など）が変わったときだけ書き直す
-      const k = known.get(id); if (x.status && x.status !== k) await DB.prepare('UPDATE official SET seen_last = ?, status = ? WHERE id = ?').bind(now.toISOString(), x.status, id).run();
+    if (known && known.has(id)) {   // すでにある発表は、状態（鎮火など）が変わったときだけ書き直す（時刻のないページは、載っているのを見た時刻も残す）
+      const k = known.get(id);
+      if (x.key || (x.status && x.status !== k)) await DB.prepare('UPDATE official SET seen_last = ?, status = COALESCE(?, status) WHERE id = ?').bind(now.toISOString(), x.status || null, id).run();
       continue;
+    }
+    if (x.key) {   // 「いま出動中」だけのページは key に日付が入る。夜0時をまたいで載り続けている発表を、別の火事にしない（E047）
+      const pre = x.key.slice(0, -10);
+      const run = await DB.prepare('SELECT id FROM official WHERE pref = ? AND ward = ? AND seen_last > ? AND substr(id, 1, ?) = ? ORDER BY seen_last DESC LIMIT 1')
+        .bind(x.pref, x.city, new Date(now - KEEP_LISTED_HOURS * 3600e3).toISOString(), pre.length, pre).first();
+      if (run) { await DB.prepare('UPDATE official SET seen_last = ?, status = COALESCE(?, status) WHERE id = ?').bind(now.toISOString(), x.status || null, run.id).run(); continue; }
     }
     if (!known) {
       const old = await DB.prepare('SELECT id, inc FROM official WHERE id = ?').bind(id).first();

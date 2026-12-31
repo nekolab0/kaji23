@@ -157,6 +157,17 @@ if (isMain) {
     ok('出動情報: 火事のページに消防の発表と出典', inc.official.length === 1 && inc.official[0].name.includes('札幌市消防局') && inc.incident.official.kind === '火災', JSON.stringify(inc.official));
     const live = await (await handle(req('GET', '/api/live?hours=48'), m.env, pnow)).json();
     ok('出動情報: いまの火事の一覧に出る', live.incidents.filter(x => x.official).length === 2);
+    // 「いま出動中」だけのページで、同じ火事が夜0時をまたいで載り続けても1件のまま（E047。11〜12月に仙台市・大村市などで二重になっていた）
+    { const hk = makeEnv(), t0 = new Date('2026-12-28T13:00:00Z');   // 22:00 JST
+      let body = '<ul><li>00月00日 00時00分頃 枚方市宮之阪２丁目 付近で一般建物火災が発生。</li></ul>', down = false;
+      const f = async u => u === 'https://hnfd119.jp/saigai/saigaipc.html' ? new Response(down ? '' : body, { status: down ? 503 : 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : new Response('', { status: 404 });
+      const poll = min => pollSources(hk.env, new Date(+t0 + min * 60e3), f, 500);
+      const cnt = tb => hk.db.prepare(`SELECT COUNT(*) n FROM ${tb}`).get().n;
+      for (let m = 0; m <= 300; m += 10) { down = m === 120; await poll(m); }   // 22:00〜翌3:00・0:00 に一度読めない
+      ok('出動情報: 夜0時をまたいで載り続ける同じ火事は1件', cnt('official') === 1 && cnt('incidents') === 1, JSON.stringify([cnt('official'), cnt('incidents')]));
+      body = '<p>現在発生している災害はありません</p>'; await poll(310);
+      body = '<ul><li>00月00日 00時00分頃 枚方市宮之阪２丁目 付近で一般建物火災が発生。</li><li>00月00日 00時00分頃 枚方市池之宮２丁目 付近で一般建物火災が発生。</li></ul>'; await poll(300 + 600);
+      ok('出動情報: いったん消えて10時間後にまた載った火事と、別の町の火事は新しく記録する', cnt('official') === 3 && cnt('incidents') === 3, JSON.stringify([cnt('official'), cnt('incidents')])); }
     // 読めないページの間引き: 3回続けて失敗したら30分あけ、失敗するたびに倍（最長6時間）。読めたら元に戻る
     { const t0 = new Date('2026-11-03T00:00:00Z'), at = ms => new Date(+t0 + ms);
       ok('間引き: 失敗2回までは10分ごとに読む', sourceDue({ fails: 2, last_try: t0.toISOString() }, at(10 * 60e3)));
