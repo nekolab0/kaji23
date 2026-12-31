@@ -102,7 +102,7 @@ sys.path.insert(1, str(ROOT / 'site'))
 from outside import unusable   # 使わない発表（火事ではない取り込み・ほかの都道府県の発表）。下の D・掲載件数・読み誤りの疑いで使う
 from refhosts import REF_DOMAINS as REF_HOSTS, ref_counts
 import workerhealth
-from pagesrc import summarize as summarize_pagesrc, line as pagesrc_line, audience, audience_line
+from pagesrc import summarize as summarize_pagesrc, line as pagesrc_line, audience, audience_line, visit_drops, drops_line
 AI_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'www.perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'search.brave.com']
 def social_clicks():
     try:
@@ -340,6 +340,12 @@ if m['threads_token_days_left'] is not None and m['threads_token_days_left'] < T
     g.append(f"Threads のトークンが残り{m['threads_token_days_left']}日（{(m['threads_token_expires'] or '')[:10]} に切れる。自動の更新が止まっている。切れたら Muse・運営者が Meta のアプリで出し直して THREADS_TOKEN を入れ直す）")
 if workerhealth.alert(m['worker_health']): g.append(workerhealth.alert(m['worker_health']))
 m['guard_alerts'] = g
+# 来訪の急な減り（2026-12-31・E048）。12/25 に X からの来訪が半分を切ったのに、12/28 の週次まで気づけなかった。守る数字の警告とは分ける（改善は止めない）
+for k in ('x', 'facebook', 'threads'):
+    m[f'ref_{k}_pv_7d'] = (m['social_referer_pv_7d'] or {}).get(k)
+hp = OUT / 'history.csv'
+hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
+m['visit_drops'], m['visit_drops_unknown'] = visit_drops(hist, m, m['date'])
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'latest.json').write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -374,6 +380,8 @@ md = f"""# 今日の数字（{m['date']}）
 | 出動情報ページの読み取り | {f'{m["sources_total"] - len(m["sources_failing"])}/{m["sources_total"]} ページが読めている（{m["sources_status_at"]}）' if m['sources_total'] else '不明（verify/sources_status.json がまだない）'} |
 
 守る数字の警告：{'、'.join(g) if g else 'なし'}
+
+{drops_line(m['visit_drops'], m['visit_drops_unknown'])}
 {('' if not m['sources_failing'] else chr(10) + '読めていない出動情報ページ：' + '、'.join(m['sources_failing'][:15]) + chr(10))}
 
 ## 配信先ごとの来訪（直近7日）
@@ -414,9 +422,7 @@ md += f"\n索引（sitemap.xml）を Google が読んだ日：{m['sitemap_index_
 
 # 1日1行（同じ日は上書き）
 cols = ['date', 'stage', 'indexed', 'inspected', 'clicks_7d', 'impressions_7d', 'pageviews_7d', 'visits_7d', 'pages_per_visit_7d',
-        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d', 'push_devices', 'push_areas', 'push_multi_devices', 'reports_7d', 'comments_7d', 'push_sent_24h', 'news_followup_suspects_7d', 'pageviews_jp_7d', 'worker_fails_of_10']
-hp = OUT / 'history.csv'
-hist = [r for r in csv.DictReader(hp.open(encoding='utf-8'))] if hp.exists() else []
+        'publish_minutes_median_7d', 'publish_within_30m_7d', 'fires_per_day_7d', 'verify_ok', 'news_over_6h_7d', 'pv_30d_projection', 'fo_moved_7d', 'news_x_use_changed_7d', 'news_x_span_over_6h_7d', 'news_x_7d', 'push_devices', 'push_areas', 'push_multi_devices', 'reports_7d', 'comments_7d', 'push_sent_24h', 'news_followup_suspects_7d', 'pageviews_jp_7d', 'worker_fails_of_10', 'ref_x_pv_7d', 'ref_facebook_pv_7d', 'ref_threads_pv_7d']
 hist = [r for r in hist if r['date'] != m['date']] + [{c: ('' if m.get(c) is None else m.get(c)) for c in cols}]
 with hp.open('w', encoding='utf-8', newline='') as fh:
     w = csv.DictWriter(fh, fieldnames=cols); w.writeheader(); w.writerows(sorted(hist, key=lambda r: r['date']))

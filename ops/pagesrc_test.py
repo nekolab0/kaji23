@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pagesrc import summarize, line, audience, audience_line
+from pagesrc import summarize, line, audience, audience_line, visit_drops, drops_line, DROP_COLS
 
 ng = []
 def eq(name, got, want):
@@ -68,6 +68,20 @@ for part in ('104・74（うち', '12-15:4 12-16:100', '海外 170（うちブ�
     if part not in audience_line(au):
         ng.append(f'NG 国の行に {part!r} がない：{audience_line(au)!r}')
 eq('国：上限で一部', audience([R('2026-12-15', 'JP', f'B{i}', 1, 1) for i in range(1000)])['partial'], True)
+
+# 来訪の急な減り（E048）。日本からの PV と X の数字は 2026-12 の ops/metrics/latest.json の実際の値
+H = lambda date, jp='', x='', fb='', th='': {'date': date, 'pageviews_jp_7d': jp, 'ref_x_pv_7d': x, 'ref_facebook_pv_7d': fb, 'ref_threads_pv_7d': th}
+hist = [H('2026-12-18', '', '1064', '88', '116'), H('2026-12-23', '1610', '785', '84', '93'), H('2026-12-24', '1462')]
+eq('減り：12/25 の X', visit_drops(hist, H('', 1225, 454, 91, 71), '2026-12-25'), (['X からの PVが前の7日の半分未満（1064→454）'], ['日本からの PV']))
+eq('減り：12/30', visit_drops(hist, H('', 799, 89, 71, 45), '2026-12-30')[0], ['日本からの PVが前の7日の半分未満（1610→799）', 'X からの PVが前の7日の半分未満（785→89）'])
+eq('減り：ちょうど半分は出さない', visit_drops(hist, H('', 805, 393, 84, 93), '2026-12-30'), ([], []))
+eq('減り：もとが100未満は見ない', visit_drops(hist, H('', 1610, 785, 0, 0), '2026-12-30'), ([], []))
+eq('減り：0 は「ない」ではない', visit_drops(hist, H('', 1610, 0, 84, 93), '2026-12-30')[0], ['X からの PVが前の7日の半分未満（785→0）'])
+eq('減り：今日の数字がなければ比べない', visit_drops(hist, dict.fromkeys(DROP_COLS), '2026-12-30'), ([], list(DROP_COLS.values())))
+eq('減り：7日前の行がない', visit_drops([], H('', 1, 1, 1, 1), '2026-12-30'), ([], list(DROP_COLS.values())))
+eq('減り：列がない古い行', visit_drops([{'date': '2026-12-23', 'pageviews_jp_7d': '1610'}], H('', 1000, 1, 1, 1), '2026-12-30')[1], ['X からの PV', 'Facebook からの PV', 'Threads からの PV'])
+eq('減り：行', drops_line([], []), '来訪の注意：なし')
+eq('減り：行（あり）', drops_line(['A', 'B'], ['C']), '来訪の注意：A、B（7日前の数字がなく比べられない：C）')
 
 for x in ng:
     print(x)
