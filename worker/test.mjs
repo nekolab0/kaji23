@@ -1,7 +1,7 @@
 // D1 を Node の組み込み SQLite で代用して、受付サーバーの動作を確認する
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
-import worker, { handle, pollKey, incCard, rewriteFirePage, shareClickOf, cleanTown, baseTown, checkBody, pollSources, receiveMail, isLoop, kickBuild, sourceDue, sourceWaitMs, liveUrl } from './src/index.js';
+import worker, { handle, pollKey, incCard, rewriteFirePage, shareClickOf, cleanTown, baseTown, checkBody, pollSources, ingestOfficial, receiveMail, isLoop, kickBuild, sourceDue, sourceWaitMs, liveUrl } from './src/index.js';
 export function makeEnv() {
   const db = new DatabaseSync(':memory:');
   const D1 = { prepare: sql => { const st = db.prepare(sql); let args = []; const o = {
@@ -168,6 +168,15 @@ if (isMain) {
       body = '<p>現在発生している災害はありません</p>'; await poll(310);
       body = '<ul><li>00月00日 00時00分頃 枚方市宮之阪２丁目 付近で一般建物火災が発生。</li><li>00月00日 00時00分頃 枚方市池之宮２丁目 付近で一般建物火災が発生。</li></ul>'; await poll(300 + 600);
       ok('出動情報: いったん消えて10時間後にまた載った火事と、別の町の火事は新しく記録する', cnt('official') === 3 && cnt('incidents') === 3, JSON.stringify([cnt('official'), cnt('incidents')])); }
+    // 町名から市の名前を外すように直しても、直す前に取り込んだ発表（48時間はページに残る）をもう1件にしない
+    { const tr = makeEnv(), at = '2026-11-02T20:00:00.000Z', t1 = new Date('2026-11-03T00:00:00Z'), base = { source: 'sapporo', pref: '北海道', city: '千歳市', kind: '火災', at };
+      await pollSources(tr.env, t1, async () => new Response('', { status: 404 }), 1);   // 表を作る
+      const n = () => [tr.db.prepare('SELECT COUNT(*) n FROM official').get().n, tr.db.prepare('SELECT COUNT(*) n FROM incidents').get().n].join();
+      await ingestOfficial(tr.env, [{ ...base, town: '千歳市富士' }], t1); const a = n();
+      await ingestOfficial(tr.env, [{ ...base, town: '富士', idTown: '千歳市富士' }], t1); const b = n();
+      await ingestOfficial(tr.env, [{ ...base, town: '美々', idTown: '千歳市美々' }], t1);
+      const last = tr.db.prepare("SELECT town FROM official WHERE id LIKE '%美々%'").get();
+      ok('出動情報: 町名の読み方を直しても、前に取り込んだ発表は1件のまま・新しい発表は市の名前なしで記録', a === '1,1' && b === '1,1' && n() === '2,2' && last.town === '美々', JSON.stringify([a, b, n(), last])); }
     // 読めないページの間引き: 3回続けて失敗したら30分あけ、失敗するたびに倍（最長6時間）。読めたら元に戻る
     { const t0 = new Date('2026-11-03T00:00:00Z'), at = ms => new Date(+t0 + ms);
       ok('間引き: 失敗2回までは10分ごとに読む', sourceDue({ fails: 2, last_try: t0.toISOString() }, at(10 * 60e3)));

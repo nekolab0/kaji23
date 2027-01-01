@@ -527,10 +527,12 @@ export async function handle(request, env, now = new Date()) {
 // ---------- 消防本部の出動情報を取り込む ----------
 const UA = 'kaji23-bot/1.0 (+https://kajisoku.jp/about.html; fire dispatch info by town)';
 // 取り出した1件を保存し、同じ場所・近い時刻の「火事」にまとめる（なければ新しく作る）
+// 発表の id。町名の読み方を直しても id が変わらないよう、直す前の町名（idTown）があればそれを使う（2027-01-01）
+const officialId = x => x.key || `${x.source}|${x.ward || x.city}|${x.idTown || x.town || ''}|${x.at}`;
 export async function ingestOfficial(env, items, now = new Date()) {
   const DB = env.DB; let added = 0;
   // 同じページの発表は毎回ほぼ同じなので、既存かどうかは1回の問い合わせでまとめて調べる（D1の問い合わせ回数を抑える）
-  const ids = items.map(x => x.key || `${x.source}|${x.ward || x.city}|${x.town || ''}|${x.at}`);
+  const ids = items.map(officialId);
   let known = null;
   if (ids.length) {
     known = new Map();
@@ -546,7 +548,7 @@ export async function ingestOfficial(env, items, now = new Date()) {
       await DB.prepare("UPDATE official SET status = '誤報' WHERE pref = ? AND ward = ? AND COALESCE(town, '') = ? AND at = ?").bind(x.pref, x.city, x.town || '', x.at).run();
       continue;
     }
-    const id = x.key || `${x.source}|${x.ward || x.city}|${x.town || ''}|${x.at}`;   // 時刻のないページは「場所・種別・日付」で同じ発表とみなす
+    const id = officialId(x);   // 時刻のないページは「場所・種別・日付」で同じ発表とみなす
     if (known && known.has(id)) {   // すでにある発表は、状態（鎮火など）が変わったときだけ書き直す（時刻のないページは、載っているのを見た時刻も残す）
       const k = known.get(id);
       if (x.key || (x.status && x.status !== k)) await DB.prepare('UPDATE official SET seen_last = ?, status = COALESCE(?, status) WHERE id = ?').bind(now.toISOString(), x.status || null, id).run();
