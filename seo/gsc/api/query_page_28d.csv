@@ -1,5 +1,6 @@
 query,page,clicks,impressions,ctr,position
-火事速報,https://kajisoku.jp/,0,9,0,228.22
+火事速報,https://kajisoku.jp/,0,10,0,229.9
+火事速報,https://kajisoku.jp/c-%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C-%E6%A8%AA%E6%B5%9C%E5%B8%82.html,0,3,0,125.33
 下野市 火事 どこ,https://kajisoku.jp/p-%E6%A0%83%E6%9C%A8%E7%9C%8C.html,0,2,0,49
 千葉 火事 速報,https://kajisoku.jp/p-%E5%8D%83%E8%91%89%E7%9C%8C.html,0,2,0,94.5
 島根県火事,https://kajisoku.jp/p-%E5%B3%B6%E6%A0%B9%E7%9C%8C.html,0,2,0,67
@@ -10,7 +11,6 @@ query,page,clicks,impressions,ctr,position
 火事 どこ ネット,https://kajisoku.jp/,0,2,0,40.5
 火事 速報,https://kajisoku.jp/,0,2,0,223.5
 火事どこ,https://kajisoku.jp/,0,2,0,91
-火事速報,https://kajisoku.jp/c-%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C-%E6%A8%AA%E6%B5%9C%E5%B8%82.html,0,2,0,156.5
 秋田 ニュース 速報 火事,https://kajisoku.jp/p-%E7%A7%8B%E7%94%B0%E7%9C%8C.html,1,2,0.5,54.5
 うるま 市 火事 速報,https://kajisoku.jp/p-%E6%B2%96%E7%B8%84%E7%9C%8C.html,0,1,0,73
 どこ火事マップ,https://kajisoku.jp/,0,1,0,18
@@ -92,6 +92,7 @@ query,page,clicks,impressions,ctr,position
 長岡京市 サイレン 今,https://kajisoku.jp/,0,1,0,85
 隠岐 の 島町 火事 速報,https://kajisoku.jp/,0,1,0,93
 館林 火災 リアルタイム,https://kajisoku.jp/,0,1,0,45
+香澄町 火事,https://kajisoku.jp/c-%E5%B1%B1%E5%BD%A2%E7%9C%8C-%E5%B1%B1%E5%BD%A2%E5%B8%82.html,0,1,0,19
 高知 火事 リアルタイム,https://kajisoku.jp/p-%E9%AB%98%E7%9F%A5%E7%9C%8C.html,0,1,0,48
 高知市 火事速報,https://kajisoku.jp/p-%E9%AB%98%E7%9F%A5%E7%9C%8C.html,0,1,0,30
 高知市消防局 火事 どこ,https://kajisoku.jp/p-%E9%AB%98%E7%9F%A5%E7%9C%8C.html,0,1,0,54
