@@ -4,6 +4,8 @@ town.html の PV と「参照元なし」が同じ時期に急に増えたので
 判定はしない（数字を並べるだけ）。見分けの目安：参照元なしの来訪が、1つのブラウザ・OS・国に偏る、1訪問1ページばかり、特定の日に固まる。
 """
 
+import datetime
+
 LIMIT_BY_DAY_REF = 200   # fetch_cf_analytics.py の byDayRef の limit。これと同じ行数なら一部しか取れていない
 LIMIT_NOREF_UA = 30      # 同じく noref の limit
 
@@ -100,3 +102,29 @@ def audience_line(a):
     day = ' '.join(f"{d['date'][5:]}:{d['jp']}" for d in a['by_day'])
     return (f"| うち日本からの PV・訪問（7日） | {a['jp']}・{a['jp_visits']}{'（一部）' if a['partial'] else ''}（うちブラウザ不明 {a['jp_unknown_browser']}。日ごと {day}）。"
             f"海外 {a['overseas']}（うちブラウザ不明 {a['overseas_unknown_browser']}。{top}）・国が不明 {a['no_country']} |\n")
+
+
+# 来訪の急な減りの注意（2026-12-31・E048）。history.csv の列名 → 表示する名前
+DROP_COLS = {'pageviews_jp_7d': '日本からの PV', 'ref_x_pv_7d': 'X からの PV', 'ref_facebook_pv_7d': 'Facebook からの PV', 'ref_threads_pv_7d': 'Threads からの PV'}
+DROP_MIN_PREV = 100      # 前の7日がこれより少ない数字は、少しの増減で半分になるので見ない
+
+
+def visit_drops(hist, now, date):
+    """直近7日の数字が、ちょうど7日前の行（＝その前の7日）の半分を下回ったものの文。
+    どちらかの数字がない日は、減ったとは言わず「比べられない」に入れる。戻り値は (減ったもの, 比べられないもの)"""
+    day = (datetime.date.fromisoformat(date) - datetime.timedelta(days=7)).isoformat()
+    prev = next((r for r in hist if r.get('date') == day), {})
+    drops, unknown = [], []
+    for col, name in DROP_COLS.items():
+        a, b = prev.get(col), now.get(col)
+        if a in (None, '') or b in (None, ''):
+            unknown.append(name)
+        elif int(a) >= DROP_MIN_PREV and int(b) * 2 < int(a):
+            drops.append(f'{name}が前の7日の半分未満（{int(a)}→{int(b)}）')
+    return drops, unknown
+
+
+def drops_line(drops, unknown):
+    """ops/metrics/latest.md の1行。「守る数字の警告」とは別（改善は止めない）"""
+    note = f"（7日前の数字がなく比べられない：{'・'.join(unknown)}）" if unknown else ''
+    return f"来訪の注意：{'、'.join(drops) or 'なし'}{note}"
