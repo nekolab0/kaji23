@@ -103,13 +103,23 @@ function findCity(line, src) {
   return null;
 }
 
+// 札幌圏の「過去の災害出動」の表が、何日前の時点のものか（今日のものなら 0）。表の見出し「本日（03日）」の日で決める。
+// 夜0時をすぎても、ページはしばらく前の日のまま載っている。読んだ時刻の日付を使うと「昨日」の欄が1日あとにずれ、
+// 同じ火事がもう1件できていた（2026-11〜12 に61組。どれも火事の2日後の0〜1時台に現れた。2027-01-02 に修正）。
+// 見出しが読めないときは、古いページかもしれない夜0〜1時台だけ表を読まない（10分おきに読むので、2時には拾える）。null = 読まない
+export function sapporoPageAge(pastHtml, now) {
+  const jstAgo = b => new Date(now.getTime() + 9 * 3600e3 - b * 864e5);
+  const m = htmlText(pastHtml).join(' ').match(/本日 ?[（(] ?(?:\d{1,2}月)?(\d{1,2})日/);
+  if (!m) return jstAgo(0).getUTCHours() < 2 ? null : 0;
+  const age = [0, 1, 2].find(b => jstAgo(b).getUTCDate() === +m[1]);
+  return age === undefined ? null : age;
+}
+
 // 札幌圏: 「〇市名」の見出しの下に「●種別」「・場所（HH時MM分）」。過去分の表は「本日」「昨日」の2列
 function parseSapporo(html, src, now) {
   const lines = htmlText(html);
   const out = [];
-  const jst = new Date(now.getTime() + 9 * 3600e3);
-  const today = { mo: jst.getUTCMonth() + 1, d: jst.getUTCDate() };
-  const yd = new Date(jst.getTime() - 864e5), yesterday = { mo: yd.getUTCMonth() + 1, d: yd.getUTCDate() };
+  const dayOf = back => { const j = new Date(now.getTime() + 9 * 3600e3 - back * 864e5); return { mo: j.getUTCMonth() + 1, d: j.getUTCDate() }; };
   // 過去の表は「本日」列と「昨日」列が交互に並ぶ。列の切り替わりは td の閉じタグ（改行）で分かれる
   const rawRows = String(html).split(/<TR>/i);
   let section = null, mode = 'current';
@@ -118,7 +128,10 @@ function parseSapporo(html, src, now) {
     let city = section, place = m[1].trim();
     if (section === '札幌市') { const w = (AREAS['北海道'] || []).filter(n => n.startsWith('札幌市')).find(n => place.startsWith(n.slice(3))); if (!w) return; city = w; place = place.slice(w.length - 3); }
     else if (section === null) { const f = findCity(place, src); if (!f) return; city = f.city; place = f.rest; }
-    out.push({ kind, city, town: townPart(place), at: toISO(now, when.mo, when.d, +m[2], +m[3]) });
+    let at = toISO(now, when.mo, when.d, +m[2], +m[3]);
+    // 「現在」の欄は時刻だけ。今より先の時刻になるなら、夜0時をまたいだ昨日の出動（時計のずれ10分までは今日とみる）
+    if (when.current && new Date(at) - now > 600e3) at = new Date(new Date(at) - 864e5).toISOString();
+    out.push({ kind, city, town: townPart(place), at });
   };
   // 現在の災害出動（今日）
   const curStart = lines.findIndex(l => l.includes('現在の災害出動')), curEnd = lines.findIndex(l => l.includes('現在の救急出動'));
@@ -126,18 +139,19 @@ function parseSapporo(html, src, now) {
   for (const l of lines.slice(curStart + 1, curEnd > 0 ? curEnd : undefined)) {
     const sec = l.match(/^〇(.+)$/); if (sec) { section = src.sections[sec[1]] !== undefined ? src.sections[sec[1]] : sec[1]; kind = null; continue; }
     const k = l.match(/^●(.+)$/); if (k) { kind = fireKind(k[1]); continue; }
-    if (kind && l.startsWith('・')) push(kind, l, today);
+    if (kind && l.startsWith('・')) push(kind, l, { ...dayOf(0), current: true });
   }
   // 過去の災害出動（本日・昨日）
   const pastIdx = String(html).indexOf('過去の災害出動');
-  if (pastIdx >= 0) {
+  const age = pastIdx >= 0 ? sapporoPageAge(String(html).slice(pastIdx), now) : null;
+  if (age !== null) {
     for (const row of String(html).slice(pastIdx).split(/<TR>/i).slice(1)) {
       const cells = row.split(/<TD[^>]*>/i).slice(1);
       const head = htmlText(cells.join('\n')).join(' ');
       const sec = head.match(/^〇(.+?)$/);
       if (cells.length === 1 && sec) { section = src.sections[sec[1].trim()] !== undefined ? src.sections[sec[1].trim()] : sec[1].trim(); continue; }
       if (cells.length < 2 || /本日（/.test(head)) continue;
-      [today, yesterday].forEach((when, ci) => {
+      [dayOf(age), dayOf(age + 1)].forEach((when, ci) => {
         let k2 = null;
         for (const l of htmlText(cells[ci] || '')) {
           const k = l.match(/^●(.+)$/); if (k) { k2 = fireKind(k[1]); continue; }

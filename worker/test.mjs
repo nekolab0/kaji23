@@ -153,6 +153,10 @@ if (isMain) {
     ok('出動情報: 5分後には同じページを読まない（10分あける）', !rep5.some(r => r.id === 'sapporo'), JSON.stringify(rep5.map(r => r.id)));
     await pollSources(m.env, new Date(+pnow + 600e3), fetcher, 3);
     ok('出動情報: 同じ発表を二重に取り込まない', m.db.prepare('SELECT COUNT(*) n FROM official').get().n === 2);
+    { const m2 = makeEnv(); const day1 = await pollSources(m2.env, pnow, fetcher, 3);   // 札幌だけを続けて読ませるため、別の環境で確かめる
+      const night = await pollSources(m2.env, new Date('2026-11-03T15:05:00Z'), fetcher, 200);   // 日本時間 11/4 0:05。ページはまだ「本日（03日）」
+      const ids = m2.db.prepare("SELECT id FROM official WHERE source='sapporo'").all();
+      ok('出動情報: 札幌のページが0時すぎに前の日のままでも、翌日の火事を作らない', [day1, night].every(r => r.some(x => x.id === 'sapporo' && x.status === 'ok')) && ids.length === 2, JSON.stringify(ids)); }
     const inc = await (await handle(req('GET', '/api/incident?id=' + merged[0].id), m.env, pnow)).json();
     ok('出動情報: 火事のページに消防の発表と出典', inc.official.length === 1 && inc.official[0].name.includes('札幌市消防局') && inc.incident.official.kind === '火災', JSON.stringify(inc.official));
     const live = await (await handle(req('GET', '/api/live?hours=48'), m.env, pnow)).json();
