@@ -210,6 +210,9 @@ function parseWP(html, src, now) {
   return out;
 }
 
+// 町名の先頭に付いた自分の市区町村の名前を外した町名（外すものがなければ空）。養父市の「養父市場」は本当の町名（全国の町名でこの1つだけ）
+export const ownCityCut = (city, town) => town && town.startsWith(city) && !town.startsWith('養父市場') ? town.slice(city.length).trim() : '';
+
 export function parseSource(html, src, now = new Date(), opts = {}) {
   const keepMs = (opts.hours || 48) * 3600e3;
   // cutAt：その文字より後（過去の一覧など）は読まない／maskedTime：伏せた日時「00月00日 00時00分」は日時として読まない
@@ -218,7 +221,10 @@ export function parseSource(html, src, now = new Date(), opts = {}) {
   const items = src.type === 'sapporo' ? parseSapporo(html, src, now) : src.type === 'wp' ? parseWP(html, src, now) : parseSentence(html, src, now);
   // 重複（同じ市区町村・町・時刻）を除き、48時間以内のものだけ
   const seen = new Set(), res = [];
-  for (const x of items) {
+  for (const y of items) {
+    // 町名が「千歳市富士」のように自分の市の名前から始まるときは外す。もとの書き方は idTown に残す
+    // （発表の id が変わると、すでに取り込んだ48時間以内の発表がもう1件できるため。index.js の officialId）
+    const own = ownCityCut(y.city, y.town), x = own ? { ...y, town: own, idTown: y.town } : y;
     if (!AREAS[src.pref] || !AREAS[src.pref].includes(x.city)) continue;
     if (inOtherPref(src.pref, x.town)) continue;   // 隣の都府県への応援。この市の火事ではない
     if (now - new Date(x.at) > keepMs || new Date(x.at) - now > 3600e3) continue;

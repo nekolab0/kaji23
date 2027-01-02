@@ -55,6 +55,7 @@ def norm_town(pref, city, t):
     t2 = t.replace('ヶ', 'ケ')
     for n in _TOWN_SORTED[code]:
         if t.startswith(n) or t2.startswith(n.replace('ヶ', 'ケ')): return n
+    if t.startswith(city) and t != city: return norm_town(pref, city, t[len(city):])   # 「千歳市富士」→「富士」（2027-01-01）
     return ''
 _off_seen = set()
 # 先に公開した URL を残す（2026-12-07・seo/decisions.md の改修 B の PR3）。

@@ -1,5 +1,5 @@
 // 消防の出動情報の読み取りテスト（実際のページの書式をまねた見本）
-import { parseSource, SOURCES, fireKind, townPart, robotsAllows, inOtherPref } from './src/official.js';
+import { parseSource, SOURCES, fireKind, townPart, robotsAllows, inOtherPref, ownCityCut } from './src/official.js';
 const now = new Date('2026-11-03T00:00:00Z'); // 日本時間 11/3 9:00
 const src = id => SOURCES.find(s => s.id === id);
 const results = []; const ok = (n, c, d = '') => results.push({ name: n, ok: !!c, detail: String(d) });
@@ -14,6 +14,10 @@ ok('札幌: 昨日の火災・車両火災', f('北32条西7丁目') && f('北32
 ok('札幌: 救助・警戒は捨てる', !f('北43条東3丁目') && !f('豊平8条11丁目'));
 ok('札幌: 千歳市（区のない市）', f('北栄2丁目') && f('北栄2丁目').city === '千歳市' && f('北栄2丁目').kind === '建物火災');
 ok('札幌: 48時間より古い「西区山の手」は昨日9:47なので残る', f('山の手4条10丁目'));
+// 札幌圏の札幌市以外は、町名の前に市の名前が付くことがある（2026-11〜12 に千歳・北広島・恵庭・江別で34件が「千歳市千歳市富士」になっていた）
+const sc = parseSource(sapporo.replace('・北栄2丁目（', '・千歳市富士2丁目（01時05分）<BR>\r\n・北栄2丁目（'), src('sapporo'), now).filter(x => x.city === '千歳市');
+ok('札幌: 町名から自分の市の名前を外し、もとの書き方は idTown に残す', sc.length === 2 && sc[0].town === '富士2丁目' && sc[0].idTown === '千歳市富士2丁目' && sc[1].town === '北栄2丁目' && !('idTown' in sc[1]), JSON.stringify(sc));
+ok('市の名前を外すのは先頭だけ・本当の町名は切らない', ownCityCut('千歳市', '千歳市富士') === '富士' && ownCityCut('千歳市', '富士') === '' && ownCityCut('千歳市', '千歳市') === '' && ownCityCut('養父市', '養父市場') === '' && ownCityCut('市川市', '市川南') === '' && ownCityCut('千歳市', null) === '');
 const kyoto = '<p>2026年11月3日 (8時56分現在)</p><p>【火災】</p><p>11月3日8時16分頃、右京区太秦中筋町付近の火災に、消防隊等が出動しています。</p><p>11月3日7時00分頃、左京区北白川の災害に、消防隊等が出動しています。</p>';
 const k = parseSource(kyoto, src('kyoto'), now);
 ok('京都: 区だけの表記を京都市○○区に', k.length === 1 && k[0].city === '京都市右京区' && k[0].town === '太秦中筋町' && k[0].status === '出動', JSON.stringify(k));
