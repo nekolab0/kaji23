@@ -34,7 +34,14 @@ jobs:
       - run: sudo apt-get install -y fonts-noto-cjk
       - name: 東京消防庁から収集（朝の1回だけ）
         if: (github.event_name != 'schedule' || github.event.schedule == '23 21 * * *') && inputs.quick != 'true'
-        run: node collector/run.mjs && cd site && python3 build.py && node verify_live.mjs
+        # 年が変わったあと、サイトの年（site/build.py の THIS_YEAR）を切り替えるまでは取り直さない（2027-01-02。理由は collector/tfd_year.mjs）
+        run: |
+          Y=$(node collector/tfd_year.mjs)
+          if [ "$Y" = ok ]; then
+            node collector/run.mjs && cd site && python3 build.py && node verify_live.mjs
+          else
+            echo "::warning::サイトの年（THIS_YEAR）が今の年と違うので、東京消防庁の件数は取り直さず、前の記録のまま公開します"
+          fi
       - name: 報道から全国の火事を収集
         run: node collector/news_jp.test.mjs && node collector/news_run.mjs
       - name: 気象庁の注意報・警報（乾燥・強風など。火事のページの「今日の火事に関わる気象」欄）
